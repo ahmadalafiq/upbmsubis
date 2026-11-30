@@ -21,18 +21,16 @@ function dsSusun(){
   pg.setAttribute('data-ds','1');
   var q=function(s){ return pg.querySelector(s); };
   var up=function(el,sel){ while(el&&el!==pg&&!(el.matches&&el.matches(sel))) el=el.parentNode; return (el&&el!==pg)?el:null; };
-  // kad pencapaian dikeluarkan daripada blok ranking lama (disembunyikan) supaya kekal kelihatan
   var penc=up(q('#dash-penc'),'.card'); if(penc) penc.classList.add('mb2');
   var ph=q('.ph'), sg=q('.sgrid'), fl=q('.dash-filter-bar'), rk=q('#rk-kad'), luar=q('#dash-luar');
   var row=function(id){ return up(q(id),'.two'); };
-  var tTop=up(q('#mgrid'),'.card'), tProg=up(q('#dash-prog-body'),'.card'), tSek=q('#card-sek-tiada-rekod'), tPny=up(q('#dash-pny-body'),'.card'), lama=q('.rk-lama');
+  var tTop=up(q('#mgrid'),'.card'), tProg=up(q('#dash-prog-body'),'.card'), tSek=q('#card-sek-tiada-rekod'), tPny=up(q('#dash-pny-body'),'.card');
   var bar=document.createElement('div'); bar.className='ds-bar'; bar.innerHTML='<span>Susunan ikut keutamaan</span><button type="button" class="btn bs bsm" onclick="dsSemua(true)">－ Kecilkan semua</button><button type="button" class="btn bs bsm" onclick="dsSemua(false)">＋ Kembangkan semua</button>';
-  var urutan=[ph,sg,fl,bar,rk,penc,luar,row('#ch-bidang'),row('#ch-trend'),row('#ch-prog'),tProg,tSek,tPny,tTop,lama];
+  var urutan=[ph,sg,fl,bar,rk,penc,luar,row('#ch-bidang'),row('#ch-trend'),row('#ch-prog'),tProg,tSek,tPny,tTop];
   urutan.forEach(function(el){ if(el) pg.appendChild(el); });
   // butang kecilkan pada setiap kad ber-tajuk (.ch) yang belum ada mekanisme buka/tutup sendiri
   var o=_dsBaca();
   Array.prototype.forEach.call(pg.querySelectorAll('.card'),function(c){
-    if(up(c,'.rk-lama')&&!c.contains(q('#dash-penc'))) return;
     var ch=c.querySelector(':scope > .ch'); if(!ch||ch.querySelector('.cbtn')||ch.querySelector('.ds-min')) return;
     c.classList.add('ds-kad');
     var b=document.createElement('button'); b.type='button'; b.className='ds-min'; b.textContent='－'; b.setAttribute('aria-expanded','true'); b.title='Kecilkan';

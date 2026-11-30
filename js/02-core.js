@@ -83,7 +83,6 @@ var gCnt=0,pCnt=0;
 var eId='',eNm='',eKat='INDIVIDU';
 var _pps={},_gps={},_curPny=[],_curPnc=[];
 var markahOpen=false;
-var _rk={sek:{},pes:{},guru:{}};
 var _aP=[],_aPnc=[],_aPg=[],_allProg=[],_allPny=[];
 var _selTahun = new Date().getFullYear(); // tahun aktif, default tahun semasa
 

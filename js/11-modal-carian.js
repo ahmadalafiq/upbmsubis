@@ -121,48 +121,6 @@ function printSdet(){
   p.style.display='none';
 }
 
-// == MODAL SEARCH — Ranking ===================================
-var _moreData=[]; // full sorted ranking array stored when modal opens
-
-function filterMore(q){
-  var cl=document.getElementById('more-srch-clear');
-  if(cl) cl.style.display=q?'block':'none';
-  var lq=(q||'').toLowerCase().trim();
-  var el=document.createElement('div'); el.className='rl';
-  var filtered=lq?_moreData.filter(function(e){return e[0].toLowerCase().indexOf(lq)>-1;}):_moreData;
-  var cnt=document.getElementById('more-srch-count');
-  if(cnt) cnt.textContent=lq?(filtered.length+' daripada '+_moreData.length+' rekod ditemui'):'';
-  if(!filtered.length){
-    document.getElementById('more-body').innerHTML='<div class="empty"><div class="ei">🔍</div><h3>Tiada hasil</h3></div>';
-    return;
-  }
-  var _type=_moreData._type||'sek';
-  filtered.forEach(function(e,i){
-    // find original rank
-    var origRank=_moreData.indexOf(e);
-    var c=origRank===0?'r1':origRank===1?'r2':origRank===2?'r3':'rX';
-    var div=document.createElement('div'); div.className='rit';
-    var disp=e[1].display||e[0];
-    var sek=e[1].sekolah||'';
-    var subHtml=(!_isSekType(_type)&&sek)?'<div class="rsub">· '+sek+'</div>':'';
-    div.innerHTML='<div class="rbg '+c+'">'+(origRank+1)+'</div><div class="rn">'+disp+subHtml+'</div><div class="rs">'+e[1].total+' PT</div>';
-    (function(nm,tp){div.addEventListener('click',function(){showDet(nm,tp);});})(e[0],_type);
-    el.appendChild(div);
-  });
-  document.getElementById('more-body').innerHTML='';
-  document.getElementById('more-body').appendChild(el);
-}
-
-function clearMoreSrch(){
-  var inp=document.getElementById('more-srch');
-  if(inp){inp.value='';inp.focus();}
-  filterMore('');
-}
-
-// == MODAL SEARCH — Pencapaian =================================
-var _morepBp={}; // full bp map stored when modal opens
-var _morepKeys=[]; // full keys list
-
 function filterMorep(q){
   var cl=document.getElementById('morep-srch-clear');
   if(cl) cl.style.display=q?'block':'none';

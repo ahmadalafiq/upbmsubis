@@ -191,18 +191,6 @@ function _addFsButtonsToStatKad() {
   });
 }
 
-// Patch selepas loadDash selesai — tunggu DOM sedia
-var _origLoadDash = window.loadDash;
-if (typeof _origLoadDash === 'function') {
-  window.loadDash = async function(bust) {
-    var result = await _origLoadDash(bust);
-    setTimeout(_addFsButtonsToStatKad, 500);
-    return result;
-  };
-}
-// Cuba terus jika dashboard sudah dimuatkan
-setTimeout(_addFsButtonsToStatKad, 1200);
-
 // Sync bnavAkaun selepas login
 var _origMulakanSesi = window._mulakanSesi;
 if (typeof _origMulakanSesi === 'function') {
@@ -309,12 +297,6 @@ function resetDashFilters(silent) {
     if (!btn) return;
     btn.className = (m==='semua') ? 'btn bs bsm' : 'btn bw bsm';
     btn.style.fontWeight = (m==='semua') ? '800' : '';
-  });
-
-  // Reset toggle ranking SEMUA/SR/SM
-  _rkJenisFilter = {sek:'SEMUA', pes:'SEMUA', guru:'SEMUA', pesAda:'SEMUA', pesTiada:'SEMUA', sekPenc:'SEMUA', sekPel:'SEMUA', guruAda:'SEMUA', guruTiada:'SEMUA'};
-  document.querySelectorAll('.rk-seg').forEach(function(grp){
-    Array.prototype.forEach.call(grp.children, function(b, i){ b.classList.toggle('on', i===0); });
   });
 
   if (!silent) rebuildDash();

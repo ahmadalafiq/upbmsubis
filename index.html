@@ -17,9 +17,14 @@
 <link rel="stylesheet" href="css/06-program-hub.css?v=20261124">
 <link rel="stylesheet" href="css/07-penyertaan.css?v=20261126">
 <link rel="stylesheet" href="css/08-ranking.css?v=20261130">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+/* Pustaka eksport/cetak (xlsx, pdf-lib, jszip ~1 MB) dimuat SELEPAS halaman siap — tidak menyekat paparan pertama. */
+(function(){
+  var L=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'];
+  function muat(){ L.forEach(function(u){ var e=document.createElement('script'); e.src=u; e.async=true; document.head.appendChild(e); }); }
+  window.addEventListener('load',function(){ (window.requestIdleCallback||function(f){setTimeout(f,300);})(muat,{timeout:2000}); });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -519,132 +524,12 @@
     <div class="ch"><div class="dot"></div>🏆 RANKING — SEKOLAH · GURU · MURID</div>
     <div id="rk-panel" style="padding:.2rem .1rem;"><div class="ld"><div class="sp"></div></div></div>
   </div>
-  <div class="rk-lama" style="display:none" aria-hidden="true">
-  <!-- ── BARIS 1: RANKING SEKOLAH + PENCAPAIAN ─────────────── -->
-  <div class="two mb2">
-    <div class="card ch-card-wrap">
-      <div class="ch" style="flex-wrap:wrap;"><div class="dot"></div>🏆 RANKING SEKOLAH — KESELURUHAN (TOP 5)
-        <div class="rk-seg ml">
-          <button class="on" onclick="_setRkJenis('sek','SEMUA',this)">SEMUA</button>
-          <button onclick="_setRkJenis('sek','SR',this)">SR</button>
-          <button onclick="_setRkJenis('sek','SM',this)">SM</button>
-        </div>
-      </div>
-      <div id="rk-sek"><div class="ld"><div class="sp"></div></div></div>
-      <div class="mt1"><button class="btn bs bsm" id="btn-ms" onclick="moreRank('sek')" style="display:none;width:100%;">LIHAT SELANJUTNYA ▼</button></div>
-    </div>
-    <div class="card ch-card-wrap">
-      <div class="ch"><div class="dot"></div>🥇 PENCAPAIAN PROGRAM</div>
-      <div id="dash-penc"><div class="ld"><div class="sp"></div></div></div>
-      <div class="mt1"><button class="btn bs bsm" id="btn-mp" onclick="morePenc()" style="display:none;width:100%;">LIHAT SELANJUTNYA ▼</button></div>
-    </div>
+  <div class="card ch-card-wrap">
+    <div class="ch"><div class="dot"></div>🥇 PENCAPAIAN PROGRAM</div>
+    <div id="dash-penc"><div class="ld"><div class="sp"></div></div></div>
+    <div class="mt1"><button class="btn bs bsm" id="btn-mp" onclick="morePenc()" style="display:none;width:100%;">LIHAT SELANJUTNYA ▼</button></div>
   </div>
 
-  <!-- ── BARIS 1B: RANKING SEKOLAH — PENCAPAIAN SAHAJA / PELIBATAN SAHAJA ── -->
-  <div class="two mb2">
-    <div class="card ch-card-wrap">
-      <div class="ch" style="flex-wrap:wrap;"><div class="dot"></div>🎖️ RANKING SEKOLAH — PENCAPAIAN SAHAJA (TOP 5)
-        <div class="rk-seg ml">
-          <button class="on" onclick="_setRkJenis('sekPenc','SEMUA',this)">SEMUA</button>
-          <button onclick="_setRkJenis('sekPenc','SR',this)">SR</button>
-          <button onclick="_setRkJenis('sekPenc','SM',this)">SM</button>
-        </div>
-      </div>
-      <div id="rk-sek-penc"><div class="ld"><div class="sp"></div></div></div>
-      <div class="mt1"><button class="btn bs bsm" id="btn-mska" onclick="moreRank('sekPenc')" style="display:none;width:100%;">LIHAT SELANJUTNYA ▼</button></div>
-    </div>
-    <div class="card ch-card-wrap">
-      <div class="ch" style="flex-wrap:wrap;"><div class="dot"></div>📋 RANKING SEKOLAH — PELIBATAN SAHAJA (TOP 5)
-        <div class="rk-seg ml">
-          <button class="on" onclick="_setRkJenis('sekPel','SEMUA',this)">SEMUA</button>
-          <button onclick="_setRkJenis('sekPel','SR',this)">SR</button>
-          <button onclick="_setRkJenis('sekPel','SM',this)">SM</button>
-        </div>
-      </div>
-      <div id="rk-sek-pel"><div class="ld"><div class="sp"></div></div></div>
-      <div class="mt1"><button class="btn bs bsm" id="btn-mskt" onclick="moreRank('sekPel')" style="display:none;width:100%;">LIHAT SELANJUTNYA ▼</button></div>
-    </div>
-  </div>
-
-  <!-- ── BARIS 2: RANKING PESERTA + GURU ───────────────────── -->
-  <div class="two mb2">
-    <div class="card ch-card-wrap">
-      <div class="ch" style="flex-wrap:wrap;"><div class="dot"></div>🧑‍🎓 RANKING PESERTA (TOP 5)
-        <div class="rk-seg ml">
-          <button class="on" onclick="_setRkJenis('pes','SEMUA',this)">SEMUA</button>
-          <button onclick="_setRkJenis('pes','SR',this)">SR</button>
-          <button onclick="_setRkJenis('pes','SM',this)">SM</button>
-        </div>
-      </div>
-      <div id="rk-pes"><div class="ld"><div class="sp"></div></div></div>
-      <div class="mt1"><button class="btn bs bsm" id="btn-mps" onclick="moreRank('pes')" style="display:none;width:100%;">LIHAT SELANJUTNYA ▼</button></div>
-    </div>
-    <div class="card ch-card-wrap">
-      <div class="ch" style="flex-wrap:wrap;"><div class="dot"></div>👨‍🏫 RANKING GURU (TOP 5)
-        <div class="rk-seg ml">
-          <button class="on" onclick="_setRkJenis('guru','SEMUA',this)">SEMUA</button>
-          <button onclick="_setRkJenis('guru','SR',this)">SR</button>
-          <button onclick="_setRkJenis('guru','SM',this)">SM</button>
-        </div>
-      </div>
-      <div id="rk-guru"><div class="ld"><div class="sp"></div></div></div>
-      <div class="mt1"><button class="btn bs bsm" id="btn-mg" onclick="moreRank('guru')" style="display:none;width:100%;">LIHAT SELANJUTNYA ▼</button></div>
-    </div>
-  </div>
-
-  <!-- ── BARIS 2B: RANKING PESERTA — ADA PENCAPAIAN / TIADA PENCAPAIAN ── -->
-  <div class="two mb2">
-    <div class="card ch-card-wrap">
-      <div class="ch" style="flex-wrap:wrap;"><div class="dot"></div>🏆 RANKING PESERTA — ADA PENCAPAIAN (TOP 5)
-        <div class="rk-seg ml">
-          <button class="on" onclick="_setRkJenis('pesAda','SEMUA',this)">SEMUA</button>
-          <button onclick="_setRkJenis('pesAda','SR',this)">SR</button>
-          <button onclick="_setRkJenis('pesAda','SM',this)">SM</button>
-        </div>
-      </div>
-      <div id="rk-pes-ada"><div class="ld"><div class="sp"></div></div></div>
-      <div class="mt1"><button class="btn bs bsm" id="btn-mpsa" onclick="moreRank('pesAda')" style="display:none;width:100%;">LIHAT SELANJUTNYA ▼</button></div>
-    </div>
-    <div class="card ch-card-wrap">
-      <div class="ch" style="flex-wrap:wrap;"><div class="dot"></div>📋 RANKING PESERTA — TIADA PENCAPAIAN (TOP 5)
-        <div class="rk-seg ml">
-          <button class="on" onclick="_setRkJenis('pesTiada','SEMUA',this)">SEMUA</button>
-          <button onclick="_setRkJenis('pesTiada','SR',this)">SR</button>
-          <button onclick="_setRkJenis('pesTiada','SM',this)">SM</button>
-        </div>
-      </div>
-      <div id="rk-pes-tiada"><div class="ld"><div class="sp"></div></div></div>
-      <div class="mt1"><button class="btn bs bsm" id="btn-mpst" onclick="moreRank('pesTiada')" style="display:none;width:100%;">LIHAT SELANJUTNYA ▼</button></div>
-    </div>
-  </div>
-
-  <!-- ── BARIS 2C: RANKING GURU — ADA PENCAPAIAN / TIADA PENCAPAIAN ── -->
-  <div class="two mb2">
-    <div class="card ch-card-wrap">
-      <div class="ch" style="flex-wrap:wrap;"><div class="dot"></div>🏆 RANKING GURU — ADA PENCAPAIAN (TOP 5)
-        <div class="rk-seg ml">
-          <button class="on" onclick="_setRkJenis('guruAda','SEMUA',this)">SEMUA</button>
-          <button onclick="_setRkJenis('guruAda','SR',this)">SR</button>
-          <button onclick="_setRkJenis('guruAda','SM',this)">SM</button>
-        </div>
-      </div>
-      <div id="rk-guru-ada"><div class="ld"><div class="sp"></div></div></div>
-      <div class="mt1"><button class="btn bs bsm" id="btn-mga" onclick="moreRank('guruAda')" style="display:none;width:100%;">LIHAT SELANJUTNYA ▼</button></div>
-    </div>
-    <div class="card ch-card-wrap">
-      <div class="ch" style="flex-wrap:wrap;"><div class="dot"></div>📋 RANKING GURU — TIADA PENCAPAIAN (TOP 5)
-        <div class="rk-seg ml">
-          <button class="on" onclick="_setRkJenis('guruTiada','SEMUA',this)">SEMUA</button>
-          <button onclick="_setRkJenis('guruTiada','SR',this)">SR</button>
-          <button onclick="_setRkJenis('guruTiada','SM',this)">SM</button>
-        </div>
-      </div>
-      <div id="rk-guru-tiada"><div class="ld"><div class="sp"></div></div></div>
-      <div class="mt1"><button class="btn bs bsm" id="btn-mgt" onclick="moreRank('guruTiada')" style="display:none;width:100%;">LIHAT SELANJUTNYA ▼</button></div>
-    </div>
-  </div>
-
-  </div>
   <!-- ── BARIS 3: CARTA BIDANG + DONUT STATUS ──────────────── -->
   <div class="two mb2">
     <div class="card ch-card-wrap">
@@ -1028,29 +913,7 @@
 </div>
 
 <!-- MODAL: RANKING DETAIL -->
-<div class="mo" id="mo-det">
-  <div class="md md-m">
-    <div class="mh" id="det-tit">PENCAPAIAN</div>
-    <div id="det-body" style="max-height:65vh;overflow-y:auto;-webkit-overflow-scrolling:touch;"></div>
-    <div class="mt2"><button class="btn bs bsm" onclick="closeMo('mo-det')">TUTUP</button></div>
-  </div>
-</div>
-
 <!-- MODAL: MORE RANKING -->
-<div class="mo" id="mo-more">
-  <div class="md md-m">
-    <div class="mh" id="more-tit">RANKING PENUH</div>
-    <div class="mo-srch-wrap">
-      <span class="mo-srch-ico">🔍</span>
-      <input type="text" class="mo-srch-inp" id="more-srch" placeholder="Cari nama..." oninput="filterMore(this.value)">
-      <button class="mo-srch-clear" id="more-srch-clear" onclick="clearMoreSrch()">✕</button>
-    </div>
-    <div class="mo-srch-count" id="more-srch-count"></div>
-    <div id="more-body" style="max-height:55vh;overflow-y:auto;"></div>
-    <div class="mt2"><button class="btn bs bsm" onclick="closeMo('mo-more')">TUTUP</button></div>
-  </div>
-</div>
-
 <!-- MODAL: BAR LIST (Penyertaan Sekolah / Program) -->
 <div class="mo" id="mo-bar-list">
   <div class="md md-m">

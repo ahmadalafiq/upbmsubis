@@ -557,3 +557,8 @@ fail JS/HTML berasingan, bukan menambah index.html yg sudah 585 KB — setiap tu
 - Pembetulan: paparan `*_awam` sebelum ini boleh ditulis anon/authenticated → hak tulis dicabut (migrasi `20261130_kunci_tulis_paparan_awam.sql`).
 - Fasa 3 (BELUM): cabut SELECT PII pada jadual asas serentak dengan merge ke main; pertimbang Realtime.
 - Ujian jsdom t2/t4/t5/t6 + idle-timer + bulk-pendua lulus.
+
+## Audit kecekapan 2026-11-30 — dilaksana
+- Dibuang: ranking lama (blok `.rk-lama`, `buildRank/moreRank/showDet`, modal mo-more & mo-det, `filterMore`, toggle SR/SM lama, `_rk`), `_hasPenc`, patch `loadDash` (js/17) diganti panggilan terus dalam `rebuildDash`.
+- Pustaka xlsx/pdf-lib/jszip (~1 MB) dimuat selepas `load` (idle) — tidak menyekat paparan pertama.
+- Belum: bundle skrip (#3), memo ranking (#4), agregat server (#1), gabung CSS bertindih (perlu ujian visual), modul penyertaan-core (#10). `getSkor` (js/10) masih dipakai js/17 (banding Analitik) — calon diganti enjin js/29.

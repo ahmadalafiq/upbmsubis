@@ -97,40 +97,6 @@ function _jenisSekolah(namaSekolah){
   if(/^SMK\b|SEKOLAH MENENGAH/.test(nm)) return 'SM';
   return 'SR';
 }
-// Tapis objek skor ranking (dari getSkor) ikut jenis sekolah entiti (rujuk .sekolah setiap entri)
-function _filterSkorByJenis(scores, jenis){
-  if(!jenis || jenis==='SEMUA') return scores;
-  var out={};
-  Object.keys(scores||{}).forEach(function(k){
-    if(_jenisSekolah(scores[k].sekolah)===jenis) out[k]=scores[k];
-  });
-  return out;
-}
-// State semasa toggle SEMUA/SR/SM bagi setiap kad ranking
-var _rkJenisFilter = {sek:'SEMUA', pes:'SEMUA', guru:'SEMUA', pesAda:'SEMUA', pesTiada:'SEMUA', sekPenc:'SEMUA', sekPel:'SEMUA', guruAda:'SEMUA', guruTiada:'SEMUA'};
-var _rkFull = {sek:{}, pes:{}, guru:{}, pesAda:{}, pesTiada:{}, sekPenc:{}, sekPel:{}, guruAda:{}, guruTiada:{}};
-var _rkElMap = {
-  sek:['rk-sek','btn-ms'], pes:['rk-pes','btn-mps'], guru:['rk-guru','btn-mg'],
-  pesAda:['rk-pes-ada','btn-mpsa'], pesTiada:['rk-pes-tiada','btn-mpst'],
-  sekPenc:['rk-sek-penc','btn-mska'], sekPel:['rk-sek-pel','btn-mskt'],
-  guruAda:['rk-guru-ada','btn-mga'], guruTiada:['rk-guru-tiada','btn-mgt']
-};
-function _renderRkType(type){
-  var cfg=_rkElMap[type]; if(!cfg) return;
-  var jenis=_rkJenisFilter[type]||'SEMUA';
-  var filtered=_filterSkorByJenis(_rkFull[type]||{}, jenis);
-  _rk[type]=filtered; // supaya moreRank() dan showDet() guna set yang sama dgn tapisan semasa
-  buildRank(cfg[0], filtered, 5, cfg[1], type);
-}
-function _setRkJenis(type, jenis, btnEl){
-  _rkJenisFilter[type]=jenis;
-  if(btnEl && btnEl.parentNode){
-    Array.prototype.forEach.call(btnEl.parentNode.children, function(b){ b.classList.remove('on'); });
-    btnEl.classList.add('on');
-  }
-  _renderRkType(type);
-}
-
 // == SEKOLAH (tab Penyertaan) — autocomplete ikut corak tab Pengelola =======
 // Medan kekal teks bebas + cadangan, nilai kod sebenar disimpan dlm #daf-sek-select (hidden).
 function onSugSekPeny(q){

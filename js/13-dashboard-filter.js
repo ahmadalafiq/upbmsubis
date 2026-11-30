@@ -79,6 +79,7 @@ function rebuildDash(){
 
   // Widget sekolah belum ada rekod
   buildSekTiadaRekod(py, pg);
+  if(typeof _addFsButtonsToStatKad==='function') _addFsButtonsToStatKad();
 }
 
 // == WIDGET: SEKOLAH BELUM ADA REKOD =================================
