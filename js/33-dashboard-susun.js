@@ -28,6 +28,8 @@ function dsSusun(){
   var bar=document.createElement('div'); bar.className='ds-bar'; bar.innerHTML='<span>Susunan ikut keutamaan</span><button type="button" class="btn bs bsm" onclick="dsSemua(true)">－ Kecilkan semua</button><button type="button" class="btn bs bsm" onclick="dsSemua(false)">＋ Kembangkan semua</button>';
   var urutan=[ph,sg,fl,bar,rk,penc,luar,row('#ch-bidang'),row('#ch-trend'),row('#ch-prog'),tProg,tSek,tPny,tTop];
   urutan.forEach(function(el){ if(el) pg.appendChild(el); });
+  // butang MUAT SEMULA DATA kekal di bawah (sebelum ini terangkat ke atas sekali selepas susunan semula)
+  var rl=pg.querySelector(':scope > button.btn.bp'); if(rl) pg.appendChild(rl);
   // butang kecilkan pada setiap kad ber-tajuk (.ch) yang belum ada mekanisme buka/tutup sendiri
   var o=_dsBaca();
   Array.prototype.forEach.call(pg.querySelectorAll('.card'),function(c){
