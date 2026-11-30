@@ -54,3 +54,9 @@
 .card.ds-kecil>*:not(.ch){display:none!important}.card.ds-kecil>.ch{margin-bottom:0;padding-bottom:0;border-bottom:0}
 .dash-filter-bar.ds-kecil>*:not(.dash-filter-title){display:none!important}
 .ds-bar{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin:0 0 .6rem;font-size:.66rem;color:var(--g6);font-weight:700}.ds-bar span{margin-right:auto}
+/* Analisis: header jadual & kad berpusat; nama program boleh ditekan untuk senarai sekolah */
+#an-isi .ag-rk thead th{text-align:center}
+#an-isi .ch{justify-content:center;text-align:center}
+#an-isi .an-k{text-align:center}
+.an-prog{all:unset;cursor:pointer;color:var(--red);font-weight:700;text-align:left}.an-prog:hover{text-decoration:underline}.an-prog:focus-visible{outline:2px solid var(--red);outline-offset:2px}.an-prog span{font-size:.7em}
+.an-sek td{background:var(--g1,#f6f6f6);font-size:.72rem}.an-sek ol{margin:.3rem 0 .1rem 1.2rem;columns:3 220px;column-gap:1.5rem}
