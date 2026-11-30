@@ -1,28 +1,56 @@
 # UPBM Subis — Progress Pembaikan
-_Kemas kini terakhir: 17 Nov 2026 — projek 16 (sekolah menyertai program) dicadangkan. Hanya kerja AKTIF/BELUM SIAP di sini; kerja siap ada dalam `ARKIB.md`._
+_Kemas kini terakhir: 30 Nov 2026 — semakan semua projek + keputusan CONTINUE / KIV. Hanya kerja AKTIF/BELUM SIAP di sini; kerja siap ada dalam `ARKIB.md`._
+_Cabang kerja: `projek-16-sekolah-menyertai` (belum merge ke `main`). Pratonton: Vercel (log masuk guna Google/Admin, bukan e-mel)._
 
 ---
 
-## Ringkasan Projek
-| No | Projek | Status | Seterusnya |
-|---|---|---|---|
-| 2 | Edit penyertaan dalam modal | Dirancang | M1 kerangka modal → M2 → M3 → M4 |
-| 3 | Wizard pendaftaran (Program & Penyertaan) | Dirancang, 4 keputusan dibuat | W1 Program dahulu, kemudian W2–W4 |
-| 4 | SPBM (HEM + PBM) | Rancangan sahaja | Fasa 0 jadual `murid`; tunggu arahan mula |
-| 5 | Semakan sistem & ujian tertunggak | Terbuka | Ujian dalam app sebenar; putar semula kod admin |
-| 6 | Laporan Sekolah (penyertaan & pencapaian + perbandingan sesi) | Dibina & dipush (`88333f6` + pembetulan admin/semua sekolah), **belum diuji dalam pelayar** | Uji dalam app sebenar selepas deploy |
-| 7 | Aktiviti Luar (penanda program + Dashboard + penilaian) | Fasa 1–3 siap & dipush (dasar: pencapaian sahaja); **belum diuji dalam pelayar** | Uji dalam app sebenar; Fasa 4 pilihan |
-| 8 | Log masuk e-mel dengan kod (OTP) | CADANGAN; menunggu keputusan & tetapan SMTP | Putuskan kaedah ikatan akaun (A/B) + sediakan SMTP |
-| 9 | Laporan Analitik PPD (menggantikan Cetak Ringkasan; admin sahaja) | CADANGAN (26 Okt) — menunggu persetujuan | Putuskan 4 perkara dlm projek 9, kemudian bina P1 |
-| 10 | **Privasi data peserta** (No.KP murid/guru & telefon boleh dibaca awam) | **PENEMUAN KRITIKAL** — belum dibetulkan | Keutamaan tertinggi; projek reka bentuk (perlu ujian pelayar). Ada cabang WIP `privasi/klien-peringkat2` (14 Nov, **bukan untuk main**, ditulis untuk `index.html` satu fail — perlu dipindah ke `js/`) |
-| 11 | Pengerasan edge function `ai-chat` | Dikaji (dijeda separuh); belum dilaksanakan | Senarai putih alat, had input, pengesahan sesi, had kadar |
-| 12 | Pecah `index.html` kepada modul (css/ + js/) | **SIAP & digabung ke `main` (16 Nov 2026)**; diuji pengguna pada pratonton Vercel. Tag `pra-pecah` = versi asal | Kerja baharu dibuat pada fail `js/`; rujuk `STRUKTUR.md` + `INDEKS.md` |
-| 13 | Kod mati frontend (23 fungsi + modal PIN lama) | **SIAP & digabung ke `main`** (diulang pada `js/`; cabang lama `jeda/kod-mati-frontend` dah tak diperlukan) | — |
-| 14 | Idle timer (timeout semasa mengisi penyertaan) | Siap dalam cabang **`pembetulan/idle-timer`**, belum merge. Amaran 60s + TERUSKAN, had dinilai semula ketika semakan; had kekal 5/15 min. Diuji 6 senario (jam palsu) | Uji pratonton Vercel, kemudian merge. Punca sebenar di lapangan belum disahkan (lihat nota di bawah) |
-| 15 | Semakan pendua muat naik Excel (Bulk) | Siap dalam cabang **`ciri/semak-pendua-bulk`**, belum merge. Diuji 6 senario | Uji dengan fail Excel sebenar, kemudian merge |
-| 16 | Sekolah menyertai program (Pengelola tick) + modal amaran login + pencapaian ikut sekolah ditanda | **CADANGAN dikemas kini 17 Nov 2026 — belum dibina.** Perlu backend baharu (1 jadual + RPC). Lihat bahagian 16 | 7 keputusan menunggu pengguna; kemudian T1 (backend) |
+## Keputusan semasa (30 Nov 2026)
+Legenda: **CONTINUE** = buat seterusnya · **KIV** = simpan, buat bila syarat dipenuhi · **SIAP** = tutup · **TAHAN** = atas arahan pengguna.
 
-**Urutan kerja cadangan:** uji projek 6 & 7 dahulu → 2 → 3 (W1→W4) → 4; projek 8 menunggu keputusan. (Projek 1 siap — lihat ARKIB.) Projek 5 boleh dibuat selari. Kerja yang sudah siap: lihat `ARKIB.md`.
+### A. Tindakan segera (urutan)
+| # | Tindakan | Siapa | Sebab |
+|---|---|---|---|
+| 1 | Uji Pratonton cabang `projek-16-sekolah-menyertai` (Pengelola/Penyertaan, Anugerah, Laporan, Analisis, Dashboard) → **merge ke `main`** | Pengguna | Himpunan besar belum di `main`; makin lama makin sukar disatukan |
+| 2 | Selepas merge: deploy `ai-chat` (auto pada push `main`) → uji AI Analitik → jalankan `supabase/migrations/20261119_revoke_analitik_anon.sql` | Claude + pengguna | Menutup kebocoran analitik tanpa log masuk (projek 11) |
+| 3 | **Revoke GitHub PAT** yang dikongsi dalam sembang (sekurang-kurangnya 2 kali) | Pengguna | Ada kebenaran tulis ke repo |
+| 4 | **Putar kod admin** dalam `app_secrets` | Claude + pengguna hadir | Kod lama pernah dalam repo awam / sejarah git |
+| 5 | Merge `pembetulan/idle-timer` dan `ciri/semak-pendua-bulk` selepas uji ringkas | Pengguna uji, Claude merge | Siap; hanya perlu pengesahan |
+
+### B. Status setiap projek
+| No | Projek | Keputusan | Nasihat |
+|---|---|---|---|
+| 2 | Edit penyertaan dalam modal | **SIAP** (cabang projek-16: modal daftar/edit, kekal pada paparan sebelum) | Tutup selepas merge |
+| 3 | Wizard Program & Penyertaan | **SIAP** (W1 wizard program dalam modal; penyertaan: modal ringkas `js/28`) | Tutup selepas merge; tiada W2–W4 berasingan diperlukan |
+| 4 | SPBM (HEM + PBM) | **TAHAN / KIV** | Skop terlalu besar; mula hanya selepas 10 selesai dan ada mandat PPD |
+| 5 | Ujian tertunggak (Google Sites, AI Analitik, aliran selepas RLS) | **CONTINUE** (oleh pengguna) | Gabungkan dengan ujian Pratonton di A1 |
+| 6 | Laporan Sekolah | **CONTINUE → SIAP** | Dikembangkan menjadi **Laporan** (Sekolah/Guru/Murid/Daerah). Uji ZIP semua sekolah dan PDF di pelayar sebenar |
+| 7 | Aktiviti Luar | **CONTINUE (kecil)** | Skop Teras/Keseluruhan kini ada pada Dashboard, Anugerah, Analisis. Tinggal: uji pelayar; AI Analitik belum tapis aktiviti luar. **Fasa 4 (jadual sekolah dijemput) = KIV** |
+| 8 | Log masuk e-mel OTP | **KIV** | Perlu SMTP + keputusan kaedah ikatan akaun. Nilai tinggi hanya jika PIN dihentikan; selepas 10 |
+| 9 | Laporan Analitik PPD | **SEMAK SEMULA skop → hampir SIAP** | Halaman **Analisis** (penapis + pivot + Excel) dan **Laporan > Daerah** (PDF) sudah menutup sebahagian besar. Tinggal: ringkasan eksekutif automatik + perbandingan sesi bila ada ≥2 tahun data. Tutup projek asal; buka tugas kecil jika perlu |
+| 10 | **Privasi data peserta** (No.KP/telefon boleh dibaca awam) | **CONTINUE — KEUTAMAAN TERTINGGI** | Mula selepas A1–A4. **Perhatian reka bentuk:** enjin ranking (`js/29`), Anugerah dan Laporan kini guna No.KP di klien untuk mengenal pasti guru/murid; reka bentuk `id_peserta`/`id_guru` hash di pelayan mesti diterap ke enjin ini. Cabang WIP `privasi/klien-peringkat2` perlu dipindah ke `js/` dan JANGAN merge terus |
+| 11 | Pengerasan `ai-chat` | **CONTINUE (deploy sahaja)** | Kod siap dalam audit 18 Nov; tinggal deploy + revoke analitik (A2) |
+| 12 | Pecah `index.html` kepada modul | **SIAP** (di `main`) | — |
+| 13 | Kod mati frontend | **SIAP** (di `main`) | — |
+| 14 | Idle timer | **CONTINUE (merge)** | Punca sebenar di lapangan belum pasti (token tunggal setiap pengguna boleh jadi punca); merge dahulu, pantau |
+| 15 | Semakan pendua Bulk Excel | **CONTINUE (merge)** | Uji dengan satu fail Excel sebenar |
+| 16 | Sekolah menyertai program + modal amaran login | **SIAP (dalam cabang)** | Merge di A1 |
+| — | Anugerah (Emas/Perak/Gangsa + ranking Sekolah/Guru/Murid) | **SIAP dalam cabang** | Semak keputusan dengan data sebenar sebelum diumumkan; uji skop Teras vs Keseluruhan |
+| — | Analisis admin, Dashboard disusun semula (seksyen boleh dikecilkan), saiz modal S/M/L | **SIAP dalam cabang** | Lihat `FLOW_PROGRAM.md`, `STRUKTUR.md` |
+
+### C. Senarai kecil — KIV (buat bila ada masa / pencetus)
+| Perkara | Pencetus |
+|---|---|
+| `cek_status_akaun`: kurangkan medan / had kadar (sebahagian sudah dalam audit) | Bila menyentuh skrin log masuk (projek 8/10) |
+| Seragam format No.Tel `pengguna` | Bila projek 10 menyentuh jadual itu |
+| Padam jadual sandaran nama sekolah | Bila pengguna yakin (tak boleh pulih) |
+| Satu token sah setiap pengguna (log masuk peranti lain membatalkan sesi) | Bersama kajian punca idle timer |
+| UI `kemaskini_profil_sendiri` (RPC sedia) | Bila ada permintaan pengguna |
+| PDF nama aksara Cina (fon CJK) | Bila ada banyak nama bukan-Latin; sekarang cetak browser memaparkan betul |
+| Kunci percubaan log masuk boleh dipakai mengunci akaun mangsa (DoS 15 min) | Tindakan admin sedia ada mencukupi |
+| CSP ketat | Hanya jika `onclick` inline dibuang dan tapak tidak dibenam dalam Google Sites |
+
+### D. Urutan kerja disyorkan
+**A1 merge → A2 ai-chat + revoke → A3/A4 keselamatan (pengguna) → 14/15 merge → 10 privasi (projek reka bentuk berfasa dengan ujian pelayar) → 7 baki + 9 baki → 8 OTP (jika PIN mahu dihentikan) → 4 SPBM (hanya dengan mandat).**
 
 ---
 
