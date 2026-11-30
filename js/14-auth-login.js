@@ -229,6 +229,7 @@ async function _mulakanSesi(data){
 
   // Projek 16: modal amaran (guru & PKK) — program ditugaskan belum dihantar / data tidak lengkap
   if(typeof wzHintDraf==='function') wzHintDraf();
+  if(typeof notisSemak==='function') setTimeout(function(){ notisSemak(0); }, 3500);
   if(typeof semakTugasanSelepasLogin==='function') setTimeout(function(){ semakTugasanSelepasLogin(0); }, 1500);
 }
 

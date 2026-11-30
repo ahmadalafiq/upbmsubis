@@ -1,0 +1,9 @@
+-- Penyelarasan pencapaian <-> penyertaan (ringkasan; definisi penuh telah diterap melalui MCP:
+-- selaras_pencapaian_data_20261130, hantar_penyertaan_selaras_notis)
+-- * notis_pencapaian (RLS on, akses melalui RPC sahaja)
+-- * _selaras_pencapaian(program, sekolah, p_tulis, p_padam): padan peserta/guru mengikut KP atau nama; seragamkan nama/KP;
+--   buang guru tiada dalam penyertaan; senarai/padam peserta tiada dalam penyertaan
+-- * hantar_penyertaan_sekolah returns jsonb: selepas simpan, panggil selaras (padam peserta yatim) + simpan notis kepada pengelola
+-- * notis_pencapaian_saya / notis_pencapaian_baca
+-- Pembetulan data sedia ada: guru dibuang (Joyce x2, Gordon Malcolm Jack, Siti Nur Ummaiyah, Alex, Haliza); 9 peserta BANTU MULA
+--   tidak dipadam, hanya dimaklumkan; nilai lama diarkib dalam arkib_audit_data_20261130.

@@ -531,6 +531,7 @@ async function hantarPeny(){
       _salinanPayload=payload; _salinanRows=allRows; // simpan untuk muatTurunSalinan()
       buildSalinanPortal(payload, allRows);
       openMo('mo-salinan');
+      if(typeof notisPapar==='function') notisPapar(r.efek,sk,selNm);
       return;
     } else {
       toast((r&&r.msg)||'Ralat semasa menghantar','er');

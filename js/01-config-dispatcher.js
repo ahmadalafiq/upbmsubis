@@ -296,6 +296,17 @@ async function _supaDispatch(fn, payload){
     return {ok:true, data:rSl.data||null};
   }
 
+  if(fn === 'notisPencapaianGS'){
+    var rNp = await sb.rpc('notis_pencapaian_saya', {p_no_kp:(_sesi&&_sesi.noKP)||'', p_token:(_sesi&&_sesi.token)||''});
+    _throwIfErr(rNp.error);
+    return {ok:true, data:rNp.data||[]};
+  }
+  if(fn === 'notisPencapaianBacaGS'){
+    var rNb = await sb.rpc('notis_pencapaian_baca', {p_no_kp:(_sesi&&_sesi.noKP)||'', p_token:(_sesi&&_sesi.token)||'', p_ids:payload.ids||[]});
+    _throwIfErr(rNb.error);
+    return {ok:true};
+  }
+
   if(fn === 'kemaskiniProgramGS'){
     var tar2 = payload.tarikh;
     var thn2 = tar2 ? new Date(tar2).getFullYear() : new Date().getFullYear();
@@ -337,7 +348,7 @@ async function _supaDispatch(fn, payload){
       p_token: (_sesi&&_sesi.token)||''
     });
     _throwIfErr(rPh.error);
-    return {ok:true, msg: fn==='kemaskiniPenyertaanSekolahGS' ? 'Penyertaan berjaya dikemaskini' : 'Penyertaan berjaya dihantar'};
+    return {ok:true, efek:rPh.data||null, msg: fn==='kemaskiniPenyertaanSekolahGS' ? 'Penyertaan berjaya dikemaskini' : 'Penyertaan berjaya dihantar'};
   }
 
   // -------- PENCAPAIAN (sheet 'Pencapaian') --------

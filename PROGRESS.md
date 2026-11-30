@@ -574,3 +574,7 @@ fail JS/HTML berasingan, bukan menambah index.html yg sudah 585 KB — setiap tu
 - Migrasi `20261130_audit_data_validasi.sql` (diguna): `_norm_nama`, `_norm_kp`; `hantar_penyertaan_sekolah` kini ambil tahun/nama program daripada program, normalkan nama & KP, dan tolak: KP bukan 12 digit, jantina tidak sah, kategori L/P tidak sepadan jantina, peserta pendua dalam kategori; `replace_pencapaian` ambil tahun/nama/peringkat daripada program. Pembersihan: 61+24 KP penyertaan & 24 KP pencapaian diformat `xxxxxx-xx-xxxx`, 55 nama dibersihkan (aksara tak kelihatan/ruang/koma hujung), 1 nama program pencapaian disegerak, 2 kod pengelola ditrim — arkib di `arkib_audit_data_20261130`.
 - Klien (`js/08`): nama dibersihkan, tarikh lahir KP disemak (sekat), kategori vs jantina (sekat), jantina vs digit akhir KP (amaran boleh diteruskan).
 - Baki untuk semakan manual: lihat laporan audit (rekod lama jantina/KP salah, 1 program DRAFT pendua, kod pengelola `YO80`, 1 pencapaian peserta tiada dalam penyertaan).
+
+## Penyelarasan pencapaian <-> penyertaan (2026-11-30)
+- Setiap simpan penyertaan menyelaras pencapaian (nama/KP, guru, peserta). Guru/peserta yang dibuang daripada penyertaan turut dibuang daripada pencapaian; notis disimpan untuk pengelola/admin dan modal "Pencapaian Perlu Ditetapkan Semula" dipaparkan kepada pengguna yang menyimpan serta kepada pengelola/admin pada log masuk.
+- Data sedia ada: guru dibetulkan; 9 peserta BANTU MULA (YBA4404, YBB4415) tiada dalam penyertaan -> dimaklumkan, tidak dipadam.

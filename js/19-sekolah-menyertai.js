@@ -231,3 +231,34 @@ async function _tgBuka(pid){
 }
 // Pemula: bina widget Daftar Program (senarai sekolah dibina bila mod "pilih" dipilih)
 psRender('p');
+
+// ---- Notis pencapaian perlu ditetapkan semula (selepas penyertaan berubah) ----
+var _ntIds=[];
+function _ntItem(sk,pg,e){
+  var h='<div style="border:1.5px solid #f5d98b;background:#fffdf3;border-radius:var(--r);padding:.6rem .75rem;margin-bottom:.5rem;font-size:.76rem;">'
+    +'<div style="font-weight:800;">'+esc(pg||'')+'</div><div style="font-size:.68rem;color:var(--g6);margin-bottom:.3rem;">'+esc(sk||'')+'</div>';
+  if(e.guru_dibuang&&e.guru_dibuang.length) h+='<div>Guru dibuang daripada pencapaian: <b>'+e.guru_dibuang.map(esc).join(', ')+'</b></div>';
+  if(e.padam&&e.padam.length) h+='<div>Pencapaian peserta dipadam ('+e.padam.length+'): <b>'+e.padam.map(function(x){return esc(x.nama);}).join(', ')+'</b></div>';
+  return h+'<div style="font-size:.66rem;color:var(--g6);margin-top:.25rem;">Sila tetapkan semula pencapaian program ini jika perlu.</div></div>';
+}
+function notisPapar(e,sk,pg){
+  if(!e||!((e.padam&&e.padam.length)||(e.guru_dibuang&&e.guru_dibuang.length))) return;
+  _ntIds=[]; document.getElementById('nt-body').innerHTML=_ntItem(sk,pg,e); openMo('mo-notis');
+}
+async function notisSemak(percubaan){
+  if(!_sesi||!_sesi.token) return;
+  if(typeof _moOpenCount!=='undefined' && _moOpenCount>0){ if((percubaan||0)<4) setTimeout(function(){ notisSemak((percubaan||0)+1); },4000); return; }
+  try{
+    var r=await run('notisPencapaianGS',{});
+    var d=(r&&r.ok&&r.data)||[]; if(!d.length) return;
+    _ntIds=d.map(function(x){return x.id;});
+    document.getElementById('nt-body').innerHTML=d.map(function(x){
+      return '<div style="border:1.5px solid #f5d98b;background:#fffdf3;border-radius:var(--r);padding:.6rem .75rem;margin-bottom:.5rem;font-size:.74rem;"><div style="font-weight:800;">'+esc(x.nama_program)+'</div><div style="font-size:.66rem;color:var(--g6);margin-bottom:.25rem;">'+esc(x.nama_sekolah||x.kod_sekolah)+'</div>'+esc(x.mesej)+'</div>';
+    }).join('');
+    openMo('mo-notis');
+  }catch(e){ console.warn('notisSemak:',e&&e.message); }
+}
+async function notisTutup(){
+  closeMo('mo-notis');
+  if(_ntIds.length){ try{ await run('notisPencapaianBacaGS',{ids:_ntIds}); }catch(e){} _ntIds=[]; }
+}
