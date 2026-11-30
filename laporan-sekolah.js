@@ -19,7 +19,7 @@
   'use strict';
 
   var SEMUA = '__SEMUA__';
-  var LS = { cache: {}, mode: 'tunggal', models: [], kod: '', nama: '', spec: null, fileName: '', years: [], sekList: [], batch: null };
+  var LS = { orient: 'P', cache: {}, mode: 'tunggal', models: [], kod: '', nama: '', spec: null, fileName: '', years: [], sekList: [], batch: null };
 
   /* ───────────── utiliti kecil ───────────── */
   function U(s) { return String(s == null ? '' : s).toUpperCase().trim(); }
@@ -210,6 +210,18 @@
   /* ───────────── SPESIFIKASI DOKUMEN (dikongsi HTML & PDF) ─────────────
      blok: {t:'title',title,sub[]} {t:'sec',text} {t:'table',cols:[{h,w,a}],rows[][]}
            {t:'para',label,text} {t:'note',text}                                  */
+  // Kumpulkan peserta ikut kategori jantina: LELAKI / PEREMPUAN dahulu, kemudian kategori lain (TERBUKA dll).
+  // Pulang >1 kumpulan hanya bila benar-benar ada pecahan (cth Lelaki & Perempuan); jika tidak, pemanggil papar satu jadual.
+  function kumpulKategori(peserta) {
+    var G2 = {}, order = [];
+    (peserta || []).forEach(function (x) {
+      var k = U(x.kategori), key = k.indexOf('PEREMPUAN') > -1 ? 'PEREMPUAN' : k.indexOf('LELAKI') > -1 ? 'LELAKI' : (k || 'LAIN-LAIN');
+      if (!G2[key]) { G2[key] = { key: key, label: key === 'LELAKI' ? 'Kategori Lelaki' : key === 'PEREMPUAN' ? 'Kategori Perempuan' : 'Kategori ' + key, rows: [] }; order.push(key); }
+      G2[key].rows.push(x);
+    });
+    var rank = function (k) { return k === 'LELAKI' ? 0 : k === 'PEREMPUAN' ? 1 : 2; };
+    return order.sort(function (a, b) { return rank(a) - rank(b) || a.localeCompare(b); }).map(function (k) { return G2[k]; });
+  }
   function specTunggal(m) {
     var S = [], r = m.ringkas;
     S.push({ t: 'title', title: 'LAPORAN PENYERTAAN & PENCAPAIAN', sub: [m.nama, 'Kod: ' + m.kod + '   |   Tahun: ' + m.tahun] });
@@ -228,6 +240,10 @@
       rr.push(['Markah teras', r.skorTeras, 'Markah aktiviti luar', r.skorLuar]);
     }
     rr.push(['JUMLAH MARKAH' + (adaLuar ? ' (KOMPREHENSIF)' : ''), r.skor, '', '']);
+    S.push({ t: 'kpi', items: [
+      { l: 'Program disertai', v: r.nProgram }, { l: 'Peserta unik', v: r.nPeserta }, { l: 'Guru pengiring', v: r.nGuru },
+      { l: 'Pencapaian', v: r.nPenc }, { l: 'Jumlah markah', v: r.skor }
+    ] });
     S.push({
       t: 'table',
       cols: [{ h: 'Petunjuk', w: 4 }, { h: 'Nilai', w: 1.3, a: 'c' }, { h: 'Petunjuk', w: 4 }, { h: 'Nilai', w: 1.3, a: 'c' }],
@@ -278,15 +294,29 @@
       var byNama = function (x, y) { return String(x.nama).localeCompare(String(y.nama)); };
       m.programs.forEach(function (p, i) {
         S.push({ t: 'sub', text: (i + 1) + '. ' + p.nama + (p.luar ? '  [AKTIVITI LUAR]' : '') + '   (Guru: ' + p.guru.length + '  |  Peserta: ' + p.peserta.length + ')' });
-        var rows = [], n = 0;
-        p.guru.slice().sort(byNama).forEach(function (g) { rows.push([++n, g.nama, 'GURU', '—', g.jantina || '—']); });
-        p.peserta.slice().sort(byNama).forEach(function (x) { rows.push([++n, x.nama, 'PESERTA', x.kategori || '—', x.jantina || '—']); });
-        if (!rows.length) rows.push(['—', 'Tiada nama direkodkan', '—', '—', '—']);
-        S.push({
-          t: 'table',
-          cols: [{ h: 'Bil', w: .8, a: 'c' }, { h: 'Nama', w: 6 }, { h: 'Peranan', w: 1.8, a: 'c' }, { h: 'Kategori', w: 1.8, a: 'c' }, { h: 'Jantina', w: 1.8, a: 'c' }],
-          rows: rows
-        });
+        var grp = kumpulKategori(p.peserta);
+        if (grp.length > 1) {   // ada kategori Lelaki & Perempuan (atau lebih): nama diasingkan setiap kategori
+          if (p.guru.length) {
+            S.push({ t: 'sub2', text: 'Guru pengiring (' + p.guru.length + ')' });
+            S.push({ t: 'table', cols: [{ h: 'Bil', w: .8, a: 'c' }, { h: 'Nama', w: 7 }, { h: 'Jantina', w: 1.8, a: 'c' }],
+              rows: p.guru.slice().sort(byNama).map(function (g, k) { return [k + 1, g.nama, g.jantina || '—']; }) });
+          }
+          grp.forEach(function (g) {
+            S.push({ t: 'sub2', text: 'Peserta — ' + g.label + ' (' + g.rows.length + ')' });
+            S.push({ t: 'table', cols: [{ h: 'Bil', w: .8, a: 'c' }, { h: 'Nama', w: 6 }, { h: 'Kategori', w: 2.4, a: 'c' }, { h: 'Jantina', w: 1.6, a: 'c' }],
+              rows: g.rows.slice().sort(byNama).map(function (x, k) { return [k + 1, x.nama, x.kategori || '—', x.jantina || '—']; }) });
+          });
+        } else {
+          var rows = [], n = 0;
+          p.guru.slice().sort(byNama).forEach(function (g) { rows.push([++n, g.nama, 'GURU', '—', g.jantina || '—']); });
+          p.peserta.slice().sort(byNama).forEach(function (x) { rows.push([++n, x.nama, 'PESERTA', x.kategori || '—', x.jantina || '—']); });
+          if (!rows.length) rows.push(['—', 'Tiada nama direkodkan', '—', '—', '—']);
+          S.push({
+            t: 'table',
+            cols: [{ h: 'Bil', w: .8, a: 'c' }, { h: 'Nama', w: 6 }, { h: 'Peranan', w: 1.8, a: 'c' }, { h: 'Kategori', w: 1.8, a: 'c' }, { h: 'Jantina', w: 1.8, a: 'c' }],
+            rows: rows
+          });
+        }
       });
     } else {
       S.push({ t: 'note', text: 'Tiada.' });
@@ -384,6 +414,13 @@
         out += '<div style="font-size:9pt;font-weight:900;color:' + R + ';border-left:3pt solid ' + R + ';padding-left:5pt;margin:12pt 0 5pt;">' + E(b.text) + '</div>';
       } else if (b.t === 'sub') {
         out += '<div style="font-size:8.5pt;font-weight:800;color:#333;margin:9pt 0 3pt;page-break-after:avoid;">' + E(b.text) + '</div>';
+      } else if (b.t === 'sub2') {
+        out += '<div style="font-size:8pt;font-weight:800;color:' + R + ';margin:6pt 0 2pt;padding-left:4pt;border-left:2pt solid #e8b4af;page-break-after:avoid;">' + E(b.text) + '</div>';
+      } else if (b.t === 'kpi') {
+        out += '<div style="display:flex;gap:5pt;margin:4pt 0 7pt;">' + b.items.map(function (k) {
+          return '<div style="flex:1;border:0.6pt solid #e5c9c6;background:#fdf6f5;border-radius:3pt;padding:5pt 4pt;text-align:center;">'
+            + '<div style="font-size:14pt;font-weight:900;color:' + R + ';">' + E(k.v) + '</div><div style="font-size:6.5pt;color:#666;text-transform:uppercase;letter-spacing:.3pt;">' + E(k.l) + '</div></div>';
+        }).join('') + '</div>';
       } else if (b.t === 'table') {
         out += '<table style="width:100%;border-collapse:collapse;margin-bottom:6pt;font-size:8pt;"><thead><tr>'
           + b.cols.map(function (c) { return '<th style="background:' + R + ';color:#fff;padding:3pt 5pt;text-align:center;vertical-align:middle;font-size:7.5pt;">' + E(c.h) + '</th>'; }).join('')
@@ -418,7 +455,7 @@
     var fB = await doc.embedFont(SF.HelveticaBold), fR = await doc.embedFont(SF.Helvetica);
     var cRed = rgb(0.75, 0.22, 0.17), cRedLt = rgb(0.99, 0.95, 0.95), cDark = rgb(0.13, 0.13, 0.13),
       cGry = rgb(0.42, 0.42, 0.42), cLine = rgb(0.88, 0.88, 0.88), cWht = rgb(1, 1, 1);
-    var PW = 595, PH = 842, LM = 36, RM = 36, TM = 40, BM = 46, AW = PW - LM - RM;
+    var land = LS.orient === 'L', PW = land ? 842 : 595, PH = land ? 595 : 842, LM = 36, RM = 36, TM = 40, BM = 46, AW = PW - LM - RM;
     var page, Y;
     function newPage() { page = doc.addPage([PW, PH]); Y = PH - TM; }
     newPage();
@@ -465,6 +502,25 @@
         Y -= 6;
         sl.forEach(function (ln) { txt(ln, LM, Y - 9, 8.5, fB, rgb(0.2, 0.2, 0.2)); Y -= 11; });
         Y -= 3;
+      } else if (b.t === 'sub2') {
+        var s2 = wrap(b.text, AW, 8, fB);
+        ensure(s2.length * 10 + 14 + 30);
+        Y -= 4;
+        page.drawRectangle({ x: LM, y: Y - s2.length * 10 - 1, width: 2, height: s2.length * 10 + 1, color: rgb(0.91, 0.71, 0.69) });
+        s2.forEach(function (ln) { txt(ln, LM + 6, Y - 8, 8, fB, cRed); Y -= 10; });
+        Y -= 3;
+      } else if (b.t === 'kpi') {
+        ensure(46);
+        var kn = b.items.length, gap = 5, kw = (AW - gap * (kn - 1)) / kn;
+        b.items.forEach(function (k, i) {
+          var x0 = LM + i * (kw + gap);
+          page.drawRectangle({ x: x0, y: Y - 34, width: kw, height: 34, color: cRedLt, borderColor: rgb(0.9, 0.79, 0.78), borderWidth: 0.6 });
+          var vt = safe(String(k.v)), vw = fB.widthOfTextAtSize(vt, 14);
+          txt(vt, x0 + (kw - vw) / 2, Y - 17, 14, fB, cRed);
+          var lt = safe(String(k.l).toUpperCase()), lw = fR.widthOfTextAtSize(lt, 6.5);
+          txt(lt, x0 + (kw - lw) / 2, Y - 29, 6.5, fR, cGry);
+        });
+        Y -= 42;
       } else if (b.t === 'table') {
         var FS = 8, LH = 10, PAD = 3;
         var tw = b.cols.reduce(function (s, c) { return s + c.w; }, 0);
@@ -629,6 +685,10 @@
       + '<option value="tunggal">Laporan Tahun (penyertaan &amp; pencapaian)</option>'
       + '<option value="banding">Perbandingan Sesi</option></select></div>'
       + '<div id="ls-thn-wrap"></div>'
+      + '<div><div style="font-size:.6rem;font-weight:800;color:var(--g5);margin-bottom:2px;">ORIENTASI</div>'
+      + '<div class="rk-grp" role="radiogroup" aria-label="Orientasi kertas">'
+      + '<button type="button" role="radio" aria-checked="true" class="rk-chip on" id="ls-or-P" onclick="lsOrient(\'P\')">▯ Potret</button>'
+      + '<button type="button" role="radio" aria-checked="false" class="rk-chip" id="ls-or-L" onclick="lsOrient(\'L\')">▭ Landskap</button></div></div>'
       + '<button class="btn bp" id="ls-btn-jana" onclick="lsJana()">JANA LAPORAN</button>'
       + '</div>'
       + '<div id="ls-body" style="max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--g2);border-radius:8px;padding:.9rem;background:#fff;">'
@@ -787,6 +847,11 @@
     }
   }
 
+  function lsOrient(o) {   // 'P' potret | 'L' landskap — digunakan oleh PDF, cetak dan ZIP
+    LS.orient = (o === 'L') ? 'L' : 'P';
+    ['P', 'L'].forEach(function (k) { var b = $('ls-or-' + k); if (b) { b.classList.toggle('on', k === LS.orient); b.setAttribute('aria-checked', String(k === LS.orient)); } });
+  }
+
   function lsCetak() {
     if (LS.batch) { msg('Cetak hanya untuk satu sekolah. Untuk semua sekolah, guna MUAT TURUN SEMUA (ZIP).', 'er'); return; }
     if (!LS.spec) { msg('Sila jana laporan dahulu.', 'er'); return; }
@@ -794,9 +859,13 @@
     if (!p) { msg('Cetak tidak tersedia. Sila guna MUAT TURUN PDF.', 'er'); return; }
     p.innerHTML = renderHtml(LS.spec);
     p.style.display = 'block';
+    var st = document.createElement('style'); st.id = 'ls-page-style';
+    st.textContent = '@page{size:A4 ' + (LS.orient === 'L' ? 'landscape' : 'portrait') + ';margin:10mm}';
+    document.head.appendChild(st);
     try { G.print(); }
     catch (e) { msg('Cetak tidak disokong dalam paparan ini (cth: Google Sites). Sila guna MUAT TURUN PDF.', 'er'); }
     p.style.display = 'none';
+    if (st.parentNode) st.parentNode.removeChild(st);
   }
 
   /* ───────────── TAB: SEKOLAH / GURU / MURID + CARIAN CADANGAN ───────────── */
@@ -1002,7 +1071,7 @@
 
   /* ───────────── eksport ───────────── */
   G.openLaporanSekolah = openLaporanSekolah;
-  G.lsTab = lsTab; G.lsCadang = lsCadang; G.lsMuatEnt = lsMuatEnt; G.lsPilihSemua = lsPilihSemua; G.openLaporan = openLaporanSekolah;
+  G.lsOrient = lsOrient; G.lsTab = lsTab; G.lsCadang = lsCadang; G.lsMuatEnt = lsMuatEnt; G.lsPilihSemua = lsPilihSemua; G.openLaporan = openLaporanSekolah;
   G.lsJana = lsJana; G.lsPdf = lsPdf; G.lsCetak = lsCetak; G.lsOnJenis = lsOnJenis;
   G.__LS = { namaFail: namaFail, buildBatch: buildBatch, specSenaraiBatch: specSenaraiBatch, zipItems: zipItems, buildModel: buildModel, specTunggal: specTunggal, specBanding: specBanding, renderHtml: renderHtml, renderPdf: renderPdf, safe: safe };
 })(typeof window !== 'undefined' ? window : globalThis);

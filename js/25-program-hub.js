@@ -201,35 +201,70 @@ function _phDetail(m,rows){
   var sel=_ph[m].sel, x=null;
   if(sel) (rows||[]).forEach(function(r){ if(r.p['ID']===sel) x=r; });
   if(!x){ el.classList.remove('buka'); el.innerHTML='<div class="empty" style="padding:1.2rem;"><div class="ei">👈</div><h3>Pilih program</h3><p style="font-size:.74rem;color:var(--g6);">Klik mana-mana program untuk melihat butiran dan tindakan.</p></div>'; return; }
-  var p=x.p, i=x.i, peran=_phRole(), own=_phOwn();
+  var p=x.p, i=x.i, peran=_phRole(), own=_phOwn(), pid=esc(p['ID']);
   var boleh=(peran==='admin')||(peran==='pkk'&&own&&own===String(p['Kod Pengelola']||'').toUpperCase().trim());
   var kat=[]; try{ kat=_progKatList(p)||[]; }catch(e){}
+  var stCls=p['Status']==='AKTIF'?'aktif':(p['Status']==='TUTUP'?'tutup':'draf');
+  // pecahan peserta unik ikut jantina (daripada rekod penyertaan sedia ada)
+  var jk={L:{},P:{}};
+  (typeof _aP!=='undefined'?_aP:[]).forEach(function(r){
+    if(r['Program ID']!==p['ID']||!r['Nama Peserta']||r['Kategori Penyertaan']==='GURU') return;
+    var j=String(r['Jantina Peserta']||'').toUpperCase(), k=r['No KP Peserta']||r['Nama Peserta'];
+    if(j.indexOf('PEREMPUAN')>-1||j==='P') jk.P[k]=1; else if(j.indexOf('LELAKI')>-1||j==='L') jk.L[k]=1;
+  });
+  var nL=Object.keys(jk.L).length, nP=Object.keys(jk.P).length;
+
+  // 1) Kepala: status · peringkat · bidang · sasaran, tajuk, penganjur
   var h='<button type="button" class="btn bs bsm ph-tutup-detail" onclick="phTutupDetail(\''+m+'\')">← Kembali ke senarai</button>'
-    +'<h2>'+esc(p['Nama Program'])+'</h2><div><span class="ph-st s-'+(p['Status']==='AKTIF'?'DIHANTAR':'BELUM')+'">'+esc(p['Status'])+'</span> <span class="ph-tag">'+esc(p['Bidang']||'—')+'</span> <span class="ph-tag">'+esc(p['Peringkat']||'')+'</span></div>'
-    +(i.issues.length?'<div class="ph-issues">'+i.issues.map(function(t){return '<span class="ph-issue">⚠ '+esc(t)+'</span>';}).join('')+'</div>':'')
-    +'<dl class="ph-kv"><dt>Penganjur</dt><dd>'+esc(p['Pengelola']||'—')+' <span style="color:var(--g6);font-weight:600;">('+esc(p['Kod Pengelola']||'—')+')</span></dd>'
-    +'<dt>Tarikh</dt><dd>'+esc(fd(p['Tarikh']))+(i.hari!==null?' <span class="ph-due'+(i.hari<0?' lepas':'')+'">· '+_phHariTeks(i.hari)+'</span>':'')+'</dd>'
-    +'<dt>Tempat</dt><dd>'+esc(p['Tempat']||'—')+'</dd>'
-    +'<dt>Kategori</dt><dd>'+esc(kat.join(', ')||'—')+'</dd>'
-    +'<dt>Sasaran</dt><dd>'+esc(typeof sasTeks==='function'?sasTeks(p['Sasaran']):(p['Sasaran']||'SR,SM'))+'</dd>'
-    +(p['Aktiviti Luar']===true?'<dt>Jenis</dt><dd>🌐 Aktiviti luar (tidak semua sekolah menyertai)</dd>':'')+'</dl>'
-    +'<div class="ph-kpi"><div><b>'+i.sek+'</b><span>sekolah</span></div><div><b>'+i.pes+'</b><span>peserta</span></div><div><b>'+i.guru+'</b><span>guru</span></div></div>';
-  // status sekolah sendiri
-  if(own){ var st=_phStatusSendiri(p['ID'],i); h+='<div style="margin:.5rem 0;font-size:.76rem;"><b>Sekolah anda:</b> <span class="ph-st s-'+st+'">'+_PH_ST_TEKS[st]+'</span></div>'; }
-  // sekolah menyertai (10 teratas)
-  var sk=Object.keys(i.sekN).map(function(k){ return {n:i.sekN[k].nama,p:Object.keys(i.sekN[k].pes).length,g:Object.keys(i.sekN[k].guru).length}; }).sort(function(a,b){return b.p-a.p;});
-  if(sk.length) h+='<div style="font-size:.7rem;font-weight:800;margin-top:.5rem;">Sekolah menyertai ('+sk.length+')</div><div class="ph-sekl">'+sk.slice(0,12).map(function(s){return '<div><span>'+esc(s.n)+'</span><span style="white-space:nowrap;color:var(--g6);">👤 '+s.p+' · 🧑‍🏫 '+s.g+'</span></div>';}).join('')+(sk.length>12?'<div style="color:var(--g6);">… dan '+(sk.length-12)+' lagi — lihat DATA</div>':'')+'</div>';
-  // tindakan
-  var pid=esc(p['ID']), a='';
-  if(own){ var s2=_phStatusSendiri(p['ID'],i); a+='<button type="button" class="btn bp" onclick="phAksi(\'cta\',\''+pid+'\')" '+((s2==='BUKAN'||(p['Status']!=='AKTIF'&&s2==='BELUM'))?'disabled':'')+'>'+(s2==='BUKAN'?'BUKAN SASARAN ANDA':_PH_CTA[s2]+' PENYERTAAN')+'</button>'; }
-  else if(peran==='admin') a+='<button type="button" class="btn bp" onclick="phAksi(\'cta\',\''+pid+'\')">+ DAFTAR PENYERTAAN</button>';
-  a+='<button type="button" class="btn bs" onclick="phAksi(\'data\',\''+pid+'\')">👁 Lihat data</button>';
-  if(peran!=='guru'){ a+='<button type="button" class="btn bs" onclick="phAksi(\'rum\',\''+pid+'\')">📄 Rumusan</button><button type="button" class="btn bs" onclick="phAksi(\'xlsx\',\''+pid+'\')">📥 Excel</button>'; }
-  if(boleh) a+='<button type="button" class="btn bw" onclick="phAksi(\'edit\',\''+pid+'\')">✏ Edit program</button>';
-  h+='<div class="ph-acts">'+a+'</div>';
-  if(peran==='admin') h+='<div style="margin-top:.8rem;"><button type="button" class="btn bd bsm" onclick="phAksi(\'padam\',\''+pid+'\')">🗑 Padam program</button></div>';
+    +'<header class="phd-head"><div class="phd-chips"><span class="phd-st '+stCls+'">'+esc(p['Status']||'—')+'</span>'
+    +'<span class="ph-tag">'+esc(p['Peringkat']||'—')+'</span><span class="ph-tag">'+esc(p['Bidang']||'—')+'</span>'
+    +'<span class="ph-tag sas">'+esc(typeof sasTeks==='function'?sasTeks(p['Sasaran']):(p['Sasaran']||'SR,SM'))+'</span>'
+    +(p['Aktiviti Luar']===true?'<span class="ph-tag luar">🌐 Aktiviti luar</span>':'')+'</div>'
+    +'<h2>'+esc(p['Nama Program'])+'</h2>'
+    +'<div class="phd-org">🏢 '+esc(p['Pengelola']||'—')+' <span>('+esc(p['Kod Pengelola']||'—')+')</span></div></header>';
+
+  // 2) Bar tindakan — sentiasa di bahagian atas (melekat di bawah skrin pada telefon)
+  var cta='';
+  if(own){ var s2=_phStatusSendiri(p['ID'],i); cta='<button type="button" class="btn bp phd-cta" onclick="phAksi(\'cta\',\''+pid+'\')" '+((s2==='BUKAN'||(p['Status']!=='AKTIF'&&s2==='BELUM'))?'disabled':'')+'>'+(s2==='BUKAN'?'BUKAN SASARAN ANDA':_PH_CTA[s2]+' PENYERTAAN')+'</button>'; }
+  else if(peran==='admin') cta='<button type="button" class="btn bp phd-cta" onclick="phAksi(\'cta\',\''+pid+'\')">+ DAFTAR PENYERTAAN</button>';
+  var sek='<button type="button" class="btn bs" onclick="phAksi(\'data\',\''+pid+'\')">👁 Data</button>';
+  if(peran!=='guru') sek+='<button type="button" class="btn bs" onclick="phAksi(\'rum\',\''+pid+'\')">📄 Rumusan</button><button type="button" class="btn bs" onclick="phAksi(\'xlsx\',\''+pid+'\')">📥 Excel</button>';
+  h+='<div class="phd-bar">'+cta+'<div class="phd-sek">'+sek
+    +((boleh||peran==='admin')?'<button type="button" class="btn bs ph-more" aria-haspopup="menu" aria-label="Lagi tindakan (edit, padam)" onclick="phMenu(event,\''+pid+'\',\''+m+'\')">⋯ Lagi</button>':'')+'</div></div>';
+
+  // 3) Amaran
+  if(i.issues.length) h+='<div class="phd-alert" role="status">'+i.issues.map(function(t){return '<div>⚠ '+esc(t)+'</div>';}).join('')+'</div>';
+
+  // 4) Statistik
+  h+='<div class="phd-kpi"><div><b>'+i.sek+'</b><span>sekolah</span></div><div><b>'+i.pes+'</b><span>peserta</span></div><div><b>'+i.guru+'</b><span>guru</span></div></div>';
+  if(nL||nP) h+='<div class="phd-jk" title="Peserta unik ikut jantina"><span class="l">♂ Lelaki <b>'+nL+'</b></span><span class="p">♀ Perempuan <b>'+nP+'</b></span></div>';
+
+  // 5) Status sekolah sendiri
+  if(own){ var st=_phStatusSendiri(p['ID'],i); h+='<div class="phd-own"><span>Sekolah anda</span><span class="ph-st s-'+st+'">'+_PH_ST_TEKS[st]+'</span></div>'; }
+
+  // 6) Maklumat program (grid 2 lajur)
+  h+='<section class="phd-sec"><h3>Maklumat program</h3><dl class="phd-grid">'
+    +'<div><dt>📅 Tarikh</dt><dd>'+esc(fd(p['Tarikh']))+(i.hari!==null?' <span class="ph-due'+(i.hari<0?' lepas':'')+'">· '+_phHariTeks(i.hari)+'</span>':'')+'</dd></div>'
+    +'<div><dt>📍 Tempat</dt><dd>'+esc(p['Tempat']||'—')+'</dd></div>'
+    +'<div class="lebar"><dt>🏷 Kategori</dt><dd>'+(kat.length?kat.map(function(k){return '<span class="ph-tag">'+esc(k)+'</span>';}).join(' '):'—')+'</dd></div></dl></section>';
+
+  // 7) Sekolah menyertai — carian + bar relatif
+  var sk=Object.keys(i.sekN).map(function(k){ return {n:i.sekN[k].nama,p:Object.keys(i.sekN[k].pes).length,g:Object.keys(i.sekN[k].guru).length}; }).sort(function(a,b){return b.p-a.p||String(a.n).localeCompare(String(b.n));});
+  if(sk.length){
+    var mx=Math.max.apply(null,sk.map(function(z){return z.p;}))||1;
+    h+='<section class="phd-sec"><h3>Sekolah menyertai <em>'+sk.length+'</em></h3>'
+      +(sk.length>8?'<input type="search" class="phd-q" placeholder="Cari sekolah…" aria-label="Cari sekolah menyertai" oninput="phdCariSek(this)">':'')
+      +'<div class="phd-sekl">'+sk.map(function(z,ix){
+        return '<div class="phd-sk'+(ix>=8?' lebih':'')+'" data-n="'+esc(String(z.n).toUpperCase())+'"><div class="nm">'+esc(z.n)+'</div>'
+          +'<div class="bar"><i style="width:'+Math.max(4,Math.round(z.p/mx*100))+'%"></i></div>'
+          +'<div class="ct">👤 '+z.p+' · 👩‍🏫 '+z.g+'</div></div>'; }).join('')+'</div>'
+      +(sk.length>8?'<button type="button" class="btn bs bsm phd-lagi" onclick="phdLagiSek(this)">Papar semua ('+sk.length+')</button>':'')+'</section>';
+  }
   el.innerHTML=h;
 }
+function phdCariSek(inp){ var q=String(inp.value||'').toUpperCase().trim(), l=inp.parentNode.querySelector('.phd-sekl'); if(!l) return;
+  l.classList.toggle('cari',!!q); Array.prototype.forEach.call(l.children,function(d){ d.style.display=(!q||d.getAttribute('data-n').indexOf(q)>-1)?'':'none'; }); }
+function phdLagiSek(btn){ var l=btn.parentNode.querySelector('.phd-sekl'); if(!l) return; var o=l.classList.toggle('semua'); btn.textContent=o?'Papar ringkas':'Papar semua'; }
 
 // -- Tindakan -------------------------------------------------------------------------------------------------------
 function _phProg(pid){ var r=null; _phProgs().forEach(function(p){ if(p['ID']===pid) r=p; }); return r; }
