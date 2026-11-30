@@ -48,3 +48,9 @@
 @media(max-width:900px){.ag-rk .hm,.ag-tbl .hm{display:none}}
 @media(max-width:560px){.ag-rk td,.ag-rk th,.ag-tbl td,.ag-tbl th{font-size:.64rem;padding:.3rem .25rem}}
 .an-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}.an-p .ag-scroll{overflow-x:hidden}
+/* Dashboard: seksyen boleh dikecilkan */
+.ds-min{background:var(--g1);border:0;border-radius:6px;width:26px;height:26px;font-weight:900;color:var(--g7);cursor:pointer;margin-left:.4rem;flex:none}.ds-min:hover{background:var(--rp);color:var(--red)}
+.ds-min:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.card.ds-kecil>*:not(.ch){display:none!important}.card.ds-kecil>.ch{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.dash-filter-bar.ds-kecil>*:not(.dash-filter-title){display:none!important}
+.ds-bar{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin:0 0 .6rem;font-size:.66rem;color:var(--g6);font-weight:700}.ds-bar span{margin-right:auto}
