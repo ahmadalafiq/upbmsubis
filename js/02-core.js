@@ -84,6 +84,7 @@ var eId='',eNm='',eKat='INDIVIDU';
 var _pps={},_gps={},_curPny=[],_curPnc=[];
 var markahOpen=false;
 var _aP=[],_aPnc=[],_aPg=[],_allProg=[],_allPny=[];
+var _dataDimuat=false; // true selepas getAllDataGS pertama berjaya (paparan program tunjuk spinner sehingga itu)
 var _selTahun = new Date().getFullYear(); // tahun aktif, default tahun semasa
 
 // == GLOBAL HELPER — HTML escape (selamat untuk semua innerHTML) ==============
@@ -166,7 +167,8 @@ function mPts(per,tempat){
 var _C={};
 function cGet(k){var e=_C[k];return(e&&Date.now()-e.t<180000)?e.v:null;}
 function cSet(k,v){_C[k]={v:v,t:Date.now()};}
-function cBust(){_C={};}
+var _cGen=0;
+function cBust(){_C={};_runInflight={};_cGen++;}
 
 // ── PEMILIH TAHUN ────────────────────────────────────────────────────────────
 function onTahunChange(){
@@ -232,7 +234,20 @@ function run(fn,payload){
   if(RFN[fn]){
     var h=cGet(ck);
     if(h)return Promise.resolve(h);
+    // Prestasi: kongsi panggilan yang sedang berjalan (cth. log masuk / tukar tahun memanggil
+    // loadProgs + loadProgsForPeny + loadDash serentak — sebelum ini setiap satu muat SEMUA data sendiri)
+    if(_runInflight[ck]) return _runInflight[ck];
+    var _gen=_cGen;
+    var pr=_runCall(fn,payload,ck);
+    _runInflight[ck]=pr;
+    var _lepas=function(){ if(_runInflight[ck]===pr) delete _runInflight[ck]; };
+    pr.then(function(v){ _lepas(); if(_gen!==_cGen) delete _C[ck]; },_lepas);
+    return pr;
   }
+  return _runCall(fn,payload,ck);
+}
+var _runInflight={};
+function _runCall(fn,payload,ck){
   return new Promise(function(res,rej){
     // Timeout 60 saat — elak spinner tergantung jika Supabase tidak balas
     var tOut=setTimeout(function(){

@@ -92,13 +92,14 @@ async function loadProgs(bust, silent){
   if(!silent){
     el.innerHTML='<div class="ld"><div class="sp"></div>Memuatkan...</div>';
     setBtn('btn-rp',true);
+    if((bust||!_dataDimuat) && typeof phMemuat==='function') phMemuat('pengelola');
   }
   try{
     var r=await run('getAllDataGS');
     var d=(r&&r.programs)?r.programs:[];
     var pny=(r&&r.penyertaan)?r.penyertaan:[];
     var pc=(r&&r.pencapaian)?r.pencapaian:[];
-    _aP=pny; _aPnc=pc; _aPg=d;
+    _aP=pny; _aPnc=pc; _aPg=d; _dataDimuat=true;
     d.forEach(function(p){
       var rows=pny.filter(function(x){return x['Program ID']===p['ID'];});
       var sek={},guru={},pes={};
@@ -124,6 +125,7 @@ async function loadProgs(bust, silent){
     if(silent){ console.warn('loadProgs(silent) gagal, diabaikan senyap:', e2.message); }
     else{
       var msg2 = e2.message||'';
+      if(typeof phRalat==='function') phRalat('pengelola', msg2);
       var isAuth = msg2.indexOf('permission')>=0||msg2.indexOf('RLS')>=0||msg2.indexOf('row-level security')>=0||msg2.indexOf('JWT')>=0;
       document.getElementById('prog-list').innerHTML=
         '<div class="empty"><div class="ei">'+(isAuth?'🔐':'⚠')+'</div>'
