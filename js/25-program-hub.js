@@ -80,7 +80,7 @@ async function _phMuatTugas(){
 function _phLulus(p,info,st,m){
   var f=_ph[m].f, q=f.q.toLowerCase();
   if(q && [p['Nama Program'],p['Bidang'],p['Pengelola'],p['Tempat'],p['Peringkat']].join(' ').toLowerCase().indexOf(q)<0) return false;
-  if(f.bidang && p['Bidang']!==f.bidang) return false;
+  if(f.bidang && !bidangPadan(p['Bidang'],f.bidang)) return false;
   if(f.per && p['Peringkat']!==f.per) return false;
   if(f.sas && String(p['Sasaran']||'SR,SM').indexOf(f.sas)<0) return false;
   if(f.bulan && _phBulanKey(p)!==f.bulan) return false;
@@ -156,7 +156,7 @@ function phRender(m,paksa){
   var opt=function(o,cur,lbl){ return '<option value="">'+lbl+'</option>'+o.map(function(v){return '<option value="'+esc(v[0])+'"'+(cur===v[0]?' selected':'')+'>'+esc(v[1])+'</option>';}).join(''); };
   var bk=Object.keys(bln).sort().map(function(k){ var y=k.split('-'); return [k,_PH_BULAN[Number(y[1])-1]+' '+y[0]]; });
   h+='<div class="ph-filters"><input type="search" id="ph-q-'+m+'" placeholder="Cari program, bidang, tempat..." value="'+esc(f.q)+'" oninput="phCari(\''+m+'\',this.value)" aria-label="Cari program">'
-    +'<select onchange="phSet(\''+m+'\',\'bidang\',this.value)" aria-label="Bidang">'+opt(Object.keys(bid).sort().map(function(v){return [v,v];}),f.bidang,'Semua bidang')+'</select>'
+    +'<select onchange="phSet(\''+m+'\',\'bidang\',this.value)" aria-label="Bidang">'+opt(bidangPilihanTapis(Object.keys(bid)),f.bidang,'Semua bidang')+'</select>'
     +'<select onchange="phSet(\''+m+'\',\'per\',this.value)" aria-label="Peringkat">'+opt(Object.keys(per).sort(function(x,y){var o=['SEKOLAH','DAERAH','BAHAGIAN','NEGERI','KEBANGSAAN','ANTARABANGSA'],i=o.indexOf(x),j=o.indexOf(y);return (i<0?99:i)-(j<0?99:j)||String(x).localeCompare(y);}).map(function(v){return [v,v];}),f.per,'Semua peringkat')+'</select>'
     +'<select onchange="phSet(\''+m+'\',\'sas\',this.value)" aria-label="Sasaran sekolah"><option value="">Semua sasaran</option><option value="SR"'+(f.sas==="SR"?" selected":"")+'>Sekolah Rendah (SR)</option><option value="SM"'+(f.sas==="SM"?" selected":"")+'>Sekolah Menengah (SM)</option></select>'
     +'<select onchange="phSet(\''+m+'\',\'bulan\',this.value)" aria-label="Bulan">'+opt(bk,f.bulan,'Semua bulan')+'</select>'

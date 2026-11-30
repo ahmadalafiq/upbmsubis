@@ -184,7 +184,7 @@ function applyProgFilt(){
   var filtered=_allProg.filter(function(p){
     if(nama&&(p['Nama Program']||'').toUpperCase().indexOf(nama)===-1)return false;
     if(bulan){var d=new Date(p['Tarikh']);if(isNaN(d))return false;var k=d.getFullYear()+'-'+(d.getMonth()+1);if(k!==bulan)return false;}
-    if(bidang&&(p['Bidang']||'').toUpperCase()!==bidang.toUpperCase())return false;
+    if(bidang&&!bidangPadan(p['Bidang'],bidang))return false;
     if(_activeStab){
       var s=(p['Status']||'').toUpperCase();
       if(_activeStab==='AKTIF'&&s!=='AKTIF'&&s!=='DRAFT')return false;
