@@ -32,7 +32,11 @@ function penyModalTutup(skipReset){
   var b=document.getElementById('peny-modal-body'), ld=document.getElementById('peny-modal-ld');
   if(ld) ld.style.display='none';
   if(b) b.classList.remove('peny-muat');
-  if(penyModalAktif()) closeMo('mo-peny');
+  var ada=penyModalAktif();
+  if(ada) closeMo('mo-peny');
+  // datang dari modal DATA -> kembali ke DATA (kandungan bertukar, modal kekal)
+  var k=window._kembaliLihat; window._kembaliLihat=null;
+  if(k && ada && typeof lihatPeny==='function') lihatPeny(k.pid,k.nm);
 }
 // Butang TUTUP pengguna: edit -> sahkan buang perubahan; daftar baharu -> simpan draf & tutup
 function penyModalTutupUser(){

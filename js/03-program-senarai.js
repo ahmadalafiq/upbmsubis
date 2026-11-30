@@ -537,17 +537,12 @@ function reqEditSek(progId,progNm,sekNm,kodSek){
     toast('Anda tidak dibenarkan mengedit penyertaan ini.','er');
     return;
   }
-  // Tutup modal lihat dahulu, kemudian buka modal penyertaan dalam mod edit
-  closeMo('mo-lihat');
-  // Tunggu sedikit untuk animasi tutup, kemudian buka edit penyertaan
-  setTimeout(function(){
-    // Cari program dari senarai
-    if(!prog){ toast('Data program tidak dijumpai.','er'); return; }
-    // Set _curProg supaya modal penyertaan tahu program yang dipilih
-    _curProg = prog;
-    // Buka modal penyertaan dengan data sedia ada untuk sekolah ini
-    _openPenyertaanEdit(prog, kodSek, sekNm);
-  }, 220);
+  // Modal DATA kekal terbuka: kandungan bertukar ke EDIT PENYERTAAN (js/26), dan kembali ke DATA bila selesai/batal (penyModalTutup)
+  if(!prog){ toast('Data program tidak dijumpai.','er'); return; }
+  var lihat=document.getElementById('mo-lihat');
+  window._kembaliLihat=(lihat&&lihat.classList.contains('on'))?{pid:progId,nm:progNm}:null;
+  _curProg = prog;
+  _openPenyertaanEdit(prog, kodSek, sekNm);
 }
 
 async function _openPenyertaanEdit(prog, kodSek, sekNm){
