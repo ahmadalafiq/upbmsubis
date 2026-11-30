@@ -273,6 +273,17 @@ function janOpt(sel){
     .map(function(j){return '<option value="'+j+'"'+(sel===j?' selected':'')+'>'+( j||'—')+'</option>';}).join('');
 }
 
+// Bersihkan nama: buang aksara tak kelihatan, ruang berganda, tanda baca hujung; huruf besar (selari dengan _norm_nama pelayan)
+function _bersihNama(v){
+  return String(v||'').replace(/[\u00A0\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g,' ').replace(/\s+/g,' ').replace(/^[\s,;:]+|[\s,;:]+$/g,'').toUpperCase();
+}
+// Semakan kewarasan No. KP: tarikh lahir sah; digit akhir ganjil=LELAKI, genap=PEREMPUAN
+function _kpTarikhSah(kp){
+  var d=String(kp||'').replace(/\D/g,''); if(d.length!==12) return false;
+  var m=+d.slice(2,4), h=+d.slice(4,6); return m>=1&&m<=12&&h>=1&&h<=31;
+}
+function _kpJantina(kp){ var d=String(kp||'').replace(/\D/g,''); if(d.length!==12) return ''; return (+d.charAt(11))%2===1?'LELAKI':'PEREMPUAN'; }
+var _semakAbaiKp=false;
 function semakPeny(){
   // Validate
   if(!selId){toast('Sila pilih program','er');return;}
@@ -312,6 +323,27 @@ function semakPeny(){
     if(!px.kp||px.kp.replace(/\D/g,'').length<12){toast('❌ '+pLabel+': No. Kad Pengenalan tidak lengkap','er');return;}
     if(!px.jantina){toast('❌ '+pLabel+': Sila pilih Jantina','er');return;}
     if(!px.bangsa){toast('❌ '+pLabel+': Sila pilih Bangsa','er');return;}
+  }
+  // Semakan KP: tarikh lahir sah (sekat); kategori vs jantina (sekat); jantina vs digit akhir KP (amaran, boleh diteruskan)
+  for(var ki=0;ki<guruFilled.length;ki++){ if(!_kpTarikhSah(guruFilled[ki].kp)){toast('❌ Guru "'+guruFilled[ki].nama+'": No. KP tidak sah (semak tarikh lahir pada 6 digit pertama)','er');return;} }
+  for(var kj=0;kj<pesFilled.length;kj++){
+    var pk=pesFilled[kj];
+    if(!_kpTarikhSah(pk.kp)){toast('❌ Peserta "'+pk.nama+'": No. KP tidak sah (semak tarikh lahir pada 6 digit pertama)','er');return;}
+    for(var kk=0;kk<(pk.kategori||[]).length;kk++){
+      var kt=String(pk.kategori[kk]||'').toUpperCase();
+      if((kt.indexOf('PEREMPUAN')>=0&&pk.jantina==='LELAKI')||(kt.indexOf('LELAKI')>=0&&kt.indexOf('PEREMPUAN')<0&&pk.jantina==='PEREMPUAN')){
+        toast('❌ Peserta "'+pk.nama+'" ('+pk.jantina+') tidak sesuai dengan kategori '+kt,'er');return;
+      }
+    }
+  }
+  if(!_semakAbaiKp){
+    var ganjil=[];
+    guruFilled.forEach(function(g){ var j=_kpJantina(g.kp); if(j&&g.jantina&&j!==String(g.jantina).toUpperCase()) ganjil.push('Guru '+g.nama); });
+    pesFilled.forEach(function(p){ var j=_kpJantina(p.kp); if(j&&p.jantina&&j!==String(p.jantina).toUpperCase()) ganjil.push('Peserta '+p.nama); });
+    if(ganjil.length){
+      askConfirm('⚠ Jantina tidak sepadan dengan No. KP','Digit akhir No. KP menunjukkan jantina berbeza daripada yang dipilih untuk: '+ganjil.slice(0,6).join('; ')+(ganjil.length>6?' …(+'+(ganjil.length-6)+')':'')+'. Teruskan juga?',function(){ _semakAbaiKp=true; try{ semakPeny(); }finally{ _semakAbaiKp=false; } });
+      return;
+    }
   }
   // Semak No. KP pendua antara peserta (elak peserta hilang senyap semasa dipaparkan/dihantar)
   var kpSeen={};
@@ -418,7 +450,7 @@ function _syncFormValues(){
     var row=document.getElementById('row-'+g.id);
     if(!row)return;
     var txtInputs=row.querySelectorAll('input[type=text]');
-    if(txtInputs[0])g.nama=(txtInputs[0].value||'').trim().toUpperCase();
+    if(txtInputs[0])g.nama=_bersihNama(txtInputs[0].value);
     if(txtInputs[1])g.kp=(txtInputs[1].value||'').trim();
     var telEl=row.querySelector('input[type=tel]');
     if(telEl)g.tel=telEl.value?'+60'+telEl.value.replace(/\D/g,''):'';
@@ -435,7 +467,7 @@ function _syncFormValues(){
     var row=document.getElementById('row-'+p.id);
     if(!row)return;
     var allInputs=row.querySelectorAll('input[type=text]');
-    if(allInputs[0])p.nama=(allInputs[0].value||'').trim().toUpperCase();
+    if(allInputs[0])p.nama=_bersihNama(allInputs[0].value);
     if(allInputs[1])p.kp=(allInputs[1].value||'').trim();
     // Guna ID — tidak bergantung pada indeks positional
     var jnEl=document.getElementById('pjn-'+p.id);

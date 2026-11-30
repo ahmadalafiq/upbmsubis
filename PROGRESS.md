@@ -567,3 +567,10 @@ fail JS/HTML berasingan, bukan menambah index.html yg sudah 585 KB — setiap tu
 - ai-chat v16 dideploy: penstriman SSE (teks muncul serta-merta + status 'Mencari program…'), alat dipanggil selari, 9 alat data berasaskan tahun (RPC `ai_*`, hanya service_role): ringkasan, program, statistik sekolah (+teras), sekolah belum menyertai, profil sekolah, senarai pencapaian, trend bulanan, murid/guru terbaik (admin/PKK sahaja). Sekolah pengguna diambil daripada sesi (bukan klien). Klien js/18 guna fetch strim; sejarah tidak lagi duplikasi mesej semasa.
 - Migrasi `20261119_revoke_analitik_anon` DIJALANKAN (anon tidak lagi boleh baca analitik_*). Migrasi `20261130_ai_data_rpc.sql` ialah salinan repo.
 - Belum diuji hujung-ke-hujung dengan Gemini sebenar (shell tiada akses ke Supabase/Gemini); ujian tempatan dengan Gemini/RPC palsu lulus (/tmp/aic, /tmp/t/t7.js). Uji sekali di Preview.
+
+
+## Audit data akhir (2026-11-30)
+- DB: penyertaan 4421, pencapaian 306, program 168 (165 AKTIF/1 DRAFT/2 TUTUP); tiada yatim FK, tiada kod sekolah tidak sah, view `*_awam` sepadan 1:1 dengan jadual asas, `id_peserta/id_guru` konsisten untuk KP sama.
+- Migrasi `20261130_audit_data_validasi.sql` (diguna): `_norm_nama`, `_norm_kp`; `hantar_penyertaan_sekolah` kini ambil tahun/nama program daripada program, normalkan nama & KP, dan tolak: KP bukan 12 digit, jantina tidak sah, kategori L/P tidak sepadan jantina, peserta pendua dalam kategori; `replace_pencapaian` ambil tahun/nama/peringkat daripada program. Pembersihan: 61+24 KP penyertaan & 24 KP pencapaian diformat `xxxxxx-xx-xxxx`, 55 nama dibersihkan (aksara tak kelihatan/ruang/koma hujung), 1 nama program pencapaian disegerak, 2 kod pengelola ditrim — arkib di `arkib_audit_data_20261130`.
+- Klien (`js/08`): nama dibersihkan, tarikh lahir KP disemak (sekat), kategori vs jantina (sekat), jantina vs digit akhir KP (amaran boleh diteruskan).
+- Baki untuk semakan manual: lihat laporan audit (rekod lama jantina/KP salah, 1 program DRAFT pendua, kod pengelola `YO80`, 1 pencapaian peserta tiada dalam penyertaan).
