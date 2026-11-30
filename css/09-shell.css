@@ -6,7 +6,7 @@
   body.loggedin nav:not(#bottom-nav){
     position:fixed;left:0;top:0;bottom:0;width:var(--sb-w);height:auto;padding:0;
     flex-direction:column;align-items:stretch;background:var(--sb-bg);box-shadow:none;
-    border-right:1px solid rgba(255,255,255,.06);overflow-y:auto;z-index:150;
+    border-right:1px solid rgba(255,255,255,.06);overflow:hidden;z-index:150;
   }
   body.loggedin nav .logo{margin:0;padding:1.1rem 1.1rem .9rem;font-size:.95rem;letter-spacing:.02em;border-bottom:1px solid rgba(255,255,255,.08);}
   body.loggedin nav .logo img{height:30px;width:auto;}
@@ -30,4 +30,15 @@
   body.loggedin nav .nav-user-name,body.loggedin nav .nav-user-sub{max-width:150px;}
   body.loggedin nav .nav-logout{width:100%;padding:.4rem;border-radius:8px;text-align:center;}
   body.loggedin .pg{padding-top:1.4rem;}
+  body.loggedin nav .ntabs{flex:1 1 auto;min-height:0;padding:clamp(.25rem,1.2vh,.7rem) .6rem;}
+  body.loggedin nav .nt{padding:clamp(.32rem,.9vh,.55rem) .7rem;}
+  .nt-grp{padding-top:clamp(.35rem,1.2vh,.9rem);}
+}
+@media (min-width:1000px) and (max-height:800px){
+  body.loggedin nav .logo{padding:.6rem 1.1rem .5rem;}
+  body.loggedin nav .nclock{padding:.4rem 1.1rem;}
+  body.loggedin nav #nav-user-wrap{padding:.4rem .6rem;gap:.3rem!important;}
+  body.loggedin nav .nav-user{padding:.3rem .5rem;}
+  body.loggedin nav .tahun-sel-wrap{margin-bottom:.3rem;padding:.35rem .6rem;}
+  body.loggedin nav .nt{font-size:.74rem;}
 }
