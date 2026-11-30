@@ -444,10 +444,10 @@ document.addEventListener('click',function(e){
   var t=e.target.closest?e.target.closest('[data-bar-open]'):null;
   if(t){openBarList(t.dataset.barOpen);}
 });
-var _barListData=[];
+var _barListData=[], _barListCol='';
 function openBarList(id){
   var d=_barData[id]; if(!d)return;
-  _barListData=d.all;
+  _barListData=d.all; _barListCol=d.color||'';
   var titles={'ch-prog':'📊 PENYERTAAN MENGIKUT PROGRAM','ch-sek':'🏫 PENYERTAAN MENGIKUT SEKOLAH'};
   document.getElementById('bar-list-tit').textContent=titles[id]||'SENARAI PENUH';
   var si=document.getElementById('bar-list-srch'); if(si){si.value='';}
@@ -460,9 +460,11 @@ function renderBarList(data){
   var el=document.getElementById('bar-list-body'); if(!el)return;
   var mx=data.length?data[0][1]:1;
   if(!data.length){el.innerHTML='<div class="empty"><div class="ei">📊</div><h3>Tiada data</h3></div>';return;}
+  var col=(_barListCol||'var(--red)');
   el.innerHTML='<div class="bcc">'+data.map(function(e,i){
-    return '<div class="br"><div class="bl" title="'+e[0]+'"><span style="font-size:.6rem;color:var(--g6);margin-right:.3rem;">'+(i+1)+'.</span>'+e[0].slice(0,22)+(e[0].length>22?'…':'')+'</div>'
-      +'<div class="bt"><div class="bf" style="width:'+(e[1]/mx*100).toFixed(1)+'%;background:var(--red);"></div></div>'
+    var lbl=e[0]||'—';
+    return '<div class="br rk"><div class="bn">'+(i+1)+'</div><div class="bl" title="'+esc(lbl)+'">'+esc(lbl)+'</div>'
+      +'<div class="bt"><div class="bf" style="width:'+(e[1]/mx*100).toFixed(1)+'%;background:'+col+';"></div></div>'
       +'<div class="bv">'+e[1]+'</div></div>';
   }).join('')+'</div>';
 }
@@ -494,7 +496,7 @@ function renderBar(id,limit){
   var mx=all[0][1]||1;
   var html='<div class="bcc">'+en.map(function(e){
     var lbl=e[0]||'—';
-    return '<div class="br"><div class="bl" title="'+lbl+'">'+lbl+'</div>'
+    return '<div class="br"><div class="bl" title="'+esc(lbl)+'">'+esc(lbl)+'</div>'
       +'<div class="bt"><div class="bf" style="width:'+(e[1]/mx*100).toFixed(1)+'%;background:'+color+';"></div></div>'
       +'<div class="bv">'+e[1]+'</div></div>';
   }).join('')+'</div>';

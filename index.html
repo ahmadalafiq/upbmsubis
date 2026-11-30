@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#c0392b">
+<script>
+(function(){var t='';try{t=localStorage.getItem('upbm_tema')||'';}catch(e){}
+if(t!=='gelap'&&t!=='cerah'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'gelap':'cerah';}
+document.documentElement.setAttribute('data-tema',t);})();
+function temaTukar(){var d=document.documentElement,t=d.getAttribute('data-tema')==='gelap'?'cerah':'gelap';d.setAttribute('data-tema',t);try{localStorage.setItem('upbm_tema',t);}catch(e){}temaIkon();}
+function temaIkon(){var g=document.documentElement.getAttribute('data-tema')==='gelap';[].forEach.call(document.querySelectorAll('.tema-btn'),function(b){b.textContent=g?'☀️':'🌙';b.title=g?'Tukar ke mod cerah':'Tukar ke mod gelap';b.setAttribute('aria-label',b.title);});}
+document.addEventListener('DOMContentLoaded',temaIkon);
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://pztuvriqjgfwczkuguky.supabase.co" crossorigin>
@@ -166,6 +174,7 @@
 
 <nav>
   <div class="logo"><img src="https://drive.google.com/thumbnail?id=16W_2I2bcuea1YwDnya0v-M94AGB-A1A3&sz=w400" class="nav-logo-img" alt="UPBM Subis" onerror="this.style.display='none'"><span>UPBM SUBIS</span></div>
+  <button type="button" class="tema-btn" onclick="temaTukar()">🌙</button>
   <div class="nclock"><div class="nct" id="nct">--:--:--</div><div class="ncd" id="ncd">-- --</div></div>
   <!-- Carian header dibuang —  fungsi carian dalam modal mo-srch masih tersedia -->
   <div class="ntabs">

@@ -42,3 +42,46 @@
   body.loggedin nav .tahun-sel-wrap{margin-bottom:.3rem;padding:.35rem .6rem;}
   body.loggedin nav .nt{font-size:.74rem;}
 }
+
+/* == BAR SERAGAM (kad + modal + skrin penuh) ========================== */
+.br{display:grid;grid-template-columns:minmax(96px,34%) 1fr auto;align-items:center;gap:.6rem;}
+.br.rk{grid-template-columns:1.9rem minmax(96px,34%) 1fr auto;}
+.br .bl{min-width:0;max-width:none;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;}
+.br .bn{font-size:.64rem;font-weight:700;color:var(--g5);text-align:right;font-variant-numeric:tabular-nums;}
+.br .bv{min-width:2ch;text-align:right;font-variant-numeric:tabular-nums;}
+#bar-list-body,#morep-body{max-height:min(58vh,520px);overflow-y:auto;padding-right:.4rem;}
+
+/* == CHIP PENGGUNA & BUTANG TEMA ====================================== */
+.tema-btn{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;border-radius:50%;width:30px;height:30px;font-size:.85rem;line-height:1;cursor:pointer;margin-right:.6rem;flex-shrink:0;}
+.tema-btn:hover{background:rgba(255,255,255,.25);}
+body:not(.loggedin) .tema-btn{display:none;}
+@media (min-width:1000px){
+  body.loggedin nav .nav-user{display:grid;grid-template-columns:auto 1fr;column-gap:.5rem;row-gap:.2rem;align-items:center;border-radius:10px;}
+  body.loggedin nav .nav-user>div{min-width:0;}
+  body.loggedin nav .nav-user-name,body.loggedin nav .nav-user-sub{max-width:none;white-space:normal;overflow:visible;word-break:break-word;}
+  body.loggedin nav .nav-user .lg-role-tag{grid-column:2;margin:0;justify-self:start;}
+  body.loggedin nav .tema-btn{order:10;position:absolute;right:.9rem;bottom:.45rem;margin:0;width:26px;height:26px;}
+  body.loggedin nav .nclock{padding-right:3.2rem;}
+}
+
+/* == MOD GELAP ======================================================= */
+html[data-tema="gelap"]{color-scheme:dark;
+  --g1:#1e2433;--g2:#272e40;--g3:#343c52;--g4:#475068;--g5:#6f7a96;--g6:#98a2ba;--g7:#b8c0d2;--g8:#d6dbe7;--g9:#eef0f6;
+  --rp:#2d1c20;--rt:rgba(224,87,75,.16);--red:#d8493c;--rdk:#e2594c;
+  --ss:0 1px 4px rgba(0,0,0,.4);--sm:0 4px 16px rgba(0,0,0,.45);--sl:0 8px 32px rgba(0,0,0,.55);}
+html[data-tema="gelap"] body{background:#12151e;color:var(--g9);}
+html[data-tema="gelap"] :is(.card,.md,.pc,.sbox,.psc,.sc,.sr-card,.sek-body,.podium-base,.chkd-panel,.chkd-srch,.sug-drop,.ag-box,.ag-card,.ag-tab,.akaun-card,.ai-panel,.ai-msg.bot,.ai-typing,.ai-ftr,.ai-sugg button,.fab-peny-menu,.ph-row,.ph-more,.ph-detail,.ph-menu,.ph-chip,.ph-view button,.phd-bar,.phd-kpi div,.pp-bar,.pp-chip,.ri,.rk-chip,.rk-row,.ag-scroll,.an-k,.mcard,.dbox,.podium-rest-row,.sdet-prog-card,.sdet-stat-box,.lg-card,.kat-tab-btn,.chkd-btn,.toast,.bs,#bottom-nav,.bnav-item){background:#1a1f2d;color:var(--g8);border-color:var(--g3);}
+html[data-tema="gelap"] :is(input,select,textarea){background:#161a26;color:var(--g9);border-color:var(--g3);}
+html[data-tema="gelap"] ::placeholder{color:var(--g5);}
+html[data-tema="gelap"] .mo{background:rgba(0,0,0,.78);}
+html[data-tema="gelap"] .bs:hover{background:var(--g2);}
+html[data-tema="gelap"] :is(.ph-chip.on,.ph-view button.on,.ph-row.sel,.ph-row.on,.nt.on){background:rgba(216,73,60,.22);color:#fff;border-color:var(--red);}
+html[data-tema="gelap"] table th{background:#222939;color:var(--g7);}
+html[data-tema="gelap"] table td{border-color:var(--g2);}
+html[data-tema="gelap"] tbody tr:hover td{background:rgba(255,255,255,.04);}
+html[data-tema="gelap"] :is(.ph-st,.phd-st,.phd-alert,.ph-issue,.pp-chip.warn,.pp-chip.bad,.ri.ri-isu,.stat-tunggu,.dbox,.lg-role-admin,.phd-jk){filter:brightness(.82) saturate(.9);}
+html[data-tema="gelap"] .bt{background:#262d3f;}
+html[data-tema="gelap"] .lg-logo-img{background:#fff;}
+html[data-tema="gelap"] .tema-btn{border-color:rgba(255,255,255,.3);}
+html[data-tema="gelap"] :is(.dash-filter-bar,.cbtn,.btn.bs,.stab,.flt-clr,.lg-body,[style*="background:#fff"],[style*="background: #fff"],[style*="background:white"]){background:#1a1f2d!important;color:var(--g8);border-color:var(--g3);}
+html[data-tema="gelap"] :is(.dash-filter-bar *){border-color:var(--g3);}
