@@ -75,6 +75,8 @@ function rebuildDash(){
   _rk = rk;
   // Simpan set penuh (tanpa tapisan) untuk semua ranking — toggle SEMUA/SR/SM bertindak di atas set ini
   _rkFull = {sek: rk.sek, pes: rk.pes, guru: rk.guru, pesAda: rk.pesAda, pesTiada: rk.pesTiada, sekPenc: rk.sekPenc, sekPel: rk.sekPel, guruAda: rk.guruAda, guruTiada: rk.guruTiada};
+  if(typeof rkpSet==='function'){ rkpSet(rk); }   // panel ranking baharu (cip + carian); 9 kad lama disembunyikan
+  else {
   _renderRkType('sek');
   _renderRkType('pes');
   _renderRkType('guru');
@@ -84,6 +86,7 @@ function rebuildDash(){
   _renderRkType('sekPel');
   _renderRkType('guruAda');
   _renderRkType('guruTiada');
+  }
   buildPanelLuar();
   buildPenc(pc, 3);
 

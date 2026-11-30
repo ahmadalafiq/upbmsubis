@@ -133,6 +133,11 @@ function getSkor(pc, field, py, pg){
     return String(a['Kategori']||'').localeCompare(String(b['Kategori']||''));
   });
 
+  // Ranking konsisten (Dashboard & Anugerah): pecahkan guru berganda (' | '), normalkan No. KP kepada digit,
+  // dan padankan nama tanpa KP kepada KP yang diketahui (nama+sekolah) — lihat js/29-ranking.js
+  if(field==='Nama Guru' && typeof _rkPecahGuru==='function') pc=_rkPecahGuru(pc);
+  var _dir=(typeof _rkDir==='function')?_rkDir(py,pc,field):{};
+
   // Build progId → Peringkat map from program list
   var progPer={}, progKat={}, luarSet={};
   (pg||[]).forEach(function(p){ progPer[p['ID']]=(p['Peringkat']||'SEKOLAH').toUpperCase(); progKat[p['ID']]=(p['Kategori']||'INDIVIDU').toUpperCase(); if(p['Aktiviti Luar']===true) luarSet[p['ID']]=1; });
@@ -141,14 +146,14 @@ function getSkor(pc, field, py, pg){
   function _entityKey(p){
     if(field==='Nama Sekolah') return p['Nama Sekolah']||'';
     if(field==='Nama Peserta'){
-      var kp=p['No KP Peserta']||'';
-      var nm=p['Nama Peserta']||'';
-      return kp ? 'KP:'+kp : nm+'|'+(p['Nama Sekolah']||'');
+      var kp=(typeof _rkKp==='function')?_rkKp(p['No KP Peserta'],p['Nama Peserta'],p['Nama Sekolah'],_dir):(p['No KP Peserta']||'');
+      var nm=String(p['Nama Peserta']||'').trim().toUpperCase();
+      return kp ? 'KP:'+kp : nm+'|'+String(p['Nama Sekolah']||'').trim().toUpperCase();
     }
     if(field==='Nama Guru'){
-      var kpg=p['No KP Guru']||'';
-      var nmg=p['Nama Guru']||'';
-      return kpg ? 'KP:'+kpg : nmg+'|'+(p['Nama Sekolah']||'');
+      var kpg=(typeof _rkKp==='function')?_rkKp(p['No KP Guru'],p['Nama Guru'],p['Nama Sekolah'],_dir):(p['No KP Guru']||'');
+      var nmg=String(p['Nama Guru']||'').trim().toUpperCase();
+      return kpg ? 'KP:'+kpg : nmg+'|'+String(p['Nama Sekolah']||'').trim().toUpperCase();
     }
     return p[field]||'';
   }
@@ -181,24 +186,25 @@ function getSkor(pc, field, py, pg){
     // dikira DUA-DUA (markah bertindih/inflated).
     if(field==='Nama Sekolah'){
       var dk=progKey+'|'+kat+'|'+k;
-      if(bSeen[dk]) return; bSeen[dk]=1;
+      if(bSeen[dk]){ _aliasCatat(sc,k,_displayName(p)); return; } bSeen[dk]=1;
     } else if(field==='Nama Guru'){
       // Guru: unik per prog+kat+sekolah+guru
       var dk2=progKey+'|'+kat+'|'+sek+'|'+k;
-      if(bSeen[dk2]) return; bSeen[dk2]=1;
+      if(bSeen[dk2]){ _aliasCatat(sc,k,_displayName(p)); return; } bSeen[dk2]=1;
     } else if(field==='Nama Peserta'){
       // Peserta: unik per prog+kat+peserta
       var dk3=progKey+'|'+kat+'|'+k;
-      if(bSeen[dk3]) return; bSeen[dk3]=1;
+      if(bSeen[dk3]){ _aliasCatat(sc,k,_displayName(p)); return; } bSeen[dk3]=1;
     }
 
 
-    if(!sc[k]) sc[k]={total:0,totalPenc:0,totalPel:0,detail:[],display:disp,sekolah:sek};
+    if(!sc[k]) sc[k]={total:0,totalPenc:0,totalPel:0,detail:[],display:disp,sekolah:sek,names:{}};
+    sc[k].names[disp]=(sc[k].names[disp]||0)+1;
     sc[k].total+=pts;
     sc[k].totalPenc+=pts;
     sc[k].detail.push({
       prog:p['Nama Program'], progId:progKey, tempat:p['Tempat'], per:per, pts:pts, kat:kat,
-      sek:sek, pes:p['Nama Peserta'], guru:p['Nama Guru'], luar:!!luarSet[progKey]
+      sek:sek, pes:p['Nama Peserta'], guru:p['Nama Guru'], luar:!!luarSet[progKey], src:'penc'
     });
   });
 
@@ -214,7 +220,7 @@ function getSkor(pc, field, py, pg){
     // Berkumpulan: only count sekolah once per program (ISU 7: skop dedup ditentukan PELIBATAN_DEDUP_SCOPE)
     var _katDk=(p['Kategori']||progKat[progId]||'INDIVIDU').toUpperCase();
     var dedupKey=_pelibatanDedupKey(k, progId, _katDk);
-    if(bSeenPy[dedupKey]) return; bSeenPy[dedupKey]=1;
+    if(bSeenPy[dedupKey]){ _aliasCatat(sc,k,disp); return; } bSeenPy[dedupKey]=1;
 
     // JADUAL 6: auto-assign PELIBATAN I bila peserta tak dapat tempat (Sekolah = 0 mata, tiada opsyen Pelibatan)
     var pts=mPts(per,'PELIBATAN I');
@@ -222,14 +228,15 @@ function getSkor(pc, field, py, pg){
     var _luar=!!luarSet[progId];
     if(_luar){ var _f=LUAR_FAKTOR_PELIBATAN[LUAR_POLISI.pelibatan]; pts=Math.round(pts*(_f==null?1:_f)); }
 
-    if(!sc[k]) sc[k]={total:0,totalPenc:0,totalPel:0,detail:[],display:disp,sekolah:sek};
+    if(!sc[k]) sc[k]={total:0,totalPenc:0,totalPel:0,detail:[],display:disp,sekolah:sek,names:{}};
+    sc[k].names[disp]=(sc[k].names[disp]||0)+1;
     sc[k].total+=pts;
     sc[k].totalPel+=pts;
     var _kat2=_katDk;
     sc[k].detail.push({
       prog:progNm||progId, progId:progId,
       tempat:'PELIBATAN I', per:per, pts:pts, kat:_kat2,
-      sek:sek, pes:p['Nama Peserta'], guru:p['Nama Guru'], luar:_luar
+      sek:sek, pes:p['Nama Peserta'], guru:p['Nama Guru'], luar:_luar, src:'pel'
     });
   }
   // Sumber utama: jadual Penyertaan (pendaftaran)
@@ -257,6 +264,13 @@ function getSkor(pc, field, py, pg){
       }
     });
   }
+  // Nama paparan = ejaan paling kerap; alias = semua ejaan lain bagi entiti yang sama (KP sama)
+  Object.keys(sc).forEach(function(k){
+    var e=sc[k], best='', bc=-1;
+    Object.keys(e.names||{}).forEach(function(n){ if(e.names[n]>bc){ bc=e.names[n]; best=n; } });
+    if(best) e.display=best;
+    e.alias=Object.keys(e.names||{}); e.kp=(k.indexOf('KP:')===0)?k.substring(3):'';
+  });
   return sc;
 }
 
