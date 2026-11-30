@@ -31,8 +31,8 @@ Legenda: **CONTINUE** = buat seterusnya · **KIV** = simpan, buat bila syarat di
 | 11 | Pengerasan `ai-chat` | **CONTINUE (deploy sahaja)** | Kod siap dalam audit 18 Nov; tinggal deploy + revoke analitik (A2) |
 | 12 | Pecah `index.html` kepada modul | **SIAP** (di `main`) | — |
 | 13 | Kod mati frontend | **SIAP** (di `main`) | — |
-| 14 | Idle timer | **CONTINUE (merge)** | Punca sebenar di lapangan belum pasti (token tunggal setiap pengguna boleh jadi punca); merge dahulu, pantau |
-| 15 | Semakan pendua Bulk Excel | **CONTINUE (merge)** | Uji dengan satu fail Excel sebenar |
+| 14 | Idle timer | **DIGABUNG ke cabang projek-16 (30 Nov; konflik js/16 diselesaikan, wizard program turut dikira 'borang aktif'; 6 senario lulus)** — ikut merge ke `main` | Punca sebenar di lapangan belum pasti (token tunggal setiap pengguna boleh jadi punca); merge dahulu, pantau |
+| 15 | Semakan pendua Bulk Excel | **DIGABUNG ke cabang projek-16 (30 Nov; 6 senario lulus)** — uji dengan fail Excel sebenar di Preview | Uji dengan satu fail Excel sebenar |
 | 16 | Sekolah menyertai program + modal amaran login | **SIAP (dalam cabang)** | Merge di A1 |
 | — | Anugerah (Emas/Perak/Gangsa + ranking Sekolah/Guru/Murid) | **SIAP dalam cabang** | Semak keputusan dengan data sebenar sebelum diumumkan; uji skop Teras vs Keseluruhan |
 | — | Analisis admin, Dashboard disusun semula (seksyen boleh dikecilkan), saiz modal S/M/L | **SIAP dalam cabang** | Lihat `FLOW_PROGRAM.md`, `STRUKTUR.md` |
