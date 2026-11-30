@@ -615,7 +615,7 @@
     var el = document.createElement('div');
     el.className = 'mo'; el.id = 'mo-lapsek';
     el.innerHTML =
-      '<div class="md md-m" style="max-width:none;">'
+      '<div class="md md-l">'
       + '<div class="mh">📄 LAPORAN</div>'
       + '<div class="rk-grp" role="tablist" aria-label="Jenis laporan" style="margin-bottom:.6rem;">'
       + '<button type="button" role="tab" class="rk-chip on" id="ls-tab-sek" onclick="lsTab(\'sek\')">🏫 Sekolah</button>'

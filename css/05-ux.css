@@ -68,5 +68,6 @@ body.ws-swap .mo,body.ws-swap .md{transition:none !important;animation:none !imp
    Semua modal wajib menggunakan SATU daripada tiga kelas ini (tiada max-width sebaris). */
 .md.md-s{width:min(460px,calc(100vw - 2rem)) !important;max-width:none !important;}
 .md.md-m{width:min(800px,calc(100vw - 2rem)) !important;max-width:none !important;}
-.md.md-s,.md.md-m{padding:1.4rem;max-height:min(90dvh,880px);}
-@media(max-width:640px){.md.md-s,.md.md-m{width:calc(100vw - 1rem) !important;padding:1rem;max-height:94dvh;}}
+.md.md-l{width:min(1100px,calc(100vw - 2rem)) !important;max-width:none !important;}
+.md.md-s,.md.md-m,.md.md-l{padding:1.4rem;max-height:min(90dvh,880px);}
+@media(max-width:640px){.md.md-s,.md.md-m,.md.md-l{width:calc(100vw - 1rem) !important;padding:1rem;max-height:94dvh;}}

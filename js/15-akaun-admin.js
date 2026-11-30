@@ -196,7 +196,7 @@ function akResetPin(noKP, nama){
 
   var mo = document.createElement('div');
   mo.className = 'mo on'; mo.id = 'mo-reset-pin';
-  mo.innerHTML = '<div class="md" style="max-width:400px;">'
+  mo.innerHTML = '<div class="md md-s">'
     +'<div class="mh">🔑 Reset PIN — '+esc(nama)+'</div>'
     +'<div class="mb">'
     +'<div style="font-size:.72rem;color:var(--g6);margin-bottom:.9rem;">'
@@ -274,7 +274,7 @@ function akEditMaklumat(noKP){
 
   var mo = document.createElement('div');
   mo.className = 'mo on'; mo.id = 'mo-edit-maklumat';
-  mo.innerHTML = '<div class="md" style="max-width:440px;">'
+  mo.innerHTML = '<div class="md md-s">'
     +'<div class="mh">✏ Edit Maklumat — '+esc(a.nama)+'</div>'
     +'<div class="mb">'
     +'<div class="fi full" style="margin-bottom:.6rem;"><label>Nama Penuh</label>'
@@ -364,7 +364,7 @@ async function bukaSenaraiSekolah(){
 
   var mo = document.createElement('div');
   mo.className = 'mo on'; mo.id = 'mo-sekolah';
-  mo.innerHTML = '<div class="md" style="max-width:560px;">'
+  mo.innerHTML = '<div class="md md-m">'
     +'<div class="mh">🏫 Senarai Sekolah (Rujukan Utama)</div>'
     +'<div class="mb">'
     +'<div style="font-size:.68rem;color:var(--g6);margin-bottom:.8rem;">Senarai ini menjadi rujukan utama nama &amp; kod sekolah di seluruh sistem. Gunakan sini untuk tambah sekolah baharu atau betulkan ejaan nama sekolah sedia ada — pembetulan akan disegerakkan ke semua rekod berkaitan.</div>'
