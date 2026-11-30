@@ -11,6 +11,9 @@ document.documentElement.setAttribute('data-tema',t);})();
 function temaTukar(){var d=document.documentElement,t=d.getAttribute('data-tema')==='gelap'?'cerah':'gelap';d.setAttribute('data-tema',t);try{localStorage.setItem('upbm_tema',t);}catch(e){}temaIkon();}
 function temaIkon(){var g=document.documentElement.getAttribute('data-tema')==='gelap';[].forEach.call(document.querySelectorAll('.tema-btn'),function(b){b.textContent=g?'☀️':'🌙';b.title=g?'Tukar ke mod cerah':'Tukar ke mod gelap';b.setAttribute('aria-label',b.title);});}
 document.addEventListener('DOMContentLoaded',temaIkon);
+function sbToggle(){var k=!document.body.classList.contains('sb-kecil');document.body.classList.toggle('sb-kecil',k);try{localStorage.setItem('upbm_sb',k?'1':'0');}catch(e){}sbIkon();}
+function sbIkon(){var b=document.getElementById('sb-tog');if(!b)return;var k=document.body.classList.contains('sb-kecil');b.textContent=k?'»':'«';b.title=k?'Kembangkan menu':'Kecilkan menu';b.setAttribute('aria-label',b.title);}
+document.addEventListener('DOMContentLoaded',function(){var v='';try{v=localStorage.getItem('upbm_sb')||'';}catch(e){}if(v==='1')document.body.classList.add('sb-kecil');sbIkon();[].forEach.call(document.querySelectorAll('.ntabs .nt'),function(b){b.title=(b.querySelector('.nt-t')||b).textContent.trim();});});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -173,20 +176,21 @@ document.addEventListener('DOMContentLoaded',temaIkon);
 </button>
 
 <nav>
+  <button type="button" class="sb-tog" id="sb-tog" onclick="sbToggle()" title="Kecilkan menu" aria-label="Kecilkan menu">«</button>
   <div class="logo"><img src="https://drive.google.com/thumbnail?id=16W_2I2bcuea1YwDnya0v-M94AGB-A1A3&sz=w400" class="nav-logo-img" alt="UPBM Subis" onerror="this.style.display='none'"><span>UPBM SUBIS</span></div>
   <button type="button" class="tema-btn" onclick="temaTukar()">🌙</button>
   <div class="nclock"><div class="nct" id="nct">--:--:--</div><div class="ncd" id="ncd">-- --</div></div>
   <!-- Carian header dibuang —  fungsi carian dalam modal mo-srch masih tersedia -->
   <div class="ntabs">
     <div class="nt-grp">Kerja saya</div>
-    <button class="nt on" onclick="showPage('pengelola')" data-pg="pengelola">🗂 PENGELOLA</button>
-    <button class="nt" onclick="showPage('peserta')" data-pg="peserta">📋 PENYERTAAN</button>
+    <button class="nt on" onclick="showPage('pengelola')" data-pg="pengelola"><span class="nt-i">🗂</span><span class="nt-t">PENGELOLA</span></button>
+    <button class="nt" onclick="showPage('peserta')" data-pg="peserta"><span class="nt-i">📋</span><span class="nt-t">PENYERTAAN</span></button>
     <div class="nt-grp">Analisis</div>
-    <button class="nt" onclick="showPage('dashboard')" data-pg="dashboard">📊 DASHBOARD</button>
-    <button class="nt" id="nt-analisis" onclick="showPage('analisis')" data-pg="analisis" style="display:none;">📈 ANALISIS</button>
-    <button class="nt" id="nt-anugerah" onclick="showPage('anugerah')" data-pg="anugerah" style="display:none;">🏆 ANUGERAH</button>
-    <div class="nt-grp">Pentadbiran</div>
-    <button class="nt" id="nt-akaun" onclick="showPage('akaun')" data-pg="akaun" style="display:none;">👥 AKAUN</button>
+    <button class="nt" onclick="showPage('dashboard')" data-pg="dashboard"><span class="nt-i">📊</span><span class="nt-t">DASHBOARD</span></button>
+    <button class="nt" id="nt-analisis" onclick="showPage('analisis')" data-pg="analisis" style="display:none;"><span class="nt-i">📈</span><span class="nt-t">ANALISIS</span></button>
+    <button class="nt" id="nt-anugerah" onclick="showPage('anugerah')" data-pg="anugerah" style="display:none;"><span class="nt-i">🏆</span><span class="nt-t">ANUGERAH</span></button>
+    <div class="nt-grp" id="nt-grp-admin" style="display:none;">Pentadbiran</div>
+    <button class="nt" id="nt-akaun" onclick="showPage('akaun')" data-pg="akaun" style="display:none;"><span class="nt-i">👥</span><span class="nt-t">AKAUN</span></button>
   </div>
   <!-- Pemilih Tahun -->
   <div class="tahun-sel-wrap" id="tahun-sel-wrap" style="display:none;">
@@ -205,7 +209,7 @@ document.addEventListener('DOMContentLoaded',temaIkon);
       </div>
       <span class="lg-role-tag" id="nav-role-tag"></span>
     </div>
-    <button class="nav-logout" onclick="lgKeluarConfirm()">🚪 Keluar</button>
+    <button class="nav-logout" onclick="lgKeluarConfirm()" title="Keluar"><span class="nt-i">🚪</span><span class="nt-t"> Keluar</span></button>
   </div>
 </nav>
 

@@ -112,7 +112,7 @@ function _anJadual(P){
   if(!P.rows.length) h+='<tr><td colspan="'+P.cols.length+'" class="rk-nota" style="padding:.8rem;">Tiada data bagi penapis ini.</td></tr>';
   P.rows.forEach(function(r){ h+='<tr>'+r.map(function(v,i){
     if(i===P.bar&&max>0){ var w=Math.round(Number(v)/max*100); return '<td class="c an-bar"><i style="width:'+w+'%"></i><b>'+esc(v)+'</b></td>'; }
-    return '<td'+(i?' class="c"':'')+'>'+esc(v)+'</td>'; }).join('')+'</tr>'; });
+    return '<td'+(i?' class="c"':'')+'>'+(i?esc(v):esc(v).replace(/,\s*/g,', '))+'</td>'; }).join('')+'</tr>'; });
   return h+'</tbody></table></div></div>';
 }
 function anRender(){
