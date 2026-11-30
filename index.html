@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded',function(){var v='';try{v=localStor
 <link rel="stylesheet" href="css/05-ux.css?v=20261122">
 <link rel="stylesheet" href="css/06-program-hub.css?v=20261124">
 <link rel="stylesheet" href="css/07-penyertaan.css?v=20261126">
-<link rel="stylesheet" href="css/08-ranking.css?v=20261130">
+<link rel="stylesheet" href="css/08-ranking.css?v=20261130b">
 <link rel="stylesheet" href="css/09-shell.css?v=20261130">
 <script>
 /* Pustaka eksport/cetak (xlsx, pdf-lib, jszip ~1 MB) dimuat SELEPAS halaman siap — tidak menyekat paparan pertama. */
@@ -291,7 +291,7 @@ document.addEventListener('DOMContentLoaded',function(){var v='';try{v=localStor
   </div>
   <div class="pfilt" id="prog-filt">
     <select id="flt-bulan" onchange="applyProgFilt()"><option value="">📅 SEMUA BULAN</option></select>
-    <select id="flt-bidang" onchange="applyProgFilt()"><option value="">🎯 SEMUA BIDANG</option><option>SUKAN</option><option>BAHASA</option><option>SENI</option><option>PBB</option><option>STEM</option><option>LAIN-LAIN</option></select>
+    <select id="flt-bidang" onchange="applyProgFilt()"><option value="">🎯 SEMUA BIDANG</option><option>SUKAN</option><optgroup label="── KOKURIKULUM ──"><option value="KOKURIKULUM">KOKURIKULUM (SEMUA)</option><option>PBB</option><option>BAHASA</option><option>SENI</option><option>STEM</option></optgroup><option>LAIN-LAIN</option></select>
     <button class="flt-clr" onclick="clearProgFilt()" id="btn-flt-clr" style="display:none;">✕ KOSONG</button>
   </div>
   </div>
@@ -319,7 +319,7 @@ document.addEventListener('DOMContentLoaded',function(){var v='';try{v=localStor
     </div>
     <div class="peny-filt">
       <select id="peny-flt-bulan" onchange="applyPenyFilt()"><option value="">📅 SEMUA BULAN</option></select>
-      <select id="peny-flt-bidang" onchange="applyPenyFilt()"><option value="">🎯 SEMUA BIDANG</option><option>SUKAN</option><option>BAHASA</option><option>SENI</option><option>PBB</option><option>STEM</option><option>LAIN-LAIN</option></select>
+      <select id="peny-flt-bidang" onchange="applyPenyFilt()"><option value="">🎯 SEMUA BIDANG</option><option>SUKAN</option><optgroup label="── KOKURIKULUM ──"><option value="KOKURIKULUM">KOKURIKULUM (SEMUA)</option><option>PBB</option><option>BAHASA</option><option>SENI</option><option>STEM</option></optgroup><option>LAIN-LAIN</option></select>
     </div>
     <div id="peny-pilih" class="psa"><div class="ld"><div class="sp"></div></div></div>
     <div id="sel-info" style="display:none;" class="mt1">
@@ -816,7 +816,7 @@ document.addEventListener('DOMContentLoaded',function(){var v='';try{v=localStor
         <input type="text" id="p-kod" placeholder="Contoh: Y044" class="nc" autocomplete="off" oninput="onSugKodProg(this.value)" onfocus="onSugKodProg(this.value)" onblur="hideSug('sug-p-kod')">
         <div class="sug-drop" id="sug-p-kod"></div>
       </div>
-      <div class="fi"><label>Bidang</label><select id="p-bidang"><option value="">— PILIH —</option><option>SUKAN</option><option>BAHASA</option><option>SENI</option><option>PBB</option><option>STEM</option><option>LAIN-LAIN</option></select></div>
+      <div class="fi"><label>Bidang</label><select id="p-bidang"><option value="">— PILIH —</option><option>SUKAN</option><optgroup label="KOKURIKULUM"><option>PBB</option><option>BAHASA</option><option>SENI</option><option>STEM</option></optgroup><option>LAIN-LAIN</option></select></div>
       <div class="fi full"><label>Kategori Pertandingan</label>
         <div class="kat-chk-wrap" id="p-kat-wrap">
           <label class="kat-chk"><input type="checkbox" onchange="handleKatCheck(this,'p-kat-wrap')" value="INDIVIDU LELAKI" checked> Individu Lelaki</label>
@@ -867,7 +867,7 @@ document.addEventListener('DOMContentLoaded',function(){var v='';try{v=localStor
       </div>
       <div class="fi"><label>Unit / Nama</label><input type="text" id="e-pen" onchange="_onEditChange();"></div>
       <div class="fi"><label>Kod Sekolah Penganjur</label><input type="text" id="e-kod" class="nc" onchange="_onEditChange();"></div>
-      <div class="fi"><label>Bidang</label><select id="e-bidang" onchange="_onEditChange();"><option>SUKAN</option><option>BAHASA</option><option>SENI</option><option>PBB</option><option>STEM</option><option>LAIN-LAIN</option></select></div>
+      <div class="fi"><label>Bidang</label><select id="e-bidang" onchange="_onEditChange();"><option>SUKAN</option><optgroup label="KOKURIKULUM"><option>PBB</option><option>BAHASA</option><option>SENI</option><option>STEM</option></optgroup><option>LAIN-LAIN</option></select></div>
       <div class="fi full"><label>Kategori Pertandingan</label>
         <div class="kat-chk-wrap" id="e-kat-wrap">
           <label class="kat-chk"><input type="checkbox" onchange="handleKatCheck(this,'e-kat-wrap');_onEditChange();" value="INDIVIDU LELAKI" id="ek-il"> Individu Lelaki</label>
@@ -1067,12 +1067,12 @@ document.addEventListener('DOMContentLoaded',function(){var v='';try{v=localStor
 </div>
 
 <script src="js/01-config-dispatcher.js?v=20261116"></script>
-<script src="js/02-core.js?v=20261116"></script>
-<script src="js/03-program-senarai.js?v=20261122"></script>
+<script src="js/02-core.js?v=20261130b"></script>
+<script src="js/03-program-senarai.js?v=20261130b"></script>
 <script src="js/04-program-edit-pencapaian.js?v=20261116"></script>
 <script src="js/05-pencapaian-rumusan.js?v=20261116"></script>
 <script src="js/06-print-export.js?v=20261116"></script>
-<script src="js/07-penyertaan-draf.js?v=20261116"></script>
+<script src="js/07-penyertaan-draf.js?v=20261130b"></script>
 <script src="js/08-penyertaan-bulk.js?v=20261116"></script>
 <script src="js/09-penyertaan-pdf.js?v=20261116"></script>
 <script src="js/10-dashboard.js?v=20261116"></script>
@@ -1089,14 +1089,14 @@ document.addEventListener('DOMContentLoaded',function(){var v='';try{v=localStor
 <script src="js/21-wizard-program.js?v=20261119"></script>
 <script src="js/22-modal-penyertaan.js?v=20261120"></script>
 <script src="js/23-ux-aksesibiliti.js?v=20261122"></script>
-<script src="js/24-anugerah.js?v=20261123"></script>
-<script src="js/25-program-hub.js?v=20261124"></script>
+<script src="js/24-anugerah.js?v=20261130b"></script>
+<script src="js/25-program-hub.js?v=20261130b"></script>
 <script src="js/26-modal-kerja.js?v=20261125"></script>
 <script src="js/27-sasaran.js?v=20261125"></script>
 <script src="js/28-penyertaan-ringkas.js?v=20261126"></script>
 <script src="js/29-ranking.js?v=20261130"></script>
-<script src="js/30-anugerah-ranking.js?v=20261130"></script>
-<script src="js/32-analisis.js?v=20261130"></script>
+<script src="js/30-anugerah-ranking.js?v=20261130b"></script>
+<script src="js/32-analisis.js?v=20261130b"></script>
 <script src="js/33-dashboard-susun.js?v=20261130"></script>
 <script src="laporan-sekolah.js"></script>
 </body>
