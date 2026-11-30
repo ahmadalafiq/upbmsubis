@@ -10,10 +10,25 @@ async function _agMuatMentah(){
   return _agRaw[th];
 }
 function _agSkopEnj(){ return _ag.skop==='KESELURUHAN'?'SEMUA':'TERAS'; }
+// Tapisan bidang Anugerah: SEMUA | SUKAN | KOKURIKULUM (PBB, BAHASA, SENI, STEM)
+function _agBidangOk(p){ return _ag.bidang==='SEMUA' || bidangPadan(p&&p['Bidang'],_ag.bidang); }
 async function _agRkData(){
-  var m=await _agMuatMentah(), sk=_agSkopEnj();
-  if(!m.kira[sk]) m.kira[sk]=rkKiraSemua(sk,m.pc,m.py,m.pg);
-  return m.kira[sk];
+  var m=await _agMuatMentah(), sk=_agSkopEnj(), kk=sk+'|'+_ag.bidang;
+  if(!m.kira[kk]){
+    var pg=m.pc, py=m.py, prog=m.pg;
+    if(_ag.bidang!=='SEMUA'){
+      prog=m.pg.filter(_agBidangOk);
+      var ok={}; prog.forEach(function(p){ ok[p['ID']]=1; });
+      pg=m.pc.filter(function(r){ return ok[r['Program ID']]; });
+      py=m.py.filter(function(r){ return ok[r['Program ID']]; });
+    }
+    m.kira[kk]=rkKiraSemua(sk,pg,py,prog);
+  }
+  return m.kira[kk];
+}
+function agBidang(v){
+  _ag.bidang=v; _ag.data=null;
+  loadAnugerah(false);
 }
 function agSkop(v){
   _ag.skop=v; _ag.data=null;
@@ -22,7 +37,9 @@ function agSkop(v){
 function _agBarSkop(){
   return '<div class="rk-bar" style="margin-bottom:.5rem;"><div class="rk-grp" role="group" aria-label="Skop aktiviti"><span class="rk-lbl">Aktiviti:</span>'
     +'<button type="button" class="rk-chip'+(_ag.skop==='TERAS'?' on':'')+'" onclick="agSkop(\'TERAS\')">Teras sahaja</button>'
-    +'<button type="button" class="rk-chip'+(_ag.skop==='KESELURUHAN'?' on':'')+'" onclick="agSkop(\'KESELURUHAN\')">Keseluruhan (teras + luar)</button></div></div>';
+    +'<button type="button" class="rk-chip'+(_ag.skop==='KESELURUHAN'?' on':'')+'" onclick="agSkop(\'KESELURUHAN\')">Keseluruhan (teras + luar)</button></div>'
+    +'<div class="rk-grp" role="group" aria-label="Bidang"><span class="rk-lbl">Bidang:</span>'
+    +[['SEMUA','Semua'],['SUKAN','Sukan'],['KOKURIKULUM','Kokurikulum']].map(function(b){ return '<button type="button" class="rk-chip'+(_ag.bidang===b[0]?' on':'')+'" onclick="agBidang(\''+b[0]+'\')"'+(b[0]==='KOKURIKULUM'?' title="PBB, Bahasa, Seni, STEM"':'')+'>'+b[1]+'</button>'; }).join('')+'</div></div>';
 }
 function agRkSet(g,v){ _ag.rk[g]=v; _agRenderIsi(); }
 function agRkSort(k){ var r=_ag.rk; if(r.sort===k) r.arah=-r.arah; else { r.sort=k; r.arah=(k==='nama'||k==='sekolah')?1:-1; } _agRenderIsi(); }
