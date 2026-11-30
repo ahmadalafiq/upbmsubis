@@ -96,11 +96,11 @@ function renderPcForm(pny,pnc,katRaw){
     var kat2=p['Kategori Penyertaan']||'';
     var key=sk+'||'+kat2;
     if(!_pps[key])_pps[key]=[];if(!_gps[key])_gps[key]=[];
-    if(p['Nama Peserta']&&!_pps[key].find(function(x){return x.n===p['Nama Peserta'];}))_pps[key].push({n:p['Nama Peserta'],kp:p['No KP Peserta']||''});
-    if(p['Nama Guru']&&!_gps[key].find(function(x){return x.n===p['Nama Guru'];}))_gps[key].push({n:p['Nama Guru'],kp:p['No KP Guru']||''});
+    if(p['Nama Peserta']&&!_pps[key].find(function(x){return x.n===p['Nama Peserta'];}))_pps[key].push({n:p['Nama Peserta'],kp:kpPesR(p)});
+    if(p['Nama Guru']&&!_gps[key].find(function(x){return x.n===p['Nama Guru'];}))_gps[key].push({n:p['Nama Guru'],kp:kpGuruR(p)});
     if(!_pps[sk])_pps[sk]=[];if(!_gps[sk])_gps[sk]=[];
-    if(p['Nama Peserta']&&!_pps[sk].find(function(x){return x.n===p['Nama Peserta'];}))_pps[sk].push({n:p['Nama Peserta'],kp:p['No KP Peserta']||''});
-    if(p['Nama Guru']&&!_gps[sk].find(function(x){return x.n===p['Nama Guru'];}))_gps[sk].push({n:p['Nama Guru'],kp:p['No KP Guru']||''});
+    if(p['Nama Peserta']&&!_pps[sk].find(function(x){return x.n===p['Nama Peserta'];}))_pps[sk].push({n:p['Nama Peserta'],kp:kpPesR(p)});
+    if(p['Nama Guru']&&!_gps[sk].find(function(x){return x.n===p['Nama Guru'];}))_gps[sk].push({n:p['Nama Guru'],kp:kpGuruR(p)});
   });
   var katList=(katRaw||'INDIVIDU LELAKI,INDIVIDU PEREMPUAN').split(',').map(function(k){return k.trim().toUpperCase();}).filter(Boolean);
   var sekS={};pny.forEach(function(p){if(p['Nama Sekolah'])sekS[p['Nama Sekolah']]=true;});
@@ -331,7 +331,7 @@ function renderPcForm(pny,pnc,katRaw){
         var guruItems=(_gps[ss]||[]).map(function(g){return{val:g.n+'|'+g.kp,lbl:g.n};});
         // Guru disimpan sebagai "A | B | C" dalam rekod pertama; No KP Guru turut disimpan sejajar ("kp1 | kp2 | kp3")
         var guruRaw=e['Nama Guru']||'';
-        var guruKpRaw=e['No KP Guru']||'';
+        var guruKpRaw=kpGuruR(e);
         var guruNames=guruRaw?guruRaw.split('|').map(function(g){return g.trim();}).filter(Boolean):[];
         var guruKps=guruKpRaw?guruKpRaw.split('|').map(function(g){return g.trim();}):[];
         var selGuru=guruNames.map(function(nm,idx){
@@ -351,7 +351,7 @@ function renderPcForm(pny,pnc,katRaw){
           rows.forEach(function(row){
             if(!row['Nama Peserta'])return;
             var found=(_pps[pKey]||_pps[ss]||[]).find(function(p){return p.n===row['Nama Peserta'];});
-            var v=found?found.n+'|'+found.kp:row['Nama Peserta']+'|'+(row['No KP Peserta']||'');
+            var v=found?found.n+'|'+found.kp:row['Nama Peserta']+'|'+kpPesR(row);
             if(selPesVal.indexOf(v)<0)selPesVal.push(v);
           });
           _chkdBuild(pWrap.id, pesItems, selPesVal, '— PILIH PESERTA —');
@@ -385,7 +385,7 @@ function _autoFillBrkKsl(){
   (_pcPny||[]).forEach(function(p){
     var sk=p['Nama Sekolah'];if(!sk)return;
     var jan=(p['Jantina Peserta']||'').toUpperCase();
-    var pes=p['Nama Peserta'];var kp=p['No KP Peserta']||'';
+    var pes=p['Nama Peserta'];var kp=kpPesR(p);
     if(!pes)return;
     if(jan==='LELAKI'){
       if(!pesBySecL[sk])pesBySecL[sk]=[];
@@ -455,7 +455,7 @@ function _autoFillBrkKsl(){
     var pesBySecTrb={};
     (_pcPny||[]).forEach(function(r){
       var sk=r['Nama Sekolah']; if(!sk) return;
-      var nm=r['Nama Peserta']; var kp=r['No KP Peserta']||'';
+      var nm=r['Nama Peserta']; var kp=kpPesR(r);
       var katPny=(r['Kategori Penyertaan']||'').toUpperCase();
       // Skip rekod guru atau baris tanpa nama peserta
       if(!nm||katPny==='GURU') return;

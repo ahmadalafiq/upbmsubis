@@ -550,3 +550,10 @@ fail JS/HTML berasingan, bukan menambah index.html yg sudah 585 KB — setiap tu
 ---
 
 ## Checkpoint semasa (26 Okt 2026): **TUGAS SEMENTARA SIAP: nama fail laporan (kod+nama sekolah+tahun), perkataan kategori tak terputus, carian sekolah AI longgar. Kerja lain DIJEDA: kod mati (cabang `jeda/kod-mati-frontend`), pengerasan edge function (projek 11). CADANGAN baharu: projek 9 (Laporan Analitik PPD). PENEMUAN KRITIKAL: projek 10 (No.KP/telefon boleh dibaca awam). Terbuka utama: putar kod admin, had percubaan log masuk, revoke PAT GitHub.**
+
+
+## Kemas kini 2026-11-30 — Projek 10 (privasi)
+- Fasa 2 klien SIAP pada branch: semua bacaan guna `*_awam` + `pii_saya` (`_hidrasiPII`); `kpPesR/kpGuruR` untuk borang/cetak/eksport; enjin ranking terima ID `ID-…`.
+- Pembetulan: paparan `*_awam` sebelum ini boleh ditulis anon/authenticated → hak tulis dicabut (migrasi `20261130_kunci_tulis_paparan_awam.sql`).
+- Fasa 3 (BELUM): cabut SELECT PII pada jadual asas serentak dengan merge ke main; pertimbang Realtime.
+- Ujian jsdom t2/t4/t5/t6 + idle-timer + bulk-pendua lulus.

@@ -366,7 +366,7 @@ function buildPrintPortal(prog,pny,pnc,isTutup,nSek,nG,nPs,per,printDate){
              + '<tbody>';
         out += '<tr style="background:#fdf2f2;">'
              + '<td style="'+tdSt3+'width:25%;color:#777;font-weight:600;">No. KP</td>'
-             + '<td style="'+tdSt3+'width:25%;">'+(gr['No KP Guru']||'—')+'</td>'
+             + '<td style="'+tdSt3+'width:25%;">'+(kpGuruR(gr)||'—')+'</td>'
              + '<td style="'+tdSt3+'width:25%;color:#777;font-weight:600;">Jantina</td>'
              + '<td style="'+tdSt3+'width:25%;">'+(gr['Jantina Guru']||'—')+'</td>'
              + '</tr>';
@@ -392,7 +392,7 @@ function buildPrintPortal(prog,pny,pnc,isTutup,nSek,nG,nPs,per,printDate){
             out += '<tr style="background:'+(pi%2===0?'#fff':'#f8f9fa')+'">'
                  + '<td style="'+tdNum+'">'+(pi+1)+'</td>'
                  + '<td style="'+tdSt3+'font-weight:700;">'+(ps['Nama Peserta']||'—')+'</td>'
-                 + '<td style="'+tdNum+'">'+(ps['No KP Peserta']||'—')+'</td>'
+                 + '<td style="'+tdNum+'">'+(kpPesR(ps)||'—')+'</td>'
                  + '<td style="'+tdNum+'">'+(ps['Jantina Peserta']||'—')+'</td>'
                  + '<td style="'+tdNum+'">'+(ps['Bangsa Peserta']||'—')+'</td>'
                  + '</tr>';
@@ -500,7 +500,7 @@ function expCSV(){
   // — CSV 1: PENYERTAAN —
   var hdr=['ID','Program ID','Nama Program','Kod Sekolah','Nama Sekolah','Kategori Penyertaan','Nama Guru','No KP Guru','Bangsa Guru','Jantina Guru','No Tel Guru','Nama Peserta','No KP Peserta','Jantina Peserta','Bangsa Peserta','Tarikh Daftar'];
   var csv=['\uFEFF'+hdr.join(',')].concat(pny.map(function(p){return hdr.map(function(h){
-    var v=p[h]||'';
+    var v=(h==='No KP Guru'?kpGuruR(p):h==='No KP Peserta'?kpPesR(p):p[h])||'';
     if(h==='No Tel Guru') v=_fmtTel60(v)==='—'?'':
 _fmtTel60(v);
     return _csvCell(v);
@@ -515,7 +515,7 @@ _fmtTel60(v);
   if(pnc.length){
     var hdrPnc=['ID','Program ID','Nama Program','Peringkat','Kategori','Tempat','Nama Sekolah','Nama Peserta','No KP Peserta','Nama Guru'];
     var csvPnc=['\uFEFF'+hdrPnc.join(',')].concat(pnc.map(function(p){return hdrPnc.map(function(h){
-      return _csvCell(p[h]);
+      return _csvCell(h==='No KP Peserta'?kpPesR(p):p[h]);
     }).join(',');})).join('\n');
     var b2=document.createElement('a');b2.href=URL.createObjectURL(new Blob([csvPnc],{type:'text/csv;charset=utf-8;'}));
     b2.download='pencapaian_'+nm+'.csv';
@@ -602,7 +602,7 @@ function _buildXlsxWorkbook(prog, pny, pnc){
     merges.push({s:{r:r,c:0},e:{r:r,c:8}});r++;
     ['BIL','NAMA GURU','NO KP','JANTINA','BANGSA','NO TEL'].forEach(function(h,ci){var col=String.fromCharCode(65+ci);ws[col+(r+1)]={v:h,t:'s',s:{font:{bold:true,sz:9,name:'Arial',color:{rgb:WHITE}},fill:{fgColor:{rgb:'1F618D'}},alignment:{horizontal:'center',vertical:'center'},border:{top:{style:'medium',color:{rgb:'154360'}},bottom:{style:'medium',color:{rgb:'154360'}},left:{style:'thin',color:{rgb:'AED6F1'}},right:{style:'thin',color:{rgb:'AED6F1'}}}}};});
     merges.push({s:{r:r,c:5},e:{r:r,c:8}});r++;
-    guruList.forEach(function(g,i){var bg=i%2===0?'EBF5FB':'D6EAF8';var telVal=_fmtTel60(g['No Tel Guru']);/* pemformat sama dgn CSV: 0191234567 -> +60191234567 (dulu +600191234567) */[i+1,g['Nama Guru']||'—',g['No KP Guru']||'—',g['Jantina Guru']||'—',g['Bangsa Guru']||'—',telVal].forEach(function(v,ci){var col=String.fromCharCode(65+ci);var st=bdr(bg,false,'000000',9);if(ci===0)st=ctr(st);var cellType=(ci===5||ci===1||ci===2)?'s':(typeof v==='number'?'n':'s');ws[col+(r+1)]={v:v,t:cellType,s:st};});merges.push({s:{r:r,c:5},e:{r:r,c:8}});r++;});
+    guruList.forEach(function(g,i){var bg=i%2===0?'EBF5FB':'D6EAF8';var telVal=_fmtTel60(g['No Tel Guru']);/* pemformat sama dgn CSV: 0191234567 -> +60191234567 (dulu +600191234567) */[i+1,g['Nama Guru']||'—',kpGuruR(g)||'—',g['Jantina Guru']||'—',g['Bangsa Guru']||'—',telVal].forEach(function(v,ci){var col=String.fromCharCode(65+ci);var st=bdr(bg,false,'000000',9);if(ci===0)st=ctr(st);var cellType=(ci===5||ci===1||ci===2)?'s':(typeof v==='number'?'n':'s');ws[col+(r+1)]={v:v,t:cellType,s:st};});merges.push({s:{r:r,c:5},e:{r:r,c:8}});r++;});
     if(!guruList.length){ws['A'+(r+1)]={v:'— Tiada guru —',t:'s',s:{font:{italic:true,sz:9,name:'Arial',color:{rgb:DARKGREY}},alignment:{horizontal:'center'}}};merges.push({s:{r:r,c:0},e:{r:r,c:8}});r++;}
     r++;
     var katMap={},katOrder=[];
@@ -616,7 +616,7 @@ function _buildXlsxWorkbook(prog, pny, pnc){
       merges.push({s:{r:r,c:0},e:{r:r,c:8}});r++;
       ['BIL','NAMA PESERTA','NO KP','JANTINA','BANGSA','TARIKH DAFTAR'].forEach(function(h,ci){var col=String.fromCharCode(65+ci);ws[col+(r+1)]={v:h,t:'s',s:{font:{bold:true,sz:9,name:'Arial',color:{rgb:WHITE}},fill:{fgColor:{rgb:kc}},alignment:{horizontal:'center',vertical:'center'},border:{top:{style:'medium',color:{rgb:'000000'}},bottom:{style:'medium',color:{rgb:'000000'}},left:{style:'thin',color:{rgb:WHITE}},right:{style:'thin',color:{rgb:WHITE}}}}};});
       merges.push({s:{r:r,c:5},e:{r:r,c:8}});r++;
-      pesList.forEach(function(p,i){var bg=i%2===0?'FFFFFF':kb;[i+1,p['Nama Peserta']||'—',p['No KP Peserta']||'—',p['Jantina Peserta']||'—',p['Bangsa Peserta']||'—',p['Tarikh Daftar']?fd(p['Tarikh Daftar']):'—'].forEach(function(v,ci){var col=String.fromCharCode(65+ci);var st=bdr(bg,false,'000000',9);if(ci===0)st=ctr(st);ws[col+(r+1)]={v:v,t:(typeof v==='number'?'n':'s'),s:st};});merges.push({s:{r:r,c:5},e:{r:r,c:8}});r++;});
+      pesList.forEach(function(p,i){var bg=i%2===0?'FFFFFF':kb;[i+1,p['Nama Peserta']||'—',kpPesR(p)||'—',p['Jantina Peserta']||'—',p['Bangsa Peserta']||'—',p['Tarikh Daftar']?fd(p['Tarikh Daftar']):'—'].forEach(function(v,ci){var col=String.fromCharCode(65+ci);var st=bdr(bg,false,'000000',9);if(ci===0)st=ctr(st);ws[col+(r+1)]={v:v,t:(typeof v==='number'?'n':'s'),s:st};});merges.push({s:{r:r,c:5},e:{r:r,c:8}});r++;});
       if(!pesList.length){ws['A'+(r+1)]={v:'— Tiada peserta —',t:'s',s:{font:{italic:true,sz:9,name:'Arial',color:{rgb:DARKGREY}},alignment:{horizontal:'center'}}};merges.push({s:{r:r,c:0},e:{r:r,c:8}});r++;}
       r++;
     });
@@ -675,7 +675,7 @@ function _buildXlsxWorkbook(prog, pny, pnc){
       });pr++;
       items.forEach(function(e,i){
         var bg=i%2===0?'FFFFFF':kb;
-        [i+1,(e['Tempat']||'—').toUpperCase(),(e['Nama Sekolah']||'—'),(e['Nama Peserta']||'—'),(e['No KP Peserta']||''),  (e['Nama Guru']||'—')].forEach(function(v,ci){
+        [i+1,(e['Tempat']||'—').toUpperCase(),(e['Nama Sekolah']||'—'),(e['Nama Peserta']||'—'),kpPesR(e),  (e['Nama Guru']||'—')].forEach(function(v,ci){
           var col=String.fromCharCode(65+ci);
           var st=bdr(bg,false,'000000',9);if(ci===0)st=ctr(st);
           wsPnc[col+(pr+1)]={v:v,t:(typeof v==='number'?'n':'s'),s:st};

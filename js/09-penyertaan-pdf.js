@@ -565,7 +565,7 @@ function _prefillFromExisting(rows){
   // Bina guruList — guna uGid[gk] bukan r._id
   Object.keys(uG).forEach(function(gk){
     var r=uG[gk];
-    _penyData.guruList.push({id:uGid[gk],nama:r['Nama Guru']||'',kp:r['No KP Guru']||'',bangsa:r['Bangsa Guru']||'',jantina:r['Jantina Guru']||'',tel:r['No Tel Guru']||''});
+    _penyData.guruList.push({id:uGid[gk],nama:r['Nama Guru']||'',kp:kpGuruR(r),bangsa:r['Bangsa Guru']||'',jantina:r['Jantina Guru']||'',tel:r['No Tel Guru']||''});
   });
   // Bina pesList — guna uPid[pk] dan uPkat[pk] bukan r._id/_kat
   Object.keys(uP).forEach(function(pk){
@@ -580,7 +580,7 @@ function _prefillFromExisting(rows){
       return true;
     });
     if(!kat.length&&!String(r['Nama Peserta']||'').trim())return; // skip rekod guru tambahan
-    _penyData.pesList.push({id:uPid[pk],nama:r['Nama Peserta']||'',kp:r['No KP Peserta']||'',jantina:r['Jantina Peserta']||'',bangsa:r['Bangsa Peserta']||'',kategori:kat});
+    _penyData.pesList.push({id:uPid[pk],nama:r['Nama Peserta']||'',kp:kpPesR(r),jantina:r['Jantina Peserta']||'',bangsa:r['Bangsa Peserta']||'',kategori:kat});
   });
   _showPenyForm();
   setTimeout(function(){renderMainGuruList();renderMainPesList();},100);

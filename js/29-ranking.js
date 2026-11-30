@@ -9,7 +9,8 @@ var RK_VIEW = {penc:'Pencapaian', semua:'Semua', pel:'Pelibatan sahaja'};
 
 function _kpDigits(s){ return String(s==null?'':s).replace(/\D/g,''); }
 function _rkU(s){ return String(s==null?'':s).replace(/\s+/g,' ').trim().toUpperCase(); }
-function _rkKp(s){ var d=_kpDigits(s); return d.length===12?d:''; }
+function _rkKp(s){ var t=String(s==null?'':s).trim(); if(/^ID-[0-9a-f]{16}$/i.test(t)) return t.toUpperCase(); var d=_kpDigits(t); return d.length===12?d:''; }
+function _rkKpReal(s){ var d=_kpDigits(s); return (/^ID-/i.test(String(s||''))||d.length!==12)?'':d; }
 function _rkPecahGuru(nama,kp){
   var n=String(nama||'').split('|').map(function(x){return x.replace(/\s+/g,' ').trim();});
   var k=String(kp||'').split('|');

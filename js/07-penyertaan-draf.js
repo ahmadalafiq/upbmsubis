@@ -375,7 +375,7 @@ function _getGuruSyorFromAP(kodSekolah){
   if(!kodUp) return list;
   (_aP||[]).forEach(function(r){
     if(String(r['Kod Sekolah']||'').toUpperCase().trim()!==kodUp) return;
-    var kp=String(r['No KP Guru']||'').trim();
+    var kp=String(kpGuruR(r)).trim();
     var nm=String(r['Nama Guru']||'').trim();
     if(!nm) return;
     var key=kp||nm;
@@ -392,7 +392,7 @@ function _getPesSyorFromAP(kodSekolah){
   if(!kodUp) return list;
   (_aP||[]).forEach(function(r){
     if(String(r['Kod Sekolah']||'').toUpperCase().trim()!==kodUp) return;
-    var kp=String(r['No KP Peserta']||'').trim();
+    var kp=String(kpPesR(r)).trim();
     var nm=String(r['Nama Peserta']||'').trim();
     var kat=String(r['Kategori Penyertaan']||'').toUpperCase();
     if(!nm||kat==='GURU') return;

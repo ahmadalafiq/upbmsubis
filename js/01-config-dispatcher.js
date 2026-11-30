@@ -14,6 +14,37 @@ var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 var TBL_PROGRAM    = 'programs';
 var TBL_PENYERTAAN = 'penyertaan';
 var TBL_PENCAPAIAN = 'pencapaian';
+// PRIVASI (projek 10): bacaan awam melalui PAPARAN — no_kp_* = ID anonim 'ID-…' (kunci), telefon dikosongkan.
+// Jadual asal kekal untuk Realtime (isyarat muat semula) dan tulis melalui RPC.
+var TBL_PENYERTAAN_R = 'penyertaan_awam';
+var TBL_PENCAPAIAN_R = 'pencapaian_awam';
+// 'No KP Peserta'/'No KP Guru' dalam data awam = ID anonim 'ID-…' (KUNCI konsisten untuk pengiraan/dedup). Nilai SEBENAR hanya bagi
+// baris yang pengguna berhak, dihidratkan melalui RPC bertoken pii_saya ke 'KP Peserta Sebenar' / 'KP Guru Sebenar' (+ 'No Tel Guru').
+// Borang/cetak/eksport WAJIB guna kpPesR()/kpGuruR(); pelayan menolak ID anonim jika cuba disimpan.
+function kpR(v){ v=String(v||''); return /^ID-/.test(v) ? '' : v; }
+function kpGuruR(r){ return (r && (r['KP Guru Sebenar'] || kpR(r['No KP Guru']))) || ''; }
+function kpPesR(r){ return (r && (r['KP Peserta Sebenar'] || kpR(r['No KP Peserta']))) || ''; }
+async function _hidrasiPII(py, pc, tahun, programId){
+  if(!(_sesi && _sesi.token)) return;
+  try{
+    var args = {p_no_kp:_sesi.noKP||'', p_token:_sesi.token||''};
+    if(tahun && tahun !== 'SEMUA') args.p_tahun = Number(tahun) || null;
+    if(programId) args.p_program_id = programId;
+    var r = await sb.rpc('pii_saya', args);
+    if(r.error) throw new Error(r.error.message);
+    var mp = {}, mc = {};
+    (r.data||[]).forEach(function(x){ (x.o_jadual === 'penyertaan' ? mp : mc)[x.o_id] = x; });
+    (py||[]).forEach(function(row){
+      var h = mp[row['ID']]; if(!h) return;
+      row['KP Peserta Sebenar'] = h.o_kp_peserta || ''; row['KP Guru Sebenar'] = h.o_kp_guru || '';
+      if(h.o_tel_guru) row['No Tel Guru'] = h.o_tel_guru;
+    });
+    (pc||[]).forEach(function(row){
+      var h = mc[row['ID']]; if(!h) return;
+      row['KP Peserta Sebenar'] = h.o_kp_peserta || ''; row['KP Guru Sebenar'] = h.o_kp_guru || '';
+    });
+  }catch(e){ console.warn('Hidrasi data peribadi gagal (paparan tanpa No.KP sebenar):', e && e.message ? e.message : e); }
+}
 var TBL_PENGGUNA   = 'pengguna';
 var TBL_SEKOLAH     = 'sekolah'; // jadual rujukan utama nama & kod sekolah (elak duplikat ejaan)
 
@@ -159,14 +190,16 @@ async function _supaDispatch(fn, payload){
     if(tahun && tahun !== 'SEMUA') qP = qP.eq('tahun', tahun);
     var rp = await qP; _throwIfErr(rp.error);
 
-    var allPy = await _fetchAllPaged(TBL_PENYERTAAN, tahun);
-    var allPc = await _fetchAllPaged(TBL_PENCAPAIAN, tahun);
+    var allPy = await _fetchAllPaged(TBL_PENYERTAAN_R, tahun);
+    var allPc = await _fetchAllPaged(TBL_PENCAPAIAN_R, tahun);
+    var pyAll = allPy.map(_mapPenyertaanOut), pcAll = allPc.map(_mapPencapaianOut);
+    await _hidrasiPII(pyAll, pcAll, tahun, null);
 
     return {
       ok:true,
       programs: (rp.data||[]).map(_mapProgramOut),
-      penyertaan: allPy.map(_mapPenyertaanOut),
-      pencapaian: allPc.map(_mapPencapaianOut)
+      penyertaan: pyAll,
+      pencapaian: pcAll
     };
   }
 
@@ -179,27 +212,33 @@ async function _supaDispatch(fn, payload){
 
   if(fn === 'getEditDataGS'){
     var pid1 = payload; // dihantar sebagai string mentah, bukan objek
-    var rPy1 = await sb.from(TBL_PENYERTAAN).select('*').eq('program_id', pid1);
+    var rPy1 = await sb.from(TBL_PENYERTAAN_R).select('*').eq('program_id', pid1);
     _throwIfErr(rPy1.error);
-    var rPc1 = await sb.from(TBL_PENCAPAIAN).select('*').eq('program_id', pid1);
+    var rPc1 = await sb.from(TBL_PENCAPAIAN_R).select('*').eq('program_id', pid1);
     _throwIfErr(rPc1.error);
-    return {ok:true, penyertaan:(rPy1.data||[]).map(_mapPenyertaanOut), pencapaian:(rPc1.data||[]).map(_mapPencapaianOut)};
+    var pyE = (rPy1.data||[]).map(_mapPenyertaanOut), pcE = (rPc1.data||[]).map(_mapPencapaianOut);
+    await _hidrasiPII(pyE, pcE, null, pid1);
+    return {ok:true, penyertaan:pyE, pencapaian:pcE};
   }
 
   if(fn === 'getPenyertaanByProgramGS'){
     var pid2 = payload;
-    var rPy2 = await sb.from(TBL_PENYERTAAN).select('*').eq('program_id', pid2);
+    var rPy2 = await sb.from(TBL_PENYERTAAN_R).select('*').eq('program_id', pid2);
     _throwIfErr(rPy2.error);
-    return {ok:true, data:(rPy2.data||[]).map(_mapPenyertaanOut)};
+    var pyB = (rPy2.data||[]).map(_mapPenyertaanOut);
+    await _hidrasiPII(pyB, [], null, pid2);
+    return {ok:true, data:pyB};
   }
 
   if(fn === 'getRumusanGS'){
     var pid3 = payload;
-    var rPy3 = await sb.from(TBL_PENYERTAAN).select('*').eq('program_id', pid3);
+    var rPy3 = await sb.from(TBL_PENYERTAAN_R).select('*').eq('program_id', pid3);
     _throwIfErr(rPy3.error);
-    var rPc3 = await sb.from(TBL_PENCAPAIAN).select('*').eq('program_id', pid3);
+    var rPc3 = await sb.from(TBL_PENCAPAIAN_R).select('*').eq('program_id', pid3);
     _throwIfErr(rPc3.error);
-    return {ok:true, penyertaan:(rPy3.data||[]).map(_mapPenyertaanOut), pencapaian:(rPc3.data||[]).map(_mapPencapaianOut)};
+    var pyR = (rPy3.data||[]).map(_mapPenyertaanOut), pcR = (rPc3.data||[]).map(_mapPencapaianOut);
+    await _hidrasiPII(pyR, pcR, null, pid3);
+    return {ok:true, penyertaan:pyR, pencapaian:pcR};
   }
 
   if(fn === 'daftarProgramGS'){
