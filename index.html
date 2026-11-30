@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/05-ux.css?v=20261122">
 <link rel="stylesheet" href="css/06-program-hub.css?v=20261124">
 <link rel="stylesheet" href="css/07-penyertaan.css?v=20261126">
+<link rel="stylesheet" href="css/08-ranking.css?v=20261130">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -166,6 +167,7 @@
     <button class="nt" onclick="showPage('peserta')" data-pg="peserta">📋 PENYERTAAN</button>
     <button class="nt" onclick="showPage('dashboard')" data-pg="dashboard">📊 DASHBOARD</button>
     <button class="nt" id="nt-akaun" onclick="showPage('akaun')" data-pg="akaun" style="display:none;">👥 AKAUN</button>
+    <button class="nt" id="nt-analisis" onclick="showPage('analisis')" data-pg="analisis" style="display:none;">📈 ANALISIS</button>
     <button class="nt" id="nt-anugerah" onclick="showPage('anugerah')" data-pg="anugerah" style="display:none;">🏆 ANUGERAH</button>
   </div>
   <!-- Pemilih Tahun -->
@@ -206,6 +208,10 @@
   <button class="bnav-item" id="bnav-akaun" onclick="showPage('akaun');bnavSet('akaun')" aria-label="Akaun" style="display:none;">
     <span class="bnav-ico">👥</span>
     <span>Akaun</span>
+  </button>
+  <button class="bnav-item" id="bnav-analisis" onclick="showPage('analisis');bnavSet('analisis')" aria-label="Analisis" style="display:none;">
+    <span class="bnav-ico">📈</span>
+    <span>Analisis</span>
   </button>
   <button class="bnav-item" id="bnav-anugerah" onclick="showPage('anugerah');bnavSet('anugerah')" aria-label="Anugerah" style="display:none;">
     <span class="bnav-ico">🏆</span>
@@ -283,7 +289,7 @@
           <button class="view-tog on" id="peny-vtog-kad" onclick="setPenyView('kad')" title="Paparan Kad">⊞ KAD</button>
           <button class="view-tog" id="peny-vtog-senarai" onclick="setPenyView('senarai')" title="Senarai Padat">☰ SENARAI</button>
         </div>
-        <button class="btn bs bsm" onclick="if(typeof openLaporanSekolah==='function')openLaporanSekolah();else toast('Modul laporan belum dimuatkan, sila muat semula halaman','er');" title="Laporan penyertaan &amp; pencapaian sekolah (PDF)">📄 LAPORAN SEKOLAH</button>
+        <button class="btn bs bsm" onclick="if(typeof openLaporanSekolah==='function')openLaporanSekolah();else toast('Modul laporan belum dimuatkan, sila muat semula halaman','er');" title="Laporan penyertaan &amp; pencapaian sekolah (PDF)">📄 LAPORAN</button>
         <button class="btn bs bsm" onclick="loadProgsForPeny(true)">↻</button>
       </div>
     </div>
@@ -369,6 +375,11 @@
 </div>
 
 <!-- PAGE: AKAUN (Admin sahaja) -->
+<div class="pg" id="pg-analisis">
+  <div class="ph"><div class="bc">UPBM SUBIS <b>›</b> ANALISIS</div><h1>Analisis Program</h1><p>Tapis bidang, peringkat, bulan dan lain-lain untuk melihat prestasi program yang didaftarkan — khusus admin.</p></div>
+  <div id="an-isi"></div>
+</div>
+
 <div class="pg" id="pg-anugerah">
   <div class="ph"><div class="bc">UPBM SUBIS <b>›</b> ANUGERAH</div><h1>Anugerah Sekolah &amp; Guru</h1><p>Emas · Perak · Gangsa (semua sekolah) dan Tempat 1–5 sekolah &amp; guru — khusus admin. Rubrik boleh dilaras dan dipratonton.</p></div>
   <div id="ag-rubrik"></div>
@@ -418,7 +429,7 @@
     <div><div class="bc">UPBM SUBIS <b>›</b> DASHBOARD</div><h1>Analisis &amp; Laporan</h1><p>Statistik program, penyertaan dan pencapaian</p></div>
     <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;">
       <span id="dash-ts" style="font-size:.62rem;color:var(--g6);font-weight:600;"></span>
-      <button class="btn bp bsm" onclick="openLaporanSekolah()" title="Laporan penyertaan & pencapaian sekolah (PDF)">📄 LAPORAN SEKOLAH</button>
+      <button class="btn bp bsm" onclick="openLaporanSekolah()" title="Laporan penyertaan & pencapaian sekolah (PDF)">📄 LAPORAN</button>
       <button class="btn bs bsm" onclick="printDashRingkasan()" title="Cetak ringkasan dashboard">🖨 CETAK RINGKASAN</button>
       <!-- P3: Butang fullscreen page-level dibuang — fullscreen hanya pada widget -->
     </div>
@@ -503,6 +514,12 @@
     <div class="cbody cls" id="mb-body" style="max-height:500px;"><div class="mgrid" id="mgrid"></div></div>
   </div>
 
+  <!-- ── RANKING (enjin berkongsi js/29-ranking.js) ── -->
+  <div class="card mb2" id="rk-kad">
+    <div class="ch"><div class="dot"></div>🏆 RANKING — SEKOLAH · GURU · MURID</div>
+    <div id="rk-panel" style="padding:.2rem .1rem;"><div class="ld"><div class="sp"></div></div></div>
+  </div>
+  <div class="rk-lama" style="display:none" aria-hidden="true">
   <!-- ── BARIS 1: RANKING SEKOLAH + PENCAPAIAN ─────────────── -->
   <div class="two mb2">
     <div class="card ch-card-wrap">
@@ -627,6 +644,7 @@
     </div>
   </div>
 
+  </div>
   <!-- ── BARIS 3: CARTA BIDANG + DONUT STATUS ──────────────── -->
   <div class="two mb2">
     <div class="card ch-card-wrap">
@@ -1072,6 +1090,14 @@
   </div>
 </div>
 
+<div class="mo" id="mo-ag-det">
+  <div class="md md-m" role="dialog" aria-modal="true" aria-labelledby="ag-det-tit">
+    <div class="mh" id="ag-det-tit">BUTIRAN</div>
+    <div id="ag-det-body" style="max-height:68vh;overflow-y:auto;"></div>
+    <div class="mt2"><button type="button" class="btn bs bsm" onclick="closeMo('mo-ag-det')">TUTUP</button></div>
+  </div>
+</div>
+
 <!-- MODAL: PENCAPAIAN PODIUM -->
 <div class="mo" id="mo-podium">
   <div class="md md-m">
@@ -1187,6 +1213,9 @@
 <script src="js/26-modal-kerja.js?v=20261125"></script>
 <script src="js/27-sasaran.js?v=20261125"></script>
 <script src="js/28-penyertaan-ringkas.js?v=20261126"></script>
+<script src="js/29-ranking.js?v=20261130"></script>
+<script src="js/30-anugerah-ranking.js?v=20261130"></script>
+<script src="js/32-analisis.js?v=20261130"></script>
 <script src="laporan-sekolah.js"></script>
 </body>
 </html>

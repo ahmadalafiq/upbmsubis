@@ -2,7 +2,7 @@
 // Rubrik Emas/Perak/Gangsa (semua sekolah) + Tempat 1-5 (sekolah SR/SM, guru SR/SM).
 // Pengiraan & kawalan akses di pelayan (RPC anugerah_keputusan / anugerah_config_simpan — menolak bukan admin).
 // Halaman ini hanya memaparkan, membolehkan admin melaras rubrik, pratonton & eksport. Lihat RUBRIK_ANUGERAH.md.
-var _ag = {data:null, tab:'kat', filt:'semua', q:'', memuat:false};
+var _ag = {data:null, tab:'kat', filt:'semua', q:'', memuat:false, skop:'TERAS', rk:{jenis:'SR', view:'semua', q:'', sort:'kedudukan', arah:1}};
 var AG_LALAI = {
   normalisasi_peratusan:0.9, kecuali_kod:['Y044'],
   kategori:{berat:{mata:30,placements:10,program:20,peserta:15,bidang:10,kemenjadian:5,kualiti:10},mod:'MUTLAK',
@@ -12,7 +12,7 @@ var AG_LALAI = {
   guru:{berat:{mata:50,placements:15,program:15,peserta:10,bidang:5,kualiti:5},bilangan:5,skor_minimum:20}
 };
 var AG_LABEL = {mata:'Mata pencapaian',placements:'Bil. tempat 1–5',program:'Bil. program disertai',peserta:'Bil. peserta',bidang:'Kepelbagaian bidang',kemenjadian:'Kadar kemenjadian',kualiti:'Kelengkapan data'};
-var AG_TAB = [['kat','🏅 Emas · Perak · Gangsa'],['sr','🏫 Sekolah Rendah (1–5)'],['sm','🏛 Sekolah Menengah (1–5)'],['gsr','👩‍🏫 Guru SR (1–5)'],['gsm','👨‍🏫 Guru SM (1–5)']];
+var AG_TAB = [['kat','🏅 Emas · Perak · Gangsa'],['sek','🏫 Sekolah'],['guru','👩‍🏫 Guru'],['pes','🎓 Murid']];
 
 function _agAdmin(){ return !!(typeof _sesi!=='undefined' && _sesi && _sesi.role==='admin'); }
 function _agTahun(){ var t=(typeof _selTahun!=='undefined')?_selTahun:null; return (t && t!=='SEMUA' && Number(t))?Number(t):new Date().getFullYear(); }
@@ -26,7 +26,8 @@ async function loadAnugerah(pratonton){
   _ag.memuat=true;
   host.innerHTML=ldInline('Mengira keputusan anugerah...');
   try{
-    var cfg = pratonton ? _agBacaForm() : null;
+    var cfg = pratonton ? _agBacaForm() : {};
+    cfg.skop = _ag.skop;
     var r = await run('anugerahGS',{tahun:_agTahun(), config:cfg});
     _ag.data = r.data;
     if(!pratonton || !document.getElementById('ag-rubrik').innerHTML) _agRenderRubrik(r.data.config);
@@ -46,10 +47,10 @@ function _agBaris(bah,cfg,kunci){
 }
 function _agRenderRubrik(c){
   var k=c.kategori, K7=['mata','placements','program','peserta','bidang','kemenjadian','kualiti'], G6=['mata','placements','program','peserta','bidang','kualiti'];
-  var h='<details class="card mb2" id="ag-det" open><summary style="cursor:pointer;font-weight:800;font-size:.8rem;">⚙ RUBRIK PEMARKAHAN <span style="font-weight:600;color:var(--g6);">(boleh dilaras — pratonton dahulu sebelum simpan)</span></summary>'
+  var h='<details class="card mb2" id="ag-det"><summary style="cursor:pointer;font-weight:800;font-size:.8rem;">⚙ RUBRIK PEMARKAHAN <span style="font-weight:600;color:var(--g6);">(boleh dilaras — pratonton dahulu sebelum simpan)</span></summary>'
    +'<div class="ag-grid" style="margin-top:.8rem;">'
    // Kategori
-   +'<div class="ag-box"><div class="ag-h">🏅 Emas · Perak · Gangsa</div>'+_agBaris('kategori',c,K7)
+   +'<div class="ag-box"><div class="ag-h">🏅 Emas · Perak · Gangsa <span class="ag-kd">(kedudukan Sekolah/Guru/Murid mengikut enjin ranking tanpa berat)</span></div>'+_agBaris('kategori',c,K7)
    +'<div style="margin-top:.5rem;"><label for="ag-mod" style="margin:0;">Kaedah kategori</label>'
    +'<select id="ag-mod" onchange="_agKemasMod()"><option value="MUTLAK"'+(k.mod==='MUTLAK'?' selected':'')+'>MUTLAK — ikut ambang skor</option><option value="PERCENTILE"'+(k.mod==='PERCENTILE'?' selected':'')+'>PERCENTILE — ikut peratus sekolah</option></select></div>'
    +'<div id="ag-ambang" style="margin-top:.4rem;">'
@@ -61,14 +62,6 @@ function _agRenderRubrik(c){
    +'<div class="ag-h2">Syarat minimum (turun satu tahap jika tidak dipenuhi)</div>'
    +['emas','perak','gangsa'].map(function(t){ return '<div style="display:flex;align-items:center;gap:.4rem;font-size:.72rem;padding:.15rem 0;"><b style="width:52px;text-transform:uppercase;">'+t+'</b> tempat ≥ '+_agInp('ag-sy-'+t+'-plc',k.syarat[t].placements,0,99,1,'52px')+' program ≥ '+_agInp('ag-sy-'+t+'-prog',k.syarat[t].program,0,999,1,'52px')+'</div>'; }).join('')
    +'</div>'
-   // Top sekolah
-   +'<div class="ag-box"><div class="ag-h">🏫 Tempat 1–5 Sekolah (SR &amp; SM berasingan)</div>'+_agBaris('top',c,K7)
-   +_agPasang('Bilangan tempat','ag-top-bil',c.top.bilangan,1,10)+_agPasang('Skor minimum layak','ag-top-min',c.top.skor_minimum,0,100)
-   +'<div class="ag-nota">Skor dibandingkan dengan sekolah terbaik dalam kohort (SR/SM) bagi setiap ukuran.</div></div>'
-   // Guru
-   +'<div class="ag-box"><div class="ag-h">👩‍🏫 Tempat 1–5 Guru (SR &amp; SM berasingan)</div>'+_agBaris('guru',c,G6)
-   +_agPasang('Bilangan tempat','ag-guru-bil',c.guru.bilangan,1,10)+_agPasang('Skor minimum layak','ag-guru-min',c.guru.skor_minimum,0,100)
-   +'<div class="ag-nota">Guru dikreditkan penuh bagi setiap pencapaian yang dibimbing (guru pengiring dipecah). Kelengkapan data = No. KP, jantina, bangsa &amp; telefon guru.</div></div>'
    +'</div>'
    +'<div style="margin-top:.7rem;font-size:.7rem;color:var(--g6);line-height:1.5;">Normalisasi kategori: setiap ukuran dibandingkan dengan persentil ke-'+_agInp('ag-norm',Math.round((c.normalisasi_peratusan||0.9)*100),50,100,1,'56px')+' kohort (dihadkan 100%). Mata menggunakan <b>JADUAL 6 markah rasmi</b> (markah kosong dilengkapkan automatik daripada jadual itu).</div>'
    +'<div style="margin-top:.5rem;font-size:.7rem;color:var(--g6);"><label for="ag-kecuali" style="margin:0;">Kod dikecualikan daripada penilaian (bukan sekolah, pisah dengan koma)</label> <input type="text" id="ag-kecuali" value="'+esc((c.kecuali_kod||[]).join(', '))+'" style="width:100%;max-width:260px;"></div>'
@@ -87,7 +80,7 @@ function _agKemasMod(){
   document.getElementById('ag-peratus').style.display=(m.value==='PERCENTILE')?'block':'none';
 }
 function _agKemasJumlah(){
-  ['kategori','top','guru'].forEach(function(b){
+  ['kategori'].forEach(function(b){
     var j=0; Array.prototype.forEach.call(document.querySelectorAll('[id^="ag-w-'+b+'-"]'),function(i){ j+=Number(i.value)||0; });
     var e=document.getElementById('ag-jml-'+b); if(!e) return;
     e.textContent='Jumlah: '+j+' / 100'+(j===100?' ✓':' ✗'); e.style.color=(j===100)?'#1e8449':'var(--red)';
@@ -105,13 +98,13 @@ function _agBacaForm(){
       ambang:{emas:_agN('ag-amb-emas',75),perak:_agN('ag-amb-perak',55),gangsa:_agN('ag-amb-gangsa',35)},
       peratus:{emas:_agN('ag-pct-emas',15),perak:_agN('ag-pct-perak',25),gangsa:_agN('ag-pct-gangsa',30)},
       syarat:{emas:sy('emas'),perak:sy('perak'),gangsa:sy('gangsa')},saguhati:{program:_agN('ag-sg-prog',1)}},
-    top:{berat:berat('top',K7),bilangan:_agN('ag-top-bil',5),skor_minimum:_agN('ag-top-min',20)},
-    guru:{berat:berat('guru',G6),bilangan:_agN('ag-guru-bil',5),skor_minimum:_agN('ag-guru-min',20)}
+    top:{bilangan:_agN('ag-top-bil',((_ag.data&&_ag.data.config&&_ag.data.config.top)||AG_LALAI.top).bilangan||5)},
+    guru:{bilangan:_agN('ag-guru-bil',((_ag.data&&_ag.data.config&&_ag.data.config.guru)||AG_LALAI.guru).bilangan||5)}
   };
 }
 function _agSahJumlah(){
   var ok=true;
-  ['kategori','top','guru'].forEach(function(b){ var j=0; Array.prototype.forEach.call(document.querySelectorAll('[id^="ag-w-'+b+'-"]'),function(i){ j+=Number(i.value)||0; }); if(j!==100) ok=false; });
+  ['kategori'].forEach(function(b){ var j=0; Array.prototype.forEach.call(document.querySelectorAll('[id^="ag-w-'+b+'-"]'),function(i){ j+=Number(i.value)||0; }); if(j!==100) ok=false; });
   if(!ok) toast('Jumlah berat bagi setiap bahagian mesti tepat 100.','er');
   return ok;
 }
@@ -161,20 +154,11 @@ function _agNota(d){
   if(r.tidak_konsisten>0) n.push('<b>'+r.tidak_konsisten+'</b> sekolah ada pencapaian tetapi tiada rekod penyertaan — semak data.');
   return '<details class="card mb2" style="font-size:.72rem;"><summary style="cursor:pointer;font-weight:800;">🧾 NOTA DATA (${n} perkara)</summary><ul style="margin:.5rem 0 0 1.1rem;line-height:1.6;">'.replace('${n}',n.length)+n.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></details>';
 }
+function agKatSort(k){ var o=_ag.sortKat||{k:'skor_kat',a:-1}; _ag.sortKat=(o.k===k)?{k:k,a:-o.a}:{k:k,a:(k==='nama'||k==='jenis')?1:-1}; _agRenderIsi(); }
 function agTab(t){ _ag.tab=t; Array.prototype.forEach.call(document.querySelectorAll('.ag-tab'),function(b){ var on=b.getAttribute('onclick').indexOf("'"+t+"'")>=0; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); }); _agRenderIsi(); }
 function agFilt(f){ _ag.filt=f; _agRenderIsi(); }
 function agCari(q){ _ag.q=String(q||'').toLowerCase(); _agRenderIsi(true); }
 
-function _agTblTop(arr,jenisTeks,guru,min){
-  if(!arr.length) return '<div class="empty" style="padding:1rem;"><div class="ei">📭</div><h3>Tiada yang melepasi skor minimum ('+min+')</h3></div>';
-  var kira={}; arr.forEach(function(x){ kira[x.kedudukan]=(kira[x.kedudukan]||0)+1; });
-  var h='<div class="tw"><table class="ag-tbl"><caption style="text-align:left;font-size:.7rem;color:var(--g6);padding:.3rem 0;">'+jenisTeks+' — skor minimum layak: '+min+'. Seri dipecahkan oleh: tempat pertama, mata, program.</caption><thead><tr><th>#</th><th>'+(guru?'Guru':'Sekolah')+'</th>'+(guru?'<th>Sekolah</th>':'')+'<th>Skor</th><th>Mata</th><th>Tempat 1</th><th>Tempat 1–5</th><th>Program</th><th>Peserta</th></tr></thead><tbody>';
-  arr.forEach(function(x){
-    h+='<tr><td style="font-size:1rem;">'+_agMedal(x.kedudukan)+(kira[x.kedudukan]>1?' <span title="Seri" style="font-size:.6rem;color:var(--red);font-weight:800;">SERI</span>':'')+'</td><td><b>'+esc(x.nama)+'</b>'+(x.tanpa_kp?' <span title="Tiada No. KP sah" style="color:#b9770e;">⚠</span>':'')+'</td>'
-      +(guru?'<td>'+esc(x.sekolah||'—')+'</td>':'')+'<td><b>'+_agFmt(x.skor)+'</b></td><td>'+_agFmt(x.mata,0)+'</td><td>'+x.t1+'</td><td>'+x.placements+'</td><td>'+x.prog+'</td><td>'+x.peserta+'</td></tr>';
-  });
-  return h+'</tbody></table></div>';
-}
 function _agRenderIsi(kekalCari){
   var d=_ag.data, host=document.getElementById('ag-isi'); if(!d||!host) return;
   var c=d.config, t=_ag.tab, h='';
@@ -184,23 +168,26 @@ function _agRenderIsi(kekalCari){
     h+='<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.6rem;">'
       +['semua','emas','perak','gangsa','saguhati','tiada'].map(function(x){ return '<button type="button" class="btn bsm '+(_ag.filt===x?'bp':'bs')+'" onclick="agFilt(\''+x+'\')">'+x.toUpperCase()+'</button>'; }).join('')
       +'<input type="search" id="ag-cari" placeholder="Cari sekolah..." value="'+esc(_ag.q)+'" oninput="agCari(this.value)" style="flex:1;min-width:140px;" aria-label="Cari sekolah"></div>';
-    h+='<div class="tw"><table class="ag-tbl"><caption style="text-align:left;font-size:.7rem;color:var(--g6);padding:.3rem 0;">'+rows.length+' sekolah. Kaedah: '+esc(c.kategori.mod)+'. Skor 0–100 (SR dan SM dibandingkan dalam kohort masing-masing).</caption>'
-      +'<thead><tr><th>#</th><th>Sekolah</th><th>Jenis</th><th>Skor</th><th>Kategori</th><th>Mata</th><th>T1–5</th><th>Prog.</th><th>Peserta</th><th>Bidang</th><th>Data</th></tr></thead><tbody>';
+    var ks=_ag.sortKat||{k:'skor_kat',a:-1};
+    rows=rows.slice().sort(function(x,y){ var vx=x[ks.k],vy=y[ks.k]; return (typeof vx==='string'?String(vx).localeCompare(vy):(Number(vx)-Number(vy)))*ks.a || (x.kedudukan_kat-y.kedudukan_kat); });
+    function th(k,l,rs){ var on=ks.k===k; return '<th'+(rs?' rowspan="2"':'')+' class="c"><button type="button" class="ag-sort'+(on?' on':'')+'" onclick="agKatSort(\''+k+'\')">'+l+(on?(ks.a>0?' ▲':' ▼'):'')+'</button></th>'; }
+    h=_agBarSkop()+h;
+    h+='<div class="ag-scroll"><table class="ag-tbl ag-rk"><caption>'+rows.length+' sekolah · kaedah '+esc(c.kategori.mod)+' · skor 0–100 (SR dan SM dibandingkan dalam kohort masing-masing) · '+(_ag.skop==='TERAS'?'aktiviti teras':'teras + luar')+'</caption>'
+      +'<thead><tr><th rowspan="2" class="c">#</th>'+th('nama','Sekolah',1)+th('jenis','Jenis',1)+th('skor_kat','Skor',1)+'<th rowspan="2" class="c">Kategori</th>'
+      +'<th colspan="3" class="grp">PENCAPAIAN</th><th colspan="3" class="grp">PENYERTAAN</th></tr>'
+      +'<tr>'+th('mata','Mata')+th('t1','Tempat 1')+th('placements','Tempat dimenangi')+th('prog','Program')+th('peserta','Peserta')+th('bidang','Bidang')+'</tr></thead><tbody>';
     rows.forEach(function(s){
-      h+='<tr><td>'+s.kedudukan_kat+'</td><td><b>'+esc(s.nama)+'</b> <span style="color:var(--g6);font-size:.62rem;">'+esc(s.kod)+'</span>'
-        +(s.turun?' <span title="Diturunkan kerana syarat minimum tidak dipenuhi (asal: '+esc(s.kategori_asal)+')" style="color:#b9770e;font-size:.64rem;font-weight:800;">⬇ turun dari '+esc(s.kategori_asal)+'</span>':'')
-        +(s.tidak_konsisten?' <span title="Ada pencapaian tetapi tiada rekod penyertaan" style="color:var(--red);font-size:.64rem;font-weight:800;">⚠ semak data</span>':'')+'</td>'
-        +'<td>'+s.jenis+'</td><td><b>'+_agFmt(s.skor_kat)+'</b></td><td>'+_agBadge(s.kategori)+'</td><td>'+_agFmt(s.mata,0)+(s.mata_dianggar>0?'<span title="'+s.mata_dianggar+' keputusan markah dianggar" style="color:#b9770e;">*</span>':'')+'</td><td>'+s.placements+'</td><td>'+s.prog+'</td><td>'+s.peserta+'</td><td>'+s.bidang+'</td><td>'+Math.round((s.kualiti||0)*100)+'%</td></tr>';
+      h+='<tr><td class="c">'+s.kedudukan_kat+'</td><td><button type="button" class="ag-nm" onclick="agButiranKunci(\'sek\',\''+encodeURIComponent(_rkU(s.nama))+'\')">'+esc(s.nama)+'</button> <span class="ag-kd">'+esc(s.kod)+'</span>'
+        +(s.turun?' <span title="Diturunkan kerana syarat minimum tidak dipenuhi (asal: '+esc(s.kategori_asal)+')" class="ag-amaran">⬇ dari '+esc(s.kategori_asal)+'</span>':'')
+        +(s.tidak_konsisten?' <span title="Ada pencapaian tetapi tiada rekod penyertaan" class="ag-amaran">⚠ semak data</span>':'')+'</td>'
+        +'<td class="c">'+s.jenis+'</td><td class="c"><b>'+_agFmt(s.skor_kat)+'</b></td><td class="c">'+_agBadge(s.kategori)+'</td><td class="c">'+_agFmt(s.mata,0)+(s.mata_dianggar>0?'<span title="'+s.mata_dianggar+' keputusan markah dianggar" class="ag-amaran">*</span>':'')+'</td><td class="c">'+s.t1+'</td><td class="c">'+s.placements+'</td><td class="c">'+s.prog+'</td><td class="c">'+s.peserta+'</td><td class="c">'+s.bidang+'</td></tr>';
     });
     host.innerHTML=h+'</tbody></table></div>';
     if(kekalCari){ var ci=document.getElementById('ag-cari'); if(ci){ ci.focus(); ci.setSelectionRange(ci.value.length,ci.value.length); } }
     return;
   }
-  if(t==='sr') h=_agTblTop(d.top_sekolah.SR,'Sekolah Rendah',false,c.top.skor_minimum);
-  if(t==='sm') h=_agTblTop(d.top_sekolah.SM,'Sekolah Menengah',false,c.top.skor_minimum);
-  if(t==='gsr') h=_agTblTop(d.top_guru.SR,'Guru Sekolah Rendah',true,c.guru.skor_minimum);
-  if(t==='gsm') h=_agTblTop(d.top_guru.SM,'Guru Sekolah Menengah',true,c.guru.skor_minimum);
-  host.innerHTML=h;
+  host.innerHTML='<div class="ld"><div class="sp"></div>Mengira kedudukan...</div>';
+  agRkRender(t);
 }
 
 // -- Eksport Excel -------------------------------------------------------------------------
@@ -217,10 +204,9 @@ function agEksport(){
   var kat=[['#','Kod','Sekolah','Jenis','Skor','Kategori','Kategori asal','Mata','Tempat 1','Tempat 1-5','Program','Peserta','Bidang','Kelengkapan data %']];
   d.sekolah.forEach(function(s){ kat.push([s.kedudukan_kat,s.kod,s.nama,s.jenis,s.skor_kat,s.kategori,s.kategori_asal,s.mata,s.t1,s.placements,s.prog,s.peserta,s.bidang,Math.round((s.kualiti||0)*100)]); });
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(kat),'Emas-Perak-Gangsa');
-  function top(arr,guru){ var o=[['Tempat',guru?'Guru':'Sekolah'].concat(guru?['Sekolah']:[],['Skor','Mata','Tempat 1','Tempat 1-5','Program','Peserta'])]; arr.forEach(function(x){ o.push([x.kedudukan,x.nama].concat(guru?[x.sekolah]:[],[x.skor,x.mata,x.t1,x.placements,x.prog,x.peserta])); }); return o; }
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(top(d.top_sekolah.SR,false)),'Sekolah Rendah 1-5');
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(top(d.top_sekolah.SM,false)),'Sekolah Menengah 1-5');
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(top(d.top_guru.SR,true)),'Guru SR 1-5');
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(top(d.top_guru.SM,true)),'Guru SM 1-5');
-  XLSX.writeFile(wb,'Anugerah_UPBM_Subis_'+d.tahun+'.xlsx');
+  var sh=function(D,ent,jenis){ var o=[['Kedudukan',RK_ENT[ent]].concat(ent==='sek'?['Kod']:['Sekolah'],['Pencapaian','Pelibatan dikira','Jumlah skor','Pelibatan semua program','Tempat 1','Tempat dimenangi','Program disertai'])]; rkSusun(D[ent],'semua',jenis).forEach(function(x){ o.push([x.hasPenc?x.kedudukan:'-',x.nama,ent==='sek'?x.kod:x.sekolah,x.penc,x.pelPenc,x.skor,x.pelAll,x.t1,x.nPenc,x.nProg]); }); return o; };
+  _agRkData().then(function(D){
+    ['sek','guru','pes'].forEach(function(e){ ['SR','SM'].forEach(function(j){ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sh(D,e,j)),(RK_ENT[e]+' '+j).slice(0,31)); }); });
+    XLSX.writeFile(wb,'Anugerah_UPBM_Subis_'+d.tahun+'_'+(_ag.skop==='TERAS'?'teras':'keseluruhan')+'.xlsx');
+  }).catch(function(e){ toast('Gagal eksport: '+e.message,'er'); });
 }

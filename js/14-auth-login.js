@@ -302,6 +302,8 @@ function _applyRoleUI(){
   var isPKK   = _sesi.role==='pkk';
   // Tab Akaun — Admin sahaja
   document.getElementById('nt-akaun').style.display = isAdmin ? '' : 'none';
+  var _ntAn = document.getElementById('nt-analisis'); if(_ntAn) _ntAn.style.display = isAdmin ? '' : 'none';
+  var _bnAn = document.getElementById('bnav-analisis'); if(_bnAn) _bnAn.style.display = isAdmin ? 'flex' : 'none';
   var _ntAg = document.getElementById('nt-anugerah'); if(_ntAg) _ntAg.style.display = isAdmin ? '' : 'none';
   var _bnAg = document.getElementById('bnav-anugerah'); if(_bnAg) _bnAg.style.display = isAdmin ? 'flex' : 'none';
   // Borang daftar program — sembunyikan untuk Guru, tunjuk untuk PKK dan Admin

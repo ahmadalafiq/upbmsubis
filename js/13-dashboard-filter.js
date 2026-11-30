@@ -44,46 +44,8 @@ function rebuildDash(){
   animateCounter(document.getElementById('st-py'), Object.keys(uSekProg).length);
   animateCounter(document.getElementById('st-ps'), Object.keys(uPes).length);
 
-  // Rankings
-  var rk = {};
-  rk.sek  = getSkor(pc,'Nama Sekolah', py, pg);
-  rk.pes  = getSkor(pc,'Nama Peserta',  py, pg);
-  rk.guru = getSkor(pc,'Nama Guru',     py, pg);
-  // Pecahkan ranking peserta ikut status pencapaian (rujuk objek skor yang sama, tiada duplikasi data)
-  rk.pesAda={}; rk.pesTiada={};
-  Object.keys(rk.pes).forEach(function(k){
-    if(_hasPenc(rk.pes[k])) rk.pesAda[k]=rk.pes[k]; else rk.pesTiada[k]=rk.pes[k];
-  });
-  // Pecahkan ranking guru ikut status pencapaian — corak sama seperti pesAda/pesTiada
-  rk.guruAda={}; rk.guruTiada={};
-  Object.keys(rk.guru).forEach(function(k){
-    if(_hasPenc(rk.guru[k])) rk.guruAda[k]=rk.guru[k]; else rk.guruTiada[k]=rk.guru[k];
-  });
-  // ISU 3 (dibetulkan): Ranking Sekolah — Pencapaian sahaja / Pelibatan sahaja kini EKSKLUSIF,
-  // konsisten dgn logik pesAda/pesTiada di atas — sekolah yang ADA pencapaian (totalPenc>0) tidak lagi
-  // turut terpapar dalam ranking "Pelibatan Sahaja" walaupun ia juga ada markah pelibatan.
-  rk.sekPenc={}; rk.sekPel={};
-  Object.keys(rk.sek).forEach(function(k){
-    var totPenc = rk.sek[k].totalPenc||0;
-    var totPel  = rk.sek[k].totalPel||0;
-    if(totPenc>0){
-      rk.sekPenc[k]=Object.assign({}, rk.sek[k], {total: totPenc});
-    } else if(totPel>0){
-      rk.sekPel[k]=Object.assign({}, rk.sek[k], {total: totPel});
-    }
-  });
-  _rk = rk;
-  // Simpan set penuh (tanpa tapisan) untuk semua ranking — toggle SEMUA/SR/SM bertindak di atas set ini
-  _rkFull = {sek: rk.sek, pes: rk.pes, guru: rk.guru, pesAda: rk.pesAda, pesTiada: rk.pesTiada, sekPenc: rk.sekPenc, sekPel: rk.sekPel, guruAda: rk.guruAda, guruTiada: rk.guruTiada};
-  _renderRkType('sek');
-  _renderRkType('pes');
-  _renderRkType('guru');
-  _renderRkType('pesAda');
-  _renderRkType('pesTiada');
-  _renderRkType('sekPenc');
-  _renderRkType('sekPel');
-  _renderRkType('guruAda');
-  _renderRkType('guruTiada');
+  // Rankings — enjin berkongsi (js/29-ranking.js); panel #rk-panel dikira atas data bertapis
+  if(typeof rkpSet==='function') rkpSet({pc:pc,py:py,pg:pg});
   buildPanelLuar();
   buildPenc(pc, 3);
 

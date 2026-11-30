@@ -7,7 +7,7 @@
     'mo-daftar-prog': function(){ if(typeof tutupDaftarProgram==='function') tutupDaftarProgram(); else closeMo('mo-daftar-prog'); },
     'mo-peny':        function(){ if(typeof penyModalTutupUser==='function') penyModalTutupUser(); else closeMo('mo-peny'); },
     'mo-cfm':         function(){ var b=document.getElementById('cfm-batal'); if(b) b.click(); else closeMo('mo-cfm'); },
-    'mo-lihat':'c','mo-rum':'c','mo-det':'c','mo-salinan':'c','mo-tugasan':'c','mo-pengesahan':'c'
+    'mo-ag-det':'c','mo-lihat':'c','mo-rum':'c','mo-det':'c','mo-salinan':'c','mo-tugasan':'c','mo-pengesahan':'c'
   };
   var LATAR_TUTUP = {'mo-lihat':1,'mo-rum':1,'mo-det':1,'mo-tugasan':1};
 

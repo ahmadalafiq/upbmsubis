@@ -58,6 +58,15 @@
     return U(s).replace(/\bTAHUN\s*(19|20)\d{2}\b/g, '').replace(/\b(19|20)\d{2}\b/g, '').replace(/\s+/g, ' ').trim();
   }
   // Nama fail muat turun: KOD_NAMA-SEKOLAH_LAPORAN_TAHUN.pdf  /  KOD_NAMA-SEKOLAH_PERBANDINGAN_TAHUNLAMA-TAHUNBARU.pdf
+  function baris(s) { return String(s == null ? '' : s).split('|').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n'); }
+  function guruUnik(rows) {   // pecahkan "A | B" -> setiap guru satu entri, unik ikut KP/nama
+    var seen = {}, out = [];
+    rows.forEach(function (r) {
+      var g = typeof G._rkPecahGuru === 'function' ? G._rkPecahGuru(r['Nama Guru'], r['No KP Guru']) : [{ nama: r['Nama Guru'], kp: '' }];
+      g.forEach(function (x) { var k = x.kp || U(x.nama); if (!k || seen[k]) return; seen[k] = 1; out.push({ nama: x.nama, jantina: g.length === 1 ? (r['Jantina Guru'] || '') : '' }); });
+    });
+    return out;
+  }
   function slugNama(nama) { return U(nama).replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40); }
   function namaFail(kod, nama, mode, years) {   // years: tahun terkini dahulu
     var asas = U(kod) + '_' + slugNama(nama);
@@ -123,7 +132,7 @@
       return {
         progId: r['Program ID'], prog: pg['Nama Program'] || r['Nama Program'] || r['Program ID'],
         tempat: r['Tempat'], kat: r['Kategori'] || '', per: r['Peringkat'] || pg['Peringkat'] || '',
-        pes: r['Nama Peserta'] || '', guru: r['Nama Guru'] || '', luar: isLuarId(r['Program ID'])
+        pes: baris(r['Nama Peserta']), guru: baris(r['Nama Guru']), luar: isLuarId(r['Program ID'])
       };
     });
     pencList.sort(function (a, b) {
@@ -140,8 +149,7 @@
       var rows = pyC.filter(function (r) { return r['Program ID'] === id; });
       var pes = uniqBy(rows.filter(function (r) { return r['Nama Peserta']; }),
         function (r) { return r['No KP Peserta'] || r['Nama Peserta']; });
-      var gu = uniqBy(rows.filter(function (r) { return r['Nama Guru']; }),
-        function (r) { return r['No KP Guru'] || r['Nama Guru']; });
+      var gu = guruUnik(rows);
       var pn = pencList.filter(function (d) { return d.progId === id; });
       var pcRow = pcC.filter(function (r) { return r['Program ID'] === id; })[0] || {};
       var kat = uniqBy(rows.filter(function (r) { return r['Kategori Penyertaan']; }),
@@ -156,7 +164,7 @@
         status: p['Status'] || '',
         kategori: kat,
         peserta: pes.map(function (r) { return { nama: r['Nama Peserta'], jantina: r['Jantina Peserta'] || '', kategori: r['Kategori Penyertaan'] || '' }; }),
-        guru: gu.map(function (r) { return { nama: r['Nama Guru'], jantina: r['Jantina Guru'] || '' }; }),
+        guru: gu,
         pencapaian: pn,
         markah: perProg[id] || 0,
         luar: isLuarId(id)
@@ -169,8 +177,7 @@
 
     var allPes = uniqBy(pyC.filter(function (r) { return r['Nama Peserta']; }),
       function (r) { return r['No KP Peserta'] || r['Nama Peserta']; });
-    var allGu = uniqBy(pyC.filter(function (r) { return r['Nama Guru']; }),
-      function (r) { return r['No KP Guru'] || r['Nama Guru']; });
+    var allGu = guruUnik(pyC);
 
     var byTempat = { 'PERTAMA': 0, 'KEDUA': 0, 'KETIGA': 0, 'LAIN-LAIN': 0 };
     pencList.forEach(function (d) { byTempat[tempatKelas(d.tempat)]++; });
@@ -195,7 +202,7 @@
         byBidang: grp(function (p) { return p.bidang; }),
         byPeringkat: grp(function (p) { return p.peringkat; }),
         jantinaPeserta: cnt(allPes, function (r) { return U(r['Jantina Peserta']); }),
-        jantinaGuru: cnt(allGu, function (r) { return U(r['Jantina Guru']); })
+        jantinaGuru: cnt(allGu, function (r) { return U(r.jantina); })
       }
     };
   }
@@ -383,7 +390,7 @@
           + '</tr></thead><tbody>'
           + b.rows.map(function (row, i) {
             return '<tr style="background:' + (i % 2 ? '#fdf2f2' : '#fff') + ';page-break-inside:avoid;">'
-              + row.map(function (v, j) { var c = b.cols[j]; return '<td style="padding:2.5pt 5pt;border:0.3pt solid #e5e5e5;vertical-align:middle;text-align:' + (c.a === 'r' ? 'right' : c.a === 'c' ? 'center' : 'left') + ';">' + E(v) + '</td>'; }).join('')
+              + row.map(function (v, j) { var c = b.cols[j]; return '<td style="padding:2.5pt 5pt;border:0.3pt solid #e5e5e5;vertical-align:middle;text-align:' + (c.a === 'r' ? 'right' : c.a === 'c' ? 'center' : 'left') + ';">' + E(v).replace(/\n/g, '<br>') + '</td>'; }).join('')
               + '</tr>';
           }).join('')
           + '</tbody></table>';
@@ -608,18 +615,23 @@
     var el = document.createElement('div');
     el.className = 'mo'; el.id = 'mo-lapsek';
     el.innerHTML =
-      '<div class="md" style="max-width:900px;">'
-      + '<div class="mh">📄 LAPORAN SEKOLAH</div>'
+      '<div class="md md-m" style="max-width:none;">'
+      + '<div class="mh">📄 LAPORAN</div>'
+      + '<div class="rk-grp" role="tablist" aria-label="Jenis laporan" style="margin-bottom:.6rem;">'
+      + '<button type="button" role="tab" class="rk-chip on" id="ls-tab-sek" onclick="lsTab(\'sek\')">🏫 Sekolah</button>'
+      + '<button type="button" role="tab" class="rk-chip" id="ls-tab-guru" onclick="lsTab(\'guru\')">👩‍🏫 Guru</button>'
+      + '<button type="button" role="tab" class="rk-chip" id="ls-tab-pes" onclick="lsTab(\'pes\')">🎓 Murid</button>'
+      + '<button type="button" role="tab" class="rk-chip" id="ls-tab-dae" onclick="lsTab(\'dae\')" style="display:none;">📊 Daerah (pivot)</button></div>'
       + '<div id="ls-ctrl" style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;margin-bottom:.7rem;">'
-      + '<div id="ls-sek-wrap" style="flex:1;min-width:220px;"></div>'
-      + '<div><div style="font-size:.6rem;font-weight:800;color:var(--g5);margin-bottom:2px;">JENIS LAPORAN</div>'
+      + '<div id="ls-sek-wrap" style="flex:1;min-width:220px;position:relative;"></div>'
+      + '<div id="ls-jenis-wrap"><div style="font-size:.6rem;font-weight:800;color:var(--g5);margin-bottom:2px;">JENIS LAPORAN</div>'
       + '<select id="ls-jenis" class="dash-filter-sel" onchange="lsOnJenis()">'
       + '<option value="tunggal">Laporan Tahun (penyertaan &amp; pencapaian)</option>'
       + '<option value="banding">Perbandingan Sesi</option></select></div>'
       + '<div id="ls-thn-wrap"></div>'
       + '<button class="btn bp" id="ls-btn-jana" onclick="lsJana()">JANA LAPORAN</button>'
       + '</div>'
-      + '<div id="ls-body" style="max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--g2);border-radius:8px;padding:.9rem;background:#fff;">'
+      + '<div id="ls-body" style="max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--g2);border-radius:8px;padding:.9rem;background:#fff;">'
       + '<div style="font-size:.75rem;color:var(--g5);">Pilih jenis laporan dan tahun, kemudian tekan <b>JANA LAPORAN</b>.</div></div>'
       + '<div class="mt2 fx gu" style="flex-wrap:wrap;">'
       + '<button class="btn bp" id="ls-btn-pdf" onclick="lsPdf()" disabled>⬇ MUAT TURUN PDF</button>'
@@ -644,7 +656,7 @@
     if (j === 'tunggal') {
       var sel = Number(G._selTahun) || new Date().getFullYear();
       w.innerHTML = '<div style="font-size:.6rem;font-weight:800;color:var(--g5);margin-bottom:2px;">TAHUN</div>'
-        + '<select id="ls-thn" class="dash-filter-sel">' + LS.years.map(function (y) { return '<option value="' + y + '"' + (y === sel ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>';
+        + '<select id="ls-thn" class="dash-filter-sel" onchange="lsMuatEnt()">' + LS.years.map(function (y) { return '<option value="' + y + '"' + (y === sel ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>';
     } else {
       w.innerHTML = '<div style="font-size:.6rem;font-weight:800;color:var(--g5);margin-bottom:2px;">SESI (pilih 2 atau lebih)</div>'
         + '<div style="display:flex;gap:.7rem;flex-wrap:wrap;font-size:.75rem;">'
@@ -659,24 +671,19 @@
     var admin = s.role === 'admin';   // admin boleh pilih mana-mana sekolah (walaupun akaunnya dikaitkan dgn satu sekolah)
     var wrap = $('ls-sek-wrap');
     if (admin) {
-      wrap.innerHTML = '<div style="font-size:.6rem;font-weight:800;color:var(--g5);margin-bottom:2px;">SEKOLAH</div><select id="ls-sek" class="dash-filter-sel" style="width:100%;"><option value="">Memuatkan...</option></select>';
       try {
         var r = await G._supaDispatch('getSekolahListGS', {});
         LS.sekList = (r && r.data) || [];
         // RLS boleh memulangkan senarai KOSONG tanpa ralat — guna senarai statik app sebagai ganti
         if (!LS.sekList.length && G._SEKOLAH_STATIK && G._SEKOLAH_STATIK.length) LS.sekList = G._SEKOLAH_STATIK.slice();
         if (!LS.sekList.length) msg('Senarai sekolah kosong — semak akses jadual sekolah di pangkalan data.', 'er');
-        $('ls-sek').innerHTML = '<option value="">— PILIH SEKOLAH —</option>'
-          + '<option value="' + SEMUA + '">★ SEMUA SEKOLAH (satu fail setiap sekolah, ZIP)</option>'
-          + LS.sekList.map(function (x) { return '<option value="' + E(x.kod) + '">' + E(x.nama) + ' (' + E(x.kod) + ')</option>'; }).join('');
-      } catch (e) { $('ls-sek').innerHTML = '<option value="">Gagal memuatkan senarai sekolah</option>'; }
-    } else {
-      wrap.innerHTML = '<div style="font-size:.6rem;font-weight:800;color:var(--g5);margin-bottom:2px;">SEKOLAH</div><div style="font-weight:800;font-size:.8rem;">' + E(s.namaSekolah || '—') + ' <span style="color:var(--g5);font-weight:600;">(' + E(s.kodSekolah || '') + ')</span></div>';
+      } catch (e) { LS.sekList = (G._SEKOLAH_STATIK || []).slice(); }
     }
     await ladSenaraiTahun();
     $('ls-jenis').value = 'tunggal';
     lsOnJenis();
-    LS.batch = null; LS.spec = null;
+    LS.batch = null; LS.spec = null; LS.tab = 'sek'; LS.pick = null;
+    lsTab('sek');
     $('ls-btn-pdf').disabled = true; $('ls-btn-cetak').disabled = true;
     $('ls-btn-pdf').textContent = '⬇ MUAT TURUN PDF';
     $('ls-body').innerHTML = '<div style="font-size:.75rem;color:var(--g5);">Pilih jenis laporan dan tahun, kemudian tekan <b>JANA LAPORAN</b>.</div>';
@@ -691,6 +698,7 @@
   }
 
   async function lsJana() {
+    if (LS.tab && LS.tab !== 'sek') return lsJanaEnt();
     var s = G._sesi || {}, kod, nama, semua = false;
     if (s.role === 'admin') {
       kod = ($('ls-sek') || {}).value || '';
@@ -791,8 +799,210 @@
     p.style.display = 'none';
   }
 
+  /* ───────────── TAB: SEKOLAH / GURU / MURID + CARIAN CADANGAN ───────────── */
+  var ENT_LBL = { sek: 'SEKOLAH', guru: 'GURU', pes: 'MURID' };
+  function adminSesi() { return (G._sesi || {}).role === 'admin'; }
+
+  function lsTab(t) {
+    LS.tab = t; LS.pick = null; LS.spec = null; LS.batch = null;
+    var tdae = $('ls-tab-dae'); if (tdae) tdae.style.display = adminSesi() ? '' : 'none';
+    ['sek', 'guru', 'pes', 'dae'].forEach(function (k) {
+      var b = $('ls-tab-' + k); if (b) { b.classList.toggle('on', k === t); b.setAttribute('aria-selected', k === t); }
+    });
+    var s = G._sesi || {}, w = $('ls-sek-wrap');
+    $('ls-jenis-wrap').style.display = (t === 'sek') ? '' : 'none';
+    if (t !== 'sek') { $('ls-jenis').value = 'tunggal'; }
+    lsOnJenis();
+    if (t === 'dae') {
+      w.innerHTML = '<div style="font-size:.75rem;color:var(--g6);">Ringkasan seluruh daerah (aktiviti teras): petunjuk utama, bidang, peringkat, bulan, liputan sekolah, jantina, perlu tindakan. Pilih tahun dan tekan <b>JANA LAPORAN</b>. Untuk penapis lanjut gunakan halaman Analisis.</div>';
+    } else if (t === 'sek' && !adminSesi()) {
+      w.innerHTML = '<div style="font-size:.6rem;font-weight:800;color:var(--g5);margin-bottom:2px;">SEKOLAH</div><div style="font-weight:800;font-size:.8rem;">'
+        + E(s.namaSekolah || '—') + ' <span style="color:var(--g5);font-weight:600;">(' + E(s.kodSekolah || '') + ')</span></div>';
+    } else {
+      w.innerHTML = '<div style="font-size:.6rem;font-weight:800;color:var(--g5);margin-bottom:2px;">CARI ' + ENT_LBL[t] + '</div>'
+        + '<div class="sug-wrap"><input type="search" id="ls-q" autocomplete="off" style="width:100%;" aria-label="Cari ' + ENT_LBL[t].toLowerCase() + '" placeholder="Taip nama ' + (t === 'sek' ? 'sekolah / kod' : t === 'guru' ? 'guru / sekolah' : 'murid / sekolah') + '..." oninput="lsCadang(this.value)" onfocus="lsCadang(this.value)">'
+        + '<div class="sug-drop" id="ls-sug"></div></div><input type="hidden" id="ls-sek" value="">'
+        + '<div id="ls-pilih" style="font-size:.72rem;font-weight:700;margin-top:.3rem;color:var(--g6);">Belum dipilih.'
+        + (t === 'sek' && adminSesi() ? ' <button type="button" class="btn bs bsm" onclick="lsPilihSemua()">★ SEMUA SEKOLAH (ZIP)</button>' : '') + '</div>';
+    }
+    $('ls-btn-pdf').disabled = true; $('ls-btn-cetak').disabled = true; $('ls-btn-pdf').textContent = '⬇ MUAT TURUN PDF';
+    $('ls-body').innerHTML = '<div style="font-size:.75rem;color:var(--g5);">'
+      + ((t === 'dae' || (t === 'sek' && !adminSesi())) ? 'Tekan <b>JANA LAPORAN</b>.' : 'Cari dan pilih ' + ENT_LBL[t].toLowerCase() + ', kemudian tekan <b>JANA LAPORAN</b>.') + '</div>';
+    if (t === 'guru' || t === 'pes') lsMuatEnt();
+  }
+
+  async function lsMuatEnt() {
+    if (LS.tab === 'sek' || LS.tab === 'dae') return;
+    var th = Number(($('ls-thn') || {}).value) || new Date().getFullYear();
+    var q = $('ls-q'); if (q) q.placeholder = 'Memuatkan senarai...';
+    try {
+      var d = await ambilData(th);
+      LS.ent = LS.ent || {};
+      if (!LS.ent[th]) {
+        var progs = d.programs || [], st = {};
+        progs.forEach(function (p) { st[p['ID']] = U(p['Status']); });
+        var nd = function (r) { return st[r['Program ID']] !== 'DRAFT'; };
+        LS.ent[th] = G.rkKiraSemua('SEMUA', (d.pencapaian || []).filter(nd), (d.penyertaan || []).filter(nd), progs);
+      }
+      var qq = $('ls-q'); if (qq) qq.placeholder = 'Taip nama ' + (LS.tab === 'guru' ? 'guru / sekolah' : 'murid / sekolah') + '...';
+    } catch (e) { msg('Gagal memuatkan senarai: ' + (e && e.message || e), 'er'); }
+  }
+
+  function lsCadang(v) {
+    var drop = $('ls-sug'); if (!drop) return;
+    var q = U(v), t = LS.tab, items = [];
+    if (!q) { drop.innerHTML = ''; drop.classList.remove('on'); return; }
+    var th = Number(($('ls-thn') || {}).value) || new Date().getFullYear();
+    if (t === 'sek') {
+      items = (LS.sekList || []).filter(function (x) { return !/^PPD\b/.test(U(x.nama)) && (U(x.nama).indexOf(q) > -1 || U(x.kod).indexOf(q) > -1); })
+        .sort(function (a, b) { return String(a.nama).localeCompare(b.nama); }).slice(0, 8)
+        .map(function (x) { return { id: x.kod, nama: x.nama, sub: x.kod, kod: x.kod }; });
+    } else {
+      var list = ((LS.ent || {})[th] || {})[t] || [], own = adminSesi() ? '' : U((G._sesi || {}).namaSekolah);
+      items = G.rkCari(list.filter(function (e) { return !own || U(e.sekolah) === own; }), v, adminSesi())
+        .sort(function (a, b) { return (b.hasPenc - a.hasPenc) || (b.skor - a.skor) || String(a.nama).localeCompare(b.nama); }).slice(0, 8)
+        .map(function (e) { return { id: e.key, nama: e.nama, sub: e.sekolah + (e.hasPenc ? ' · 🏆 ' + e.nPenc : ''), key: e.key }; });
+    }
+    if (!items.length) { drop.innerHTML = '<div class="sug-item" style="cursor:default;color:var(--g6);">Tiada padanan' + (LS.ent && t !== 'sek' ? '' : '') + '</div>'; drop.classList.add('on'); return; }
+    drop.innerHTML = items.map(function (x, i) {
+      return '<div class="sug-item" data-i="' + i + '"><span>' + E(x.nama) + '</span><span style="color:var(--g6);font-weight:600;margin-left:.4rem;">' + E(x.sub) + '</span></div>';
+    }).join('');
+    drop.classList.add('on');
+    Array.prototype.forEach.call(drop.querySelectorAll('.sug-item[data-i]'), function (el) {
+      el.addEventListener('mousedown', function (ev) { ev.preventDefault(); lsPilih(items[Number(el.getAttribute('data-i'))]); });
+    });
+  }
+
+  function lsPilih(x) {
+    LS.pick = x; LS.spec = null;
+    $('ls-q').value = x.nama; $('ls-sug').classList.remove('on');
+    if (LS.tab === 'sek') $('ls-sek').value = x.kod;
+    $('ls-pilih').innerHTML = '✔ Dipilih: <b>' + E(x.nama) + '</b> <span style="font-weight:600;">' + E(x.sub) + '</span>';
+  }
+  function lsPilihSemua() {
+    LS.pick = { kod: SEMUA, nama: 'SEMUA SEKOLAH' }; $('ls-sek').value = SEMUA; $('ls-q').value = '';
+    $('ls-pilih').innerHTML = '✔ Dipilih: <b>SEMUA SEKOLAH</b> (satu fail setiap sekolah, ZIP)';
+  }
+
+  /* ───────────── LAPORAN GURU / MURID (semua maklumat dalam sistem) ───────────── */
+  function lapCocok(jenis, e, nama) {
+    var nm = {}; nm[U(e.nama)] = 1; (e.alias || []).forEach(function (a) { nm[U(a)] = 1; });
+    var sek = U(e.sekolah);
+    return function (r) {
+      if (U(r['Nama Sekolah']) !== sek) return false;
+      if (jenis === 'guru') {
+        return G._rkPecahGuru(r['Nama Guru'], r['No KP Guru']).some(function (g) { return (e.kp && g.kp === e.kp) || nm[U(g.nama)]; });
+      }
+      var kp = G._rkKp(r['No KP Peserta']);
+      return !!r['Nama Peserta'] && ((e.kp && kp === e.kp) || nm[U(r['Nama Peserta'])]);
+    };
+  }
+
+  function lapEntiti(jenis, e, tahun, data) {
+    var progs = data.programs || [], pm = {}; progs.forEach(function (p) { pm[p['ID']] = p; });
+    var nd = function (r) { var p = pm[r['Program ID']]; return !(p && U(p['Status']) === 'DRAFT'); };
+    var py = (data.penyertaan || []).filter(nd), pc = (data.pencapaian || []).filter(nd);
+    var ok = lapCocok(jenis, e);
+    var pyE = py.filter(ok), pcE = pc.filter(ok).filter(function (r) { return r['Tempat']; });
+    var adm = adminSesi(), S = [];
+    var guruTitle = jenis === 'guru';
+    var r0 = pyE[0] || {};
+    S.push({ t: 'title', title: guruTitle ? 'LAPORAN GURU' : 'LAPORAN MURID', sub: [e.nama, (e.sekolah || '') + (e.sekolah && G._rkKodSek ? '  (' + (G._rkKodSek(e.sekolah) || '') + ')' : '') + '   |   Tahun: ' + tahun] });
+
+    S.push({ t: 'sec', text: '1. Maklumat Peribadi' });
+    var prof = [['Nama', e.nama], ['Sekolah', e.sekolah || '—'], ['Jenis sekolah', e.jenisSek === 'SM' ? 'Sekolah Menengah' : 'Sekolah Rendah']];
+    if (guruTitle) { prof.push(['Jantina', r0['Jantina Guru'] || '—'], ['Bangsa', r0['Bangsa Guru'] || '—']); if (adm) prof.push(['No. telefon', r0['No Tel Guru'] || '—'], ['No. KP', e.kp || '—']); }
+    else { prof.push(['Jantina', r0['Jantina Peserta'] || '—'], ['Bangsa', r0['Bangsa Peserta'] || '—']); if (adm) prof.push(['No. KP', e.kp || '—']); }
+    if ((e.alias || []).length) prof.push(['Ejaan lain nama ini', e.alias.join('\n')]);
+    S.push({ t: 'table', cols: [{ h: 'Perkara', w: 3 }, { h: 'Maklumat', w: 7 }], rows: prof });
+
+    // kedudukan
+    var all = G.rkSusun(((LS.ent || {})[tahun] || {})[jenis] || [], 'semua', 'SEMUA');
+    var pos = all.filter(function (x) { return x.key === e.key; })[0];
+    var nPenc = all.filter(function (x) { return x.hasPenc; }).length;
+    S.push({ t: 'sec', text: '2. Ringkasan Prestasi' });
+    S.push({
+      t: 'table', cols: [{ h: 'Petunjuk', w: 4 }, { h: 'Nilai', w: 1.5, a: 'c' }, { h: 'Petunjuk', w: 4 }, { h: 'Nilai', w: 1.5, a: 'c' }], rows: [
+        ['Program disertai', e.nProg, 'Tempat dimenangi (unit)', e.nPenc],
+        ['Markah pencapaian', e.penc, 'Tempat pertama', e.t1],
+        ['Kredit pelibatan (program ada pencapaian)', e.pelPenc, 'Pelibatan semua program', e.pelAll],
+        ['JUMLAH SKOR', e.skor, 'Kedudukan', pos ? ('#' + pos.kedudukan + (e.hasPenc ? ' daripada ' + nPenc + ' (ada pencapaian)' : ' (tiada pencapaian)')) : '—']
+      ]
+    });
+
+    // program disertai
+    var perProg = {};
+    py.concat(pcE).filter(ok).forEach(function (r) { var id = r['Program ID']; if (id) (perProg[id] = perProg[id] || []).push(r); });
+    var progList = Object.keys(perProg).map(function (id) {
+      var p = pm[id] || {}, rows = perProg[id];
+      var best = (e.detail || []).filter(function (d) { return d.src === 'penc' && d.progId === id; })
+        .sort(function (a, b) { return tempatRank(a.tempat) - tempatRank(b.tempat) || b.pts - a.pts; })[0];
+      var pts = (e.detail || []).filter(function (d) { return d.progId === id && (d.src === 'penc' || d.kira); }).reduce(function (s, d) { return s + d.pts; }, 0);
+      var rel = jenis === 'guru'
+        ? Object.keys(rows.reduce(function (o, r) { if (r['Nama Peserta']) o[r['Nama Peserta']] = 1; return o; }, {})).join('\n')
+        : Object.keys(rows.reduce(function (o, r) { baris(r['Nama Guru']).split('\n').forEach(function (g) { if (g) o[g] = 1; }); return o; }, {})).join('\n');
+      var kat = Object.keys(rows.reduce(function (o, r) { var k = r['Kategori Penyertaan'] || r['Kategori']; if (k) o[k] = 1; return o; }, {})).join('\n');
+      return { id: id, nama: p['Nama Program'] || rows[0]['Nama Program'] || id, bidang: p['Bidang'] || '—', per: p['Peringkat'] || '—', tarikh: p['Tarikh'] || '', luar: p['Aktiviti Luar'] === true, kat: kat || '—', rel: rel || '—', best: best ? best.tempat : '—', pts: pts };
+    }).sort(function (a, b) { return String(a.tarikh).localeCompare(String(b.tarikh)) || String(a.nama).localeCompare(b.nama); });
+    S.push({ t: 'sec', text: '3. Senarai Program Disertai (' + progList.length + ')' });
+    if (progList.length) S.push({
+      t: 'table',
+      cols: [{ h: 'Bil', w: .7, a: 'c' }, { h: 'Program', w: 4.6 }, { h: 'Bidang', w: 1.4, a: 'c' }, { h: 'Peringkat', w: 1.5, a: 'c' }, { h: 'Tarikh', w: 1.6, a: 'c' }, { h: 'Kategori', w: 2, a: 'c' }, { h: guruTitle ? 'Peserta dibimbing' : 'Guru pembimbing', w: 3 }, { h: 'Pencapaian', w: 1.9, a: 'c' }, { h: 'Markah', w: 1.1, a: 'c' }],
+      rows: progList.map(function (p, i) { return [i + 1, p.nama + (p.luar ? ' [AKTIVITI LUAR]' : ''), p.bidang, p.per, fmtTarikh(p.tarikh), p.kat, p.rel, p.best, p.pts]; })
+    });
+    else S.push({ t: 'note', text: 'Tiada penyertaan direkodkan pada tahun ' + tahun + '.' });
+
+    S.push({ t: 'sec', text: '4. Pencapaian (Data Penilaian)' });
+    var pen = (e.detail || []).filter(function (d) { return d.src === 'penc'; }).sort(function (a, b) { return b.pts - a.pts || String(a.prog).localeCompare(b.prog); });
+    if (pen.length) {
+      S.push({ t: 'table', cols: [{ h: 'Program', w: 4.6 }, { h: 'Kategori', w: 2, a: 'c' }, { h: 'Peringkat', w: 1.7, a: 'c' }, { h: 'Tempat', w: 1.8, a: 'c' }, { h: guruTitle ? 'Peserta' : 'Guru', w: 3.1 }, { h: 'Markah', w: 1.1, a: 'c' }],
+        rows: pen.map(function (d) { return [d.prog + (d.luar ? ' [AKTIVITI LUAR]' : ''), d.kat || '—', d.per || '—', d.tempat, baris(guruTitle ? d.pes : d.guru) || '—', d.pts]; }) });
+      S.push({ t: 'note', text: 'Hanya kedudukan terbaik bagi setiap program dan kategori dikira. Keputusan berkumpulan dikira sekali.' });
+    } else S.push({ t: 'note', text: 'Tiada pencapaian (kedudukan) direkodkan.' });
+
+    var rel = {};
+    progList.forEach(function (p) { if (p.rel !== '—') p.rel.split('\n').forEach(function (n) { rel[n] = (rel[n] || 0) + 1; }); });
+    var relKeys = Object.keys(rel).sort();
+    S.push({ t: 'sec', text: '5. ' + (guruTitle ? 'Senarai Peserta Dibimbing' : 'Guru Pembimbing') + ' (' + relKeys.length + ')' });
+    S.push(relKeys.length
+      ? { t: 'table', cols: [{ h: 'Bil', w: .8, a: 'c' }, { h: 'Nama', w: 7 }, { h: 'Bil. program bersama', w: 2.2, a: 'c' }], rows: relKeys.map(function (n, i) { return [i + 1, n, rel[n]]; }) }
+      : { t: 'note', text: 'Tiada.' });
+
+    S.push({ t: 'note', text: 'Dijana pada ' + hariIni() + '. Skor = markah pencapaian (JADUAL 6) + kredit pelibatan bagi program yang ada pencapaian; seri dipecahkan oleh pelibatan semua program kemudian tempat pertama. Aktiviti luar dikira: ' + luarDasarTeks() + '.' });
+    return S;
+  }
+
+  async function lsJanaEnt() {
+    var t = LS.tab, body = $('ls-body');
+    if (t === 'dae') {
+      var thd = Number(($('ls-thn') || {}).value) || new Date().getFullYear();
+      body.innerHTML = '<div class="ld"><div class="sp"></div>Menjana laporan...</div>';
+      try {
+        var dd = await ambilData(thd);
+        LS.spec = G.anSpec({ pg: dd.programs || [], py: dd.penyertaan || [], pc: dd.pencapaian || [] }, thd);
+        LS.fileName = 'LAPORAN_DAERAH_' + thd + '.pdf';
+        body.innerHTML = renderHtml(LS.spec);
+        $('ls-btn-pdf').disabled = false; $('ls-btn-cetak').disabled = false;
+      } catch (err) { body.innerHTML = '<div style="color:var(--red);font-size:.78rem;">Gagal: ' + E(err && err.message ? err.message : err) + '</div>'; }
+      return;
+    }
+    if (!LS.pick || !LS.pick.key) { msg('Sila cari dan pilih ' + ENT_LBL[t].toLowerCase() + ' daripada cadangan.', 'er'); return; }
+    var th = Number(($('ls-thn') || {}).value) || new Date().getFullYear();
+    body.innerHTML = '<div class="ld"><div class="sp"></div>Menjana laporan...</div>';
+    try {
+      var d = await ambilData(th); await lsMuatEnt();
+      var e = (LS.ent[th][t] || []).filter(function (x) { return x.key === LS.pick.key; })[0];
+      if (!e) throw new Error('Data tidak ditemui bagi tahun ' + th + '.');
+      LS.spec = lapEntiti(t, e, th, d);
+      LS.fileName = (t === 'guru' ? 'GURU_' : 'MURID_') + slugNama(e.nama) + '_' + th + '.pdf';
+      body.innerHTML = renderHtml(LS.spec);
+      $('ls-btn-pdf').disabled = false; $('ls-btn-cetak').disabled = false;
+    } catch (err) { body.innerHTML = '<div style="color:var(--red);font-size:.78rem;">Gagal menjana laporan: ' + E(err && err.message ? err.message : err) + '</div>'; }
+  }
+
   /* ───────────── eksport ───────────── */
   G.openLaporanSekolah = openLaporanSekolah;
+  G.lsTab = lsTab; G.lsCadang = lsCadang; G.lsMuatEnt = lsMuatEnt; G.lsPilihSemua = lsPilihSemua; G.openLaporan = openLaporanSekolah;
   G.lsJana = lsJana; G.lsPdf = lsPdf; G.lsCetak = lsCetak; G.lsOnJenis = lsOnJenis;
   G.__LS = { namaFail: namaFail, buildBatch: buildBatch, specSenaraiBatch: specSenaraiBatch, zipItems: zipItems, buildModel: buildModel, specTunggal: specTunggal, specBanding: specBanding, renderHtml: renderHtml, renderPdf: renderPdf, safe: safe };
 })(typeof window !== 'undefined' ? window : globalThis);

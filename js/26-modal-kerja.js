@@ -2,7 +2,7 @@
 // Apabila satu modal kerja (DATA, Rumusan, Edit Program, Daftar/Edit Penyertaan, Daftar Program) sudah terbuka dan fungsi lain
 // membuka modal kerja lain, bingkai & latar kekal — hanya kandungan bertukar (tiada animasi tutup+buka bertindih, tiada kelip latar,
 // kunci skrol/bilangan modal/fokus asal dikekalkan). Dialog sebenar (pengesahan, PIN, dsb.) masih bertindih seperti biasa.
-var _WS_MODAL = {'mo-lihat':1,'mo-rum':1,'mo-edit':1,'mo-peny':1,'mo-daftar-prog':1};
+var _WS_MODAL = {'mo-lihat':1,'mo-rum':1,'mo-edit':1,'mo-peny':1,'mo-daftar-prog':1,'mo-ag-det':1};
 var _ws = {tutupId:'', tutupT:0, kembali:null};
 function _wsLain(id){
   var r=null; Array.prototype.forEach.call(document.querySelectorAll('.mo.on'),function(m){ if(_WS_MODAL[m.id] && m.id!==id) r=m; });

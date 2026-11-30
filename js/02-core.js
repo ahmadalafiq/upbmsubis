@@ -298,6 +298,7 @@ function _tunjukDialogTinggal(pgTujuOrFn){
 function _doShowPage(pg){
   // Halaman Anugerah: admin sahaja (pelayan turut menolak bukan admin)
   if(pg==='anugerah' && !(_sesi && _sesi.role==='admin')){ if(typeof toast==='function') toast('Halaman Anugerah hanya untuk admin.','er'); return; }
+  if(pg==='analisis' && !(_sesi && _sesi.role==='admin')){ if(typeof toast==='function') toast('Halaman Analisis hanya untuk admin.','er'); return; }
   // P11: Tutup semua modal sebelum tukar tab
   document.querySelectorAll('.mo.on').forEach(function(m){m.classList.remove('on');});
   _moOpenCount=0;
@@ -315,6 +316,7 @@ function _doShowPage(pg){
   if(pg==='dashboard')loadDash(false);
   if(pg==='akaun')loadAkaun(false);
   if(pg==='anugerah'&&typeof loadAnugerah==='function')loadAnugerah(false);
+  if(pg==='analisis'&&typeof loadAnalisis==='function')loadAnalisis(false);
 }
 
 function showPage(pg){

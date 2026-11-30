@@ -57,3 +57,8 @@ Skor minimum 20; pemecah seri sama seperti Rubrik B. Kelengkapan data guru = No.
 - Jumlah murid setiap sekolah belum ada dalam sistem, jadi skor belum dinormalkan mengikut saiz (versi akan datang); "kadar kemenjadian" dan "kepelbagaian" mengimbangi sebahagiannya.
 - Data tahun lalu tiada (hanya 2026) — ambang belum boleh diuji dengan sejarah.
 - Keputusan ialah **cadangan berasaskan data**; semak Nota Data sebelum pengumuman.
+
+## Kemas kini 20261130
+- Skop: Teras sahaja atau Keseluruhan (teras + luar) — pilih pada halaman Anugerah.
+- Emas/Perak/Gangsa kekal berasaskan rubrik berat. Kedudukan Sekolah/Guru/Murid kini: yang ada pencapaian dahulu (skor = markah pencapaian + kredit pelibatan bagi program berpencapaian); seri: pelibatan semua program -> tempat pertama -> nama.
+- Klik nama untuk melihat data penilaian.

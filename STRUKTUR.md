@@ -70,3 +70,10 @@ Dipecahkan daripada satu fail 600 KB (16 Nov 2026, tag git `pra-pecah` = versi a
 ## Sistem saiz modal (seragam)
 - **S** `md-s` 460px: dialog/pengesahan (tinggal, cfm, claim, profil, draf). **M** `md-m` 800px: maklumat/butiran (11 modal + pengesahan pencapaian dinamik). **L** `md-max` `min(1560px,100vw-2rem)` × `min(940px,100dvh-2rem)`: modal kerja (peny, daftar-prog, edit, lihat, rum). Dilarang `max-width` sebaris pada `.md`.
 - Skrin utama: TIADA kunci skrol body (`overflow:visible`), TIADA `backdrop-filter`; senarai Program Hub tidak dibina semula jika tandatangan data tidak berubah.
+
+## Ranking, Anugerah, Laporan, Analisis (v20261130)
+- js/29-ranking.js: enjin ranking berkongsi (rkKiraSemua/rkSusun/rkCari) + panel Dashboard #rk-panel.
+- js/30-anugerah-ranking.js: tab Sekolah/Guru/Murid Anugerah, butiran penilaian (mo-ag-det), cara penilaian.
+- js/32-analisis.js: halaman ANALISIS (admin) — penapis, KPI, pivot, eksport Excel; anSpec() untuk Laporan > Daerah.
+- laporan-sekolah.js: modal LAPORAN (tab Sekolah/Guru/Murid/Daerah) dengan carian cadangan.
+- css/08-ranking.css.

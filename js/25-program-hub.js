@@ -138,7 +138,7 @@ function phRender(m,paksa){
   var h='';
   // bar paparan
   h+='<div class="ph-bar"><div class="ph-view" role="group" aria-label="Pilih paparan"><button type="button" class="on">✨ Baharu</button><button type="button" onclick="phPaparan(\'lama\')">Lama</button></div>'
-    +(m==='peserta'?'<button type="button" class="btn bs bsm" onclick="if(typeof openLaporanSekolah===\'function\')openLaporanSekolah();else toast(\'Modul laporan belum dimuatkan\',\'er\');">📄 LAPORAN SEKOLAH</button>':'')
+    +(m==='peserta'?'<button type="button" class="btn bs bsm" onclick="if(typeof openLaporanSekolah===\'function\')openLaporanSekolah();else toast(\'Modul laporan belum dimuatkan\',\'er\');">📄 LAPORAN</button>':'')
     +'<button type="button" class="btn bs bsm" onclick="phMuatSemula(\''+m+'\')" title="Muat semula data">↻ MUAT SEMULA</button></div>';
   // chip / tab
   var chips;
