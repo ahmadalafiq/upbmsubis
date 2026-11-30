@@ -38,7 +38,7 @@ function anTapis(data,f){
   });
   var ok={}; pg.forEach(function(p){ ok[p['ID']]=1; });
   var js=function(r){ return !f.jenis||_jenisSekolah(r['Nama Sekolah'])===f.jenis; };
-  return {pg:pg, py:data.py.filter(function(r){return ok[r['Program ID']]&&js(r);}), pc:data.pc.filter(function(r){return ok[r['Program ID']]&&js(r);})};
+  return {perinci:!!(f.bidang||f.peringkat), pg:pg, py:data.py.filter(function(r){return ok[r['Program ID']]&&js(r);}), pc:data.pc.filter(function(r){return ok[r['Program ID']]&&js(r);})};
 }
 function _anPes(r){ return (typeof _rkKp==='function'&&_rkKp(r['No KP Peserta']))||_anU(r['Nama Peserta']); }
 
@@ -64,6 +64,34 @@ function anBina(T){
   }
   var colsK=['Program','Sekolah','Murid','Tempat dimenangi','Tempat 1','Kadar kemenjadian*'];
   var out=[];
+
+  // Perincian setiap program (dipapar apabila Bidang/Peringkat ditapis, cth. SUKAN + BAHAGIAN):
+  // sekolah menyertai + bilangan guru & murid unik mengikut jantina. Kiraan agregat sahaja, tiada data peribadi.
+  if(T.perinci){
+    var pd={};
+    pg.forEach(function(p){ pd[p['ID']]={sek:{},gL:{},gP:{},gT:{},mL:{},mP:{},mT:{}}; });
+    var jtK=function(j){ j=_anU(j).charAt(0); return j==='L'?'L':(j==='P'?'P':'T'); };
+    py.forEach(function(r){
+      var o=pd[r['Program ID']]; if(!o) return;
+      var sn=String(r['Nama Sekolah']||'').trim(); if(sn) o.sek[_anU(sn)]=o.sek[_anU(sn)]||sn;
+      if(r['Nama Peserta']){ var pk=_anPes(r); delete o.mT[pk]; if(!o.mL[pk]&&!o.mP[pk]) o['m'+jtK(r['Jantina Peserta'])][pk]=1; }
+      var gs=_rkPecahGuru(r['Nama Guru'],r['No KP Guru']), gj=String(r['Jantina Guru']||'').split('|');
+      gs.forEach(function(g,i){ var k=g.kp||_anU(g.nama)+'|'+_anU(sn); var j=jtK(gj.length===gs.length?gj[i]:(gj.length===1?gj[0]:''));
+        if(o.gL[k]||o.gP[k]) return; if(j!=='T'){ delete o.gT[k]; o['g'+j][k]=1; } else o.gT[k]=1; });
+    });
+    pc.forEach(function(r){ var o=pd[r['Program ID']]; var sn=String(r['Nama Sekolah']||'').trim(); if(o&&sn) o.sek[_anU(sn)]=o.sek[_anU(sn)]||sn; });
+    var n=function(x){ return Object.keys(x).length; }, tot=[0,0,0,0,0,0,0], rowsP=[];
+    pg.slice().sort(function(a,b){ return String(a['Tarikh']||'').localeCompare(String(b['Tarikh']||''))||String(a['Nama Program']).localeCompare(String(b['Nama Program'])); }).forEach(function(p){
+      var o=pd[p['ID']], sk=Object.keys(o.sek).sort().map(function(k){return o.sek[k];});
+      var v=[sk.length,n(o.gL),n(o.gP),n(o.gL)+n(o.gP)+n(o.gT),n(o.mL),n(o.mP),n(o.mL)+n(o.mP)+n(o.mT)];
+      v.forEach(function(x,i){ tot[i]+=x; });
+      rowsP.push([p['Nama Program'],fd(p['Tarikh']),sk.length?sk.join('; '):'—'].concat(v));
+    });
+    if(rowsP.length) rowsP.push(['JUMLAH','','—'].concat(tot));
+    out.push({id:'perincian',tajuk:'Perincian Program: Sekolah, Guru & Murid',lebar:true,kiri:[2],
+      nota:'Bilangan guru dan murid unik bagi setiap program mengikut jantina. Jumlah termasuk yang tiada data jantina. Baris JUMLAH ialah hasil tambah setiap program (seorang guru/murid yang menyertai dua program dikira dua kali).',
+      cols:['Program','Tarikh','Sekolah menyertai','Bil. sekolah','Guru L','Guru P','Jumlah guru','Murid L','Murid P','Jumlah murid'],rows:rowsP});
+  }
   out.push({id:'bidang',tajuk:'Mengikut Bidang',cols:['Bidang'].concat(colsK),rows:kumpul(function(p){return _anU(p['Bidang']);}),bar:1});
   out.push({id:'peringkat',tajuk:'Mengikut Peringkat',cols:['Peringkat'].concat(colsK),rows:kumpul(function(p){return _anU(p['Peringkat']);},function(x,y){var o=['SEKOLAH','ZON','DAERAH','BAHAGIAN','NEGERI','KEBANGSAAN','ANTARABANGSA'];return o.indexOf(x.k)-o.indexOf(y.k);}),bar:1});
   out.push({id:'bulan',tajuk:'Mengikut Bulan',cols:['Bulan'].concat(colsK),rows:kumpul(function(p){var d=new Date(p['Tarikh']);return isNaN(d.getTime())?'—':String(d.getMonth()+1).padStart(2,'0')+' '+AN_BULAN[d.getMonth()];},function(x,y){return String(x.k).localeCompare(y.k);}),bar:1});
@@ -108,10 +136,11 @@ function _anSel(id,lbl,opts,val){
 }
 function _anJadual(P){
   var max=0; if(P.bar!=null) P.rows.forEach(function(r){var n=Number(r[P.bar]);if(isFinite(n)&&n>max)max=n;});
-  var h='<div class="card mb2 an-p" id="an-p-'+P.id+'"><div class="ch"><div class="dot"></div>'+esc(P.tajuk.toUpperCase())+'</div>'+(P.nota?'<div class="rk-nota" style="margin:0 0 .4rem;">'+esc(P.nota)+'</div>':'')+'<div class="ag-scroll" style="max-height:340px;"><table class="ag-tbl ag-rk"><thead><tr>'+P.cols.map(function(c,i){return '<th'+(i?' class="c"':'')+'>'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>';
+  var h='<div class="card mb2 an-p" id="an-p-'+P.id+'"'+(P.lebar?' style="grid-column:1/-1"':'')+'><div class="ch"><div class="dot"></div>'+esc(P.tajuk.toUpperCase())+'</div>'+(P.nota?'<div class="rk-nota" style="margin:0 0 .4rem;">'+esc(P.nota)+'</div>':'')+'<div class="ag-scroll" style="max-height:'+(P.lebar?'520':'340')+'px;"><table class="ag-tbl ag-rk"><thead><tr>'+P.cols.map(function(c,i){var kc=i&&!(P.kiri&&P.kiri.indexOf(i)>-1); return '<th'+(kc?' class="c"':'')+'>'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>';
   if(!P.rows.length) h+='<tr><td colspan="'+P.cols.length+'" class="rk-nota" style="padding:.8rem;">Tiada data bagi penapis ini.</td></tr>';
   P.rows.forEach(function(r){ h+='<tr>'+r.map(function(v,i){
     if(i===P.bar&&max>0){ var w=Math.round(Number(v)/max*100); return '<td class="c an-bar"><i style="width:'+w+'%"></i><b>'+esc(v)+'</b></td>'; }
+    if(P.kiri&&P.kiri.indexOf(i)>-1) return '<td style="font-size:.72rem;min-width:220px;">'+esc(v)+'</td>';
     return '<td'+(i?' class="c"':'')+'>'+(i?esc(v):esc(v).replace(/,\s*/g,', '))+'</td>'; }).join('')+'</tr>'; });
   return h+'</tbody></table></div></div>';
 }
