@@ -377,6 +377,7 @@ function reqLihat(id,nm){
   lihatPeny(id,nm);
 }
 async function lihatPeny(pid,nm){
+  window._lastLihat={pid:pid,nm:nm};
   // Buka modal serta-merta; penunjuk memuatkan berada DALAM modal (bukan overlay tengah skrin)
   document.getElementById('lihat-tit').textContent='📋 PENYERTAAN — '+nm;
   document.getElementById('lihat-body').innerHTML=ldInline('Memuatkan data penyertaan...');
@@ -539,8 +540,6 @@ function reqEditSek(progId,progNm,sekNm,kodSek){
   }
   // Modal DATA kekal terbuka: kandungan bertukar ke EDIT PENYERTAAN (js/26), dan kembali ke DATA bila selesai/batal (penyModalTutup)
   if(!prog){ toast('Data program tidak dijumpai.','er'); return; }
-  var lihat=document.getElementById('mo-lihat');
-  window._kembaliLihat=(lihat&&lihat.classList.contains('on'))?{pid:progId,nm:progNm}:null;
   _curProg = prog;
   _openPenyertaanEdit(prog, kodSek, sekNm);
 }

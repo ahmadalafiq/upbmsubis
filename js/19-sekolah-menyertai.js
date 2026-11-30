@@ -205,6 +205,16 @@ async function semakTugasanSelepasLogin(percubaan){
     _tgData=d; _tgRender(d); openMo('mo-tugasan');
   }catch(e){ console.warn('semakTugasanSelepasLogin gagal (diabaikan):', e&&e.message); }
 }
+// Segarkan modal tugasan selepas borang penyertaan ditutup: tunjuk serta-merta, kemas kini data, tutup jika tiada lagi
+async function _tgSegar(){
+  openMoOnce('mo-tugasan');
+  try{
+    var r=await run('semakanSelepasLoginGS',{});
+    var d=r&&r.ok&&r.data;
+    if(d && ((d.tugasan&&d.tugasan.length)||(d.tidak_lengkap&&d.tidak_lengkap.length))){ _tgData=d; _tgRender(d); }
+    else closeMo('mo-tugasan');
+  }catch(e){ console.warn('_tgSegar:',e&&e.message); }
+}
 // Buka borang penyertaan (program + sekolah sendiri sudah dipilih; data sedia ada dipra-isi oleh aliran sedia ada)
 async function _tgBuka(pid){
   closeMo('mo-tugasan');
