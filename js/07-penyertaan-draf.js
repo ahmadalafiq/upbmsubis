@@ -144,7 +144,7 @@ function applyPenyFilt(){
   var srch=((document.getElementById('peny-srch')||{}).value||'').trim().toLowerCase();
   var filtered=_progForPny.filter(function(p){
     if(bulan){var d=new Date(p['Tarikh']||'');if(isNaN(d))return false;var k=d.getFullYear()+'-'+(d.getMonth()+1);if(k!==bulan)return false;}
-    if(bidang&&(p['Bidang']||'').toUpperCase()!==bidang.toUpperCase())return false;
+    if(bidang&&!bidangPadan(p['Bidang'],bidang))return false;
     if(srch){
       var hay=((p['Nama Program']||'')+'|'+(p['Bidang']||'')+'|'+(p['Tempat']||'')+'|'+(p['Peringkat']||'')).toLowerCase();
       if(hay.indexOf(srch)<0) return false;

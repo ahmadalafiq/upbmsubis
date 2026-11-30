@@ -28,7 +28,7 @@ function anTapis(data,f){
     if(_anU(p['Status'])==='DRAFT') return false;
     var luar=p['Aktiviti Luar']===true;
     if(f.aktiviti==='TERAS'&&luar) return false; if(f.aktiviti==='LUAR'&&!luar) return false;
-    if(f.bidang&&_anU(p['Bidang'])!==f.bidang) return false;
+    if(f.bidang&&!bidangPadan(p['Bidang'],f.bidang)) return false;
     if(f.peringkat&&_anU(p['Peringkat'])!==f.peringkat) return false;
     if(f.status&&_anU(p['Status'])!==f.status) return false;
     if(f.kategori&&_anU(p['Kategori'])!==f.kategori) return false;
@@ -153,7 +153,7 @@ function anRender(){
   var T=anTapis(d,f), P=anBina(T);
   var h='<div class="card mb2"><div class="ch"><div class="dot"></div>PENAPIS PROGRAM <span class="ml rk-nota" style="margin:0">Tahun '+_an.tahun+'</span></div><div class="an-filt">'
     +_anSel('aktiviti','Aktiviti',[['TERAS','Teras'],['LUAR','Luar sahaja'],['','Teras + Luar']],f.aktiviti)
-    +_anSel('bidang','Bidang',[['','Semua']].concat(uniq('Bidang')),f.bidang)
+    +_anSel('bidang','Bidang',[['','Semua']].concat(bidangPilihanTapis(uniq('Bidang'))),f.bidang)
     +_anSel('peringkat','Peringkat',[['','Semua']].concat(uniq('Peringkat').sort(function(x,y){var o=['SEKOLAH','DAERAH','BAHAGIAN','NEGERI','KEBANGSAAN','ANTARABANGSA'],i=o.indexOf(x),j=o.indexOf(y);return (i<0?99:i)-(j<0?99:j);})),f.peringkat)
     +_anSel('status','Status',[['','Semua']].concat(uniq('Status').filter(function(s){return s!=='DRAFT';})),f.status)
     +_anSel('kategori','Kategori',[['','Semua']].concat(uniq('Kategori')),f.kategori)

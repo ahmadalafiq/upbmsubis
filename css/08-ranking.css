@@ -60,3 +60,25 @@
 #an-isi .an-k{text-align:center}
 .an-prog{all:unset;cursor:pointer;color:var(--red);font-weight:700;text-align:left}.an-prog:hover{text-decoration:underline}.an-prog:focus-visible{outline:2px solid var(--red);outline-offset:2px}.an-prog span{font-size:.7em}
 .an-sek td{background:var(--g1,#f6f6f6);font-size:.72rem}.an-sek ol{margin:.3rem 0 .1rem 1.2rem;columns:3 220px;column-gap:1.5rem}
+/* Grafik cara penilaian Anugerah */
+.agv-flow{display:flex;align-items:stretch;gap:.35rem;flex-wrap:wrap;margin:.3rem 0 .6rem}
+.agv-step{flex:1 1 140px;background:var(--g1);border:1px solid var(--g3);border-radius:8px;padding:.45rem .55rem;display:flex;flex-direction:column;gap:.15rem;text-align:center;align-items:center}
+.agv-step small{font-size:.66rem;color:var(--g7);line-height:1.35}
+.agv-n{width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:.68rem;display:flex;align-items:center;justify-content:center}
+.agv-arrow{align-self:center;color:var(--red);font-weight:800}
+@media(max-width:640px){.agv-arrow{display:none}.agv-step{flex-basis:45%}}
+.agv-leg,.agv-ket{display:flex;flex-wrap:wrap;gap:.3rem .8rem;font-size:.66rem;color:var(--g7);margin:.25rem 0}
+.agv-leg i,.agv-ki i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:.25rem;vertical-align:-1px}
+.agv-scs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:.5rem}
+.agv-sc{border:1px solid var(--g3);border-radius:8px;padding:.5rem .6rem}
+.agv-sct{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.72rem}
+.agv-sct span{color:var(--g7)}
+.agv-scd{font-size:.66rem;color:var(--g6);margin:.15rem 0 .3rem}
+.agv-bar{display:flex;height:20px;border-radius:5px;overflow:hidden;background:var(--g1)}
+.agv-seg{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.62rem;font-weight:800;border-right:1px solid #fff;min-width:2px}
+.agv-seg:last-child{border-right:0}
+.agv-p{background:var(--red)}
+.agv-k{background:#e67e22}
+.agv-x{background:repeating-linear-gradient(45deg,var(--g4),var(--g4) 4px,var(--g3) 4px,var(--g3) 8px);color:var(--g8)!important}
+.agv-nota{font-size:.7rem;background:var(--rp);border-left:3px solid var(--red);padding:.4rem .6rem;border-radius:4px;margin:.5rem 0}
+.agv-rub{height:22px}

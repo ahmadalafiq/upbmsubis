@@ -10,10 +10,25 @@ async function _agMuatMentah(){
   return _agRaw[th];
 }
 function _agSkopEnj(){ return _ag.skop==='KESELURUHAN'?'SEMUA':'TERAS'; }
+// Tapisan bidang Anugerah: SEMUA | SUKAN | KOKURIKULUM (PBB, BAHASA, SENI, STEM)
+function _agBidangOk(p){ return _ag.bidang==='SEMUA' || bidangPadan(p&&p['Bidang'],_ag.bidang); }
 async function _agRkData(){
-  var m=await _agMuatMentah(), sk=_agSkopEnj();
-  if(!m.kira[sk]) m.kira[sk]=rkKiraSemua(sk,m.pc,m.py,m.pg);
-  return m.kira[sk];
+  var m=await _agMuatMentah(), sk=_agSkopEnj(), kk=sk+'|'+_ag.bidang;
+  if(!m.kira[kk]){
+    var pg=m.pc, py=m.py, prog=m.pg;
+    if(_ag.bidang!=='SEMUA'){
+      prog=m.pg.filter(_agBidangOk);
+      var ok={}; prog.forEach(function(p){ ok[p['ID']]=1; });
+      pg=m.pc.filter(function(r){ return ok[r['Program ID']]; });
+      py=m.py.filter(function(r){ return ok[r['Program ID']]; });
+    }
+    m.kira[kk]=rkKiraSemua(sk,pg,py,prog);
+  }
+  return m.kira[kk];
+}
+function agBidang(v){
+  _ag.bidang=v; _ag.data=null;
+  loadAnugerah(false);
 }
 function agSkop(v){
   _ag.skop=v; _ag.data=null;
@@ -22,7 +37,9 @@ function agSkop(v){
 function _agBarSkop(){
   return '<div class="rk-bar" style="margin-bottom:.5rem;"><div class="rk-grp" role="group" aria-label="Skop aktiviti"><span class="rk-lbl">Aktiviti:</span>'
     +'<button type="button" class="rk-chip'+(_ag.skop==='TERAS'?' on':'')+'" onclick="agSkop(\'TERAS\')">Teras sahaja</button>'
-    +'<button type="button" class="rk-chip'+(_ag.skop==='KESELURUHAN'?' on':'')+'" onclick="agSkop(\'KESELURUHAN\')">Keseluruhan (teras + luar)</button></div></div>';
+    +'<button type="button" class="rk-chip'+(_ag.skop==='KESELURUHAN'?' on':'')+'" onclick="agSkop(\'KESELURUHAN\')">Keseluruhan (teras + luar)</button></div>'
+    +'<div class="rk-grp" role="group" aria-label="Bidang"><span class="rk-lbl">Bidang:</span>'
+    +[['SEMUA','Semua'],['SUKAN','Sukan'],['KOKURIKULUM','Kokurikulum']].map(function(b){ return '<button type="button" class="rk-chip'+(_ag.bidang===b[0]?' on':'')+'" onclick="agBidang(\''+b[0]+'\')"'+(b[0]==='KOKURIKULUM'?' title="PBB, Bahasa, Seni, STEM"':'')+'>'+b[1]+'</button>'; }).join('')+'</div></div>';
 }
 function agRkSet(g,v){ _ag.rk[g]=v; _agRenderIsi(); }
 function agRkSort(k){ var r=_ag.rk; if(r.sort===k) r.arah=-r.arah; else { r.sort=k; r.arah=(k==='nama'||k==='sekolah')?1:-1; } _agRenderIsi(); }
@@ -74,8 +91,54 @@ async function agButiranKunci(ent,key){
   var e=(D[ent]||[]).filter(function(x){return x.key===k;})[0];
   if(e) agButiran(e,ent);
 }
+// Grafik cara penilaian: aliran + senario contoh (nilai dikira dengan JADUAL 6 sebenar melalui mPts)
+function _agGrafikPenilaian(){
+  var P=function(per,t){ return mPts(per,t); };
+  var aliran='<div class="agv-flow">'
+    +[['1','Pencapaian','Tempat 1–5 bagi setiap program + kategori (berkumpulan dikira sekali)'],
+      ['2','Mata JADUAL 6','Ikut peringkat & tempat, cth. Tempat 1 Daerah = '+P('DAERAH','TEMPAT PERTAMA')],
+      ['3','+ Kredit pelibatan','Hanya bagi program yang <b>ada pencapaian</b>'],
+      ['4','Skor & susunan','Ada pencapaian dahulu; seri → pelibatan semua → Tempat 1 → nama']]
+      .map(function(x,i){ return (i?'<div class="agv-arrow" aria-hidden="true">➜</div>':'')+'<div class="agv-step"><span class="agv-n">'+x[0]+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small></div>'; }).join('')
+    +'</div>';
+  // Senario: setiap bahagian [label, nilai, jenis] — jenis: p=pencapaian, k=kredit dikira, x=pelibatan tidak dikira
+  var S=[
+    {t:'A · Satu kemenangan di Daerah',d:'Tempat 1 Daerah, dan sertai 2 program Daerah lain tanpa tempat.',
+     b:[['Tempat 1 Daerah',P('DAERAH','TEMPAT PERTAMA'),'p'],['Kredit program itu',P('DAERAH','PELIBATAN I'),'k'],['2 program tanpa tempat',2*P('DAERAH','PELIBATAN I'),'x']]},
+    {t:'B · Dua kemenangan, peringkat lebih tinggi',d:'Tempat 3 Bahagian + Tempat 2 Daerah.',
+     b:[['Tempat 3 Bahagian',P('BAHAGIAN','TEMPAT KETIGA'),'p'],['Kredit Bahagian',P('BAHAGIAN','PELIBATAN I'),'k'],['Tempat 2 Daerah',P('DAERAH','TEMPAT KEDUA'),'p'],['Kredit Daerah',P('DAERAH','PELIBATAN I'),'k']]},
+    {t:'C · Banyak penyertaan, tiada tempat',d:'Sertai 5 program Daerah tetapi tiada pencapaian.',
+     b:[['5 program tanpa tempat',5*P('DAERAH','PELIBATAN I'),'x']]},
+    {t:'D · Pasukan (berkumpulan)',d:'Pasukan 5 murid menang Tempat 1 Daerah.',
+     b:[['Tempat 1 Daerah (sekali)',P('DAERAH','TEMPAT PERTAMA'),'p'],['Kredit program itu',P('DAERAH','PELIBATAN I'),'k']]}
+  ];
+  S.forEach(function(x){ x.skor=x.b.reduce(function(a,b){return a+(b[2]==='x'?0:b[1]);},0); x.jum=x.b.reduce(function(a,b){return a+b[1];},0); x.pel=x.b.reduce(function(a,b){return a+(b[2]==='p'?0:b[1]);},0); });
+  var max=Math.max.apply(null,S.map(function(x){return x.jum;}));
+  var sen=S.map(function(x){
+    var bar=x.b.map(function(b){ return '<span class="agv-seg agv-'+b[2]+'" style="width:'+(b[1]/max*100).toFixed(2)+'%" title="'+esc(b[0])+': '+b[1]+'">'+(b[1]/max>0.09?b[1]:'')+'</span>'; }).join('');
+    var ket=x.b.map(function(b){ return '<span class="agv-ki"><i class="agv-'+b[2]+'"></i>'+esc(b[0])+' <b>'+(b[2]==='x'?'('+b[1]+')':b[1])+'</b></span>'; }).join('');
+    var hasil=x.skor>0?'Skor <b>'+x.skor+'</b>':'Skor <b>0</b>: disenarai selepas yang ada pencapaian (ikut pelibatan '+x.jum+')';
+    return '<div class="agv-sc"><div class="agv-sct"><b>'+esc(x.t)+'</b><span>'+hasil+'</span></div><div class="agv-scd">'+esc(x.d)+'</div><div class="agv-bar">'+bar+'</div><div class="agv-ket">'+ket+'</div></div>';
+  }).join('');
+  var nota='<div class="agv-nota">'
+    +'<b>Susunan contoh:</b> B ('+S[1].skor+') → A ('+S[0].skor+') = D ('+S[3].skor+') → C. A dan D seri pada skor, jadi A di atas kerana jumlah pelibatan semua programnya lebih tinggi ('+S[0].pel+' berbanding '+S[3].pel+'). '
+    +'Bagi D, sekolah dikreditkan sekali sahaja, tetapi setiap murid dan guru pembimbing menerima '+S[3].skor+' masing-masing.</div>';
+  var leg='<div class="agv-leg"><span><i class="agv-p"></i>Mata pencapaian</span><span><i class="agv-k"></i>Kredit pelibatan dikira</span><span><i class="agv-x"></i>Pelibatan tidak dikira dalam skor (pemecah seri sahaja)</span></div>';
+  return '<h4>Gambaran penilaian</h4>'+aliran+'<h4>Contoh senario</h4>'+leg+'<div class="agv-scs">'+sen+'</div>'+nota+_agGrafikRubrik();
+}
+// Berat rubrik Emas/Perak/Gangsa (daripada konfigurasi semasa)
+function _agGrafikRubrik(){
+  var c=_ag.data&&_ag.data.config; if(!c||!c.kategori||!c.kategori.berat) return '';
+  var w=c.kategori.berat, k=Object.keys(w).filter(function(x){return Number(w[x])>0;}), amb=c.kategori.ambang||{};
+  var warna=['#c0392b','#e67e22','#f1c40f','#27ae60','#2980b9','#8e44ad','#7f8c8d'];
+  return '<h4>Emas · Perak · Gangsa: berat rubrik</h4><div class="agv-bar agv-rub">'
+    +k.map(function(x,i){ return '<span class="agv-seg" style="width:'+Number(w[x])+'%;background:'+warna[i%warna.length]+'" title="'+esc(AG_LABEL[x]||x)+': '+w[x]+'%">'+w[x]+'%</span>'; }).join('')+'</div>'
+    +'<div class="agv-ket">'+k.map(function(x,i){ return '<span class="agv-ki"><i style="background:'+warna[i%warna.length]+'"></i>'+esc(AG_LABEL[x]||x)+'</span>'; }).join('')+'</div>'
+    +'<div class="agv-scd">Setiap ukuran dibandingkan dengan sekolah lain dalam kohort SR atau SM, kemudian dijumlah ikut berat (skor 0–100).'
+    +(c.kategori.mod==='MUTLAK'&&amb.emas!=null?' Kategori: Emas ≥ '+amb.emas+', Perak ≥ '+amb.perak+', Gangsa ≥ '+amb.gangsa+', tertakluk syarat minimum tempat dan program.':' Kategori ditentukan ikut peratus sekolah teratas.')+'</div>';
+}
 function agPeraturan(){
-  var h='<div class="ag-ket"><h4>Bagaimana kedudukan dinilai</h4><ol>'
+  var h='<div class="ag-ket">'+_agGrafikPenilaian()+'<h4>Bagaimana kedudukan dinilai</h4><ol>'
     +'<li><b>Pencapaian dahulu.</b> Hanya yang <b>ada tempat</b> (pencapaian) disusun mengikut skor; yang tiada pencapaian disenaraikan selepasnya mengikut pelibatan.</li>'
     +'<li><b>Skor</b> = markah pencapaian (JADUAL 6, kedudukan terbaik bagi setiap program + kategori; keputusan berkumpulan dikira sekali) + kredit pelibatan <u>hanya bagi program yang ada pencapaian</u>.</li>'
     +'<li><b>Seri</b> dipecahkan oleh: jumlah pelibatan semua program → bilangan tempat pertama → nama.</li>'

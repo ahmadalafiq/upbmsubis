@@ -87,6 +87,24 @@ var _aP=[],_aPnc=[],_aPg=[],_allProg=[],_allPny=[];
 var _selTahun = new Date().getFullYear(); // tahun aktif, default tahun semasa
 
 // == GLOBAL HELPER — HTML escape (selamat untuk semua innerHTML) ==============
+// == BIDANG — Kokurikulum = PBB, BAHASA, SENI, STEM (pilihan tapisan 'KOKURIKULUM' merangkumi keempat-empatnya) ==
+var KOKU_BIDANG=['PBB','BAHASA','SENI','STEM'];
+function bidangPadan(nilai,pilih){
+  var v=String(nilai==null?'':nilai).toUpperCase().trim(), f=String(pilih==null?'':pilih).toUpperCase().trim();
+  if(!f) return true;
+  if(f==='KOKURIKULUM') return KOKU_BIDANG.indexOf(v)>=0;
+  return v===f;
+}
+// Senarai pilihan tapisan bidang: [[nilai,label],...] — SUKAN, KOKURIKULUM (semua) + sub-bidang, kemudian lain-lain
+function bidangPilihanTapis(ada){
+  var o=[], set={}; (ada||[]).forEach(function(b){ b=String(b||'').toUpperCase().trim(); if(b) set[b]=1; });
+  if(set.SUKAN){ o.push(['SUKAN','SUKAN']); delete set.SUKAN; }
+  if(KOKU_BIDANG.some(function(b){return set[b];})){
+    o.push(['KOKURIKULUM','KOKURIKULUM (PBB, BAHASA, SENI, STEM)']);
+    KOKU_BIDANG.forEach(function(b){ if(set[b]){ o.push([b,'\u2003'+b]); delete set[b]; } });
+  }
+  return o.concat(Object.keys(set).sort().map(function(b){return [b,b];}));
+}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 // hlMatch — highlight padanan carian dalam teks (digunakan oleh renderPenyList)
 function hlMatch(str,q){
