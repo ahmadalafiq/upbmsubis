@@ -71,7 +71,7 @@ async function loadDash(bust, silent){
     var pg=(r&&r.programs)?r.programs:[];
     var py=(r&&r.penyertaan)?r.penyertaan:[];
     var pc=(r&&r.pencapaian)?r.pencapaian:[];
-    _aP=py;_aPnc=pc;_aPg=pg;
+    _aP=py;_aPnc=pc;_aPg=pg;_dataDimuat=true;
 
     // Phase 1 — kad statistik DIKIRA oleh rebuildDash() (bertapis, lalai Teras sahaja).
     // Jangan tulis kiraan mentah di sini: ia berlumba dengan rebuildDash() dan boleh menimpa nilai bertapis.

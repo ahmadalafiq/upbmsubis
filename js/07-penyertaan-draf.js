@@ -106,13 +106,16 @@ function _restorePenyDraft(draft){
 async function loadProgsForPeny(bust, _doneCallback, silent){
   if(bust)cBust();
   var el=document.getElementById('peny-pilih');
-  if(!silent) el.innerHTML='<div class="ld"><div class="sp"></div></div>';
+  if(!silent){
+    el.innerHTML='<div class="ld"><div class="sp"></div></div>';
+    if((bust||!_dataDimuat) && typeof phMemuat==='function') phMemuat('peserta');
+  }
   try{
     var r=await run('getAllDataGS');
     var allProg=(r&&r.programs)?r.programs:[];
     var allPny=(r&&r.penyertaan)?r.penyertaan:[];
     var allPnc=(r&&r.pencapaian)?r.pencapaian:[];
-    _aP=allPny; _aPnc=allPnc; _aPg=allProg;
+    _aP=allPny; _aPnc=allPnc; _aPg=allProg; _dataDimuat=true;
     var aktif=allProg.filter(function(p){return p['Status']==='AKTIF';});
     _progForPny=aktif;
     var bulanSel=document.getElementById('peny-flt-bulan');
@@ -132,7 +135,10 @@ async function loadProgsForPeny(bust, _doneCallback, silent){
     if(typeof _doneCallback === 'function') _doneCallback();
   }catch(e){
     if(silent){ console.warn('loadProgsForPeny(silent) gagal, diabaikan senyap:', e.message); }
-    else{ document.getElementById('peny-pilih').innerHTML='<div style="padding:1rem;color:var(--red);font-size:.74rem;">⚠ '+e.message+'</div>'; }
+    else{
+      document.getElementById('peny-pilih').innerHTML='<div style="padding:1rem;color:var(--red);font-size:.74rem;">⚠ '+esc(e.message)+'</div>';
+      if(typeof phRalat==='function') phRalat('peserta', e.message);
+    }
   }
 }
 

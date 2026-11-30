@@ -109,6 +109,20 @@ function _phIsih(a,b,m){
 }
 
 // -- Render ------------------------------------------------------------------------------------------------
+// Keadaan memuatkan / ralat — dipanggil oleh loadProgs & loadProgsForPeny (muat kali pertama atau muat semula paksa)
+function phMemuat(m){
+  _ph.dimuat=false;
+  var root=document.getElementById(_ph[m].root); if(!root||_ph.view!=='baru') return;
+  root.removeAttribute('data-sig');
+  root.innerHTML='<div class="ph-list">'+ldInline('Memuatkan senarai program...')+'</div>';
+}
+function phRalat(m,msg){
+  var root=document.getElementById(_ph[m].root); if(!root||_ph.view!=='baru'||_ph.dimuat) return;
+  root.removeAttribute('data-sig');
+  root.innerHTML='<div class="empty" style="padding:1.4rem;"><div class="ei">⚠</div><h3>Gagal memuatkan senarai program</h3>'
+    +'<p style="font-size:.74rem;color:var(--g6);">'+esc(msg||'')+'</p>'
+    +'<button type="button" class="btn bp bsm" onclick="'+(m==='pengelola'?'loadProgs(true)':'loadProgsForPeny(true)')+'">↻ Cuba lagi</button></div>';
+}
 function _phSusun(m){
   var S=_phStats(), items=[];
   _phProgs().forEach(function(p){ var i=_phInfo(p,S); items.push({p:p,i:i,st:(m==='peserta')?_phStatusSendiri(p['ID'],i):''}); });
@@ -337,8 +351,8 @@ function _phPasang(){
 }
 (function(){
   // render semula bila data program dimuat / disegerak
-  if(typeof applyProgFilt==='function'){ var _a=applyProgFilt; applyProgFilt=function(){ var r=_a.apply(this,arguments); _ph.dimuat=true; try{ phRender(); }catch(e){ console.warn('phRender:',e); } return r; }; }
-  if(typeof renderPenyList==='function'){ var _b=renderPenyList; renderPenyList=function(){ var r=_b.apply(this,arguments); _ph.dimuat=true; try{ phRender(); }catch(e){ console.warn('phRender:',e); } return r; }; }
+  if(typeof applyProgFilt==='function'){ var _a=applyProgFilt; applyProgFilt=function(){ var r=_a.apply(this,arguments); if(_dataDimuat) _ph.dimuat=true; try{ phRender(); }catch(e){ console.warn('phRender:',e); } return r; }; }
+  if(typeof renderPenyList==='function'){ var _b=renderPenyList; renderPenyList=function(){ var r=_b.apply(this,arguments); if(_dataDimuat) _ph.dimuat=true; try{ phRender(); }catch(e){ console.warn('phRender:',e); } return r; }; }
   // selepas penyertaan dihantar / modal ditutup: segarkan data & status
   if(typeof resetPeny==='function'){ var _c=resetPeny; resetPeny=function(){ var r=_c.apply(this,arguments); setTimeout(function(){ _ph.tugasMuat=false; _ph.tugas=null; try{ loadProgsForPeny(true,function(){ phRender(); },true); }catch(e){} },700); return r; }; }
   if(typeof _doShowPage==='function'){ var _d=_doShowPage; _doShowPage=function(pg){ var r=_d.apply(this,arguments); try{ if(pg==='pengelola'||pg==='peserta') phRender(pg); }catch(e){} return r; }; }

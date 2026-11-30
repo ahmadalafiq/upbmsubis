@@ -163,16 +163,35 @@ function _throwIfErr(err){ if(err) throw new Error(err.message||String(err)); }
 // Order by 'id' wajib supaya paginasi stabil/konsisten (tanpa order, susunan antara
 // segmen tidak terjamin, boleh sebabkan baris tertinggal/pendua semasa baca berperingkat).
 async function _fetchAllPaged(tableName, tahun, tahunCol){
-  var PAGE=1000, from=0, all=[];
-  while(true){
-    var q = sb.from(tableName).select('*').order('id');
-    if(tahun && tahun !== 'SEMUA') q = q.eq(tahunCol||'tahun', tahun);
-    var r = await q.range(from, from+PAGE-1);
-    _throwIfErr(r.error);
-    var rows = r.data||[];
-    all = all.concat(rows);
-    if(rows.length < PAGE) break;
-    from += PAGE;
+  // Prestasi: segmen pertama minta kiraan (count) sekali, kemudian baki segmen dimuat SERENTAK
+  // (sebelum ini segmen dimuat satu demi satu — ~5 pusingan rangkaian berturut-turut untuk ~4,400 rekod).
+  var PAGE=1000;
+  function q(from){
+    var x = sb.from(tableName).select('*', from===0 ? {count:'exact'} : undefined).order('id');
+    if(tahun && tahun !== 'SEMUA') x = x.eq(tahunCol||'tahun', tahun);
+    return x.range(from, from+PAGE-1);
+  }
+  var r0 = await q(0);
+  _throwIfErr(r0.error);
+  var all = r0.data||[];
+  if(all.length < PAGE) return all;
+  var jumlah = (typeof r0.count === 'number') ? r0.count : null;
+  if(jumlah === null){
+    // Tiada kiraan — kembali ke cara berturut-turut
+    for(var from=PAGE;;from+=PAGE){
+      var r = await q(from); _throwIfErr(r.error);
+      all = all.concat(r.data||[]);
+      if((r.data||[]).length < PAGE) return all;
+    }
+  }
+  var janji = [];
+  for(var f=PAGE; f<jumlah; f+=PAGE) janji.push(q(f));
+  var hasil = await Promise.all(janji);
+  hasil.forEach(function(r){ _throwIfErr(r.error); all = all.concat(r.data||[]); });
+  // Jaring keselamatan: jika rekod bertambah antara kiraan & bacaan, baca segmen seterusnya berturut-turut
+  var last = hasil.length ? (hasil[hasil.length-1].data||[]) : [];
+  for(var g=PAGE*(hasil.length+1); last.length===PAGE; g+=PAGE){
+    var rx = await q(g); _throwIfErr(rx.error); last = rx.data||[]; all = all.concat(last);
   }
   return all;
 }
@@ -188,10 +207,10 @@ async function _supaDispatch(fn, payload){
     // Excel walaupun wujud di DB. Baca SEMUA baris secara bersegmen (1000/segmen) sehingga habis.
     var qP = sb.from(TBL_PROGRAM).select('*').order('tarikh',{ascending:false}).order('id');
     if(tahun && tahun !== 'SEMUA') qP = qP.eq('tahun', tahun);
-    var rp = await qP; _throwIfErr(rp.error);
-
-    var allPy = await _fetchAllPaged(TBL_PENYERTAAN_R, tahun);
-    var allPc = await _fetchAllPaged(TBL_PENCAPAIAN_R, tahun);
+    // Prestasi: tiga jadual dimuat SERENTAK (sebelum ini berturut-turut)
+    var _tiga = await Promise.all([qP, _fetchAllPaged(TBL_PENYERTAAN_R, tahun), _fetchAllPaged(TBL_PENCAPAIAN_R, tahun)]);
+    var rp = _tiga[0]; _throwIfErr(rp.error);
+    var allPy = _tiga[1], allPc = _tiga[2];
     var pyAll = allPy.map(_mapPenyertaanOut), pcAll = allPc.map(_mapPencapaianOut);
     await _hidrasiPII(pyAll, pcAll, tahun, null);
 
