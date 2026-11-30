@@ -9,9 +9,10 @@ var _aiOpened = false;
 var _aiBusy = false;
 
 var AI_SARANAN_AWAL = [
-  'Macam mana nak daftar program baharu?',
-  'Kenapa saya tak boleh hantar penyertaan?',
-  'Apa maksud status DRAFT vs AKTIF?'
+  'Beri ringkasan sistem tahun ini',
+  'Sekolah mana belum menyertai sebarang program?',
+  'Program paling ramai sekolah menyertai',
+  'Macam mana nak daftar program baharu?'
 ];
 
 // Mesej khas bila cuba guna AI sebelum log masuk — statik sahaja, TIDAK panggil API AI.
@@ -27,7 +28,7 @@ function aiTogglePanel(force){
       aiAppendMsg('err', '⚠ ' + AI_MESEJ_BELUM_LOGIN);
       document.getElementById('ai-fab-dot').style.display='none';
     } else {
-      aiAppendMsg('bot', 'Hai! 👋 Saya pembantu AI UPBM Subis. Saya boleh bantu jawab soalan tentang penggunaan sistem ini. Apa yang boleh saya bantu?');
+      aiAppendMsg('bot', 'Hai! 👋 Saya pembantu AI UPBM Subis. Saya boleh bantu cara guna sistem dan jawab soalan berdasarkan data sebenar (program, sekolah, penyertaan, pencapaian). Apa yang boleh saya bantu?');
       aiRenderSugg(AI_SARANAN_AWAL);
       document.getElementById('ai-fab-dot').style.display='none';
     }
@@ -62,6 +63,15 @@ function aiAppendMsg(kind, text){
   body.scrollTop = body.scrollHeight;
 }
 
+// Baris status kecil (cth "Mencari program…") di atas penunjuk menaip — tunjuk AI sedang membaca data
+function aiSetStatus(t){
+  var el=document.getElementById('ai-status-ind');
+  if(!t){ if(el) el.remove(); return; }
+  var body=document.getElementById('ai-body');
+  if(!el){ el=document.createElement('div'); el.id='ai-status-ind'; el.className='ai-status'; body.appendChild(el); }
+  el.textContent='⏳ '+t; body.scrollTop=body.scrollHeight;
+}
+
 function aiShowTyping(show){
   var body = document.getElementById('ai-body');
   var existing = document.getElementById('ai-typing-ind');
@@ -82,6 +92,7 @@ function aiShowTyping(show){
 function aiBuildContext(){
   return {
     halamanSemasa: (document.querySelector('.pg.on')||{}).id || '',
+    tahun: (typeof _selTahun!=='undefined' && _selTahun) ? Number(_selTahun) : undefined,
     peranan: (_sesi && _sesi.role) || 'tetamu',
     kodSekolah: (_sesi && _sesi.kodSekolah) || ''
   };
@@ -106,22 +117,51 @@ async function aiSend(){
   _aiBusy = true;
   document.getElementById('ai-send-btn').disabled = true;
   aiShowTyping(true);
+  var bubel=null, teks='';
   try{
-    // Panggil Supabase Edge Function 'ai-chat' (proksi Gemini API selamat).
+    // Penstriman SSE daripada Edge Function 'ai-chat': teks dipaparkan sebaik tiba; status alat/data ditunjuk di sebelah penunjuk menaip.
     // Sesi (noKP + token) dihantar supaya pelayan mengesahkan pengguna & peranan sebelum menjawab / membaca data.
-    var res = await sb.functions.invoke('ai-chat', {
-      body: { message: msg, history: _aiHist.slice(-10), context: aiBuildContext(), noKP: _sesi.noKP, token: _sesi.token }
+    var resp = await fetch(SUPABASE_URL + '/functions/v1/ai-chat', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY },
+      body: JSON.stringify({ message: msg, history: _aiHist.slice(-11, -1), context: aiBuildContext(), noKP: _sesi.noKP, token: _sesi.token, stream: true })
     });
-    aiShowTyping(false);
-    if(res.error){
-      var kod=''; try{ var jr = await res.error.context.json(); kod = (jr && jr.code) || ''; }catch(_e){}
-      var er = new Error(res.error.message || 'Ralat sambungan AI'); er.kod = kod; throw er;
+    if(!resp.ok){
+      var kod=''; try{ var jr = await resp.json(); kod = (jr && jr.code) || ''; }catch(_e){}
+      var er = new Error('HTTP ' + resp.status); er.kod = kod; throw er;
     }
-    var jwp = (res.data && res.data.reply) ? res.data.reply : 'Maaf, saya tidak pasti jawapannya buat masa ini.';
-    aiAppendMsg('bot', jwp);
-    _aiHist.push({role:'model', text: jwp});
+    var ralatSt=''; 
+    function urus(e){
+      if(e.t==='status'){ aiSetStatus(e.text); }
+      else if(e.t==='delta'){
+        aiSetStatus('');
+        if(!bubel){ aiShowTyping(false); aiAppendMsg('bot',''); bubel=document.getElementById('ai-body').lastChild; }
+        teks+=e.text; bubel.textContent=teks;
+        var bd=document.getElementById('ai-body'); bd.scrollTop=bd.scrollHeight;
+      } else if(e.t==='error'){ ralatSt=e.code||'AI_DALAM'; }
+    }
+    function proses(blok){
+      blok.split('\n').forEach(function(ln){
+        ln=ln.trim(); if(ln.indexOf('data:')!==0) return;
+        try{ urus(JSON.parse(ln.slice(5))); }catch(_e){}
+      });
+    }
+    if(resp.body && resp.body.getReader){
+      var rd=resp.body.getReader(), dec=new TextDecoder(), buf='';
+      for(;;){
+        var r=await rd.read(); if(r.done) break;
+        buf+=dec.decode(r.value,{stream:true});
+        var k; while((k=buf.indexOf('\n\n'))>=0){ proses(buf.slice(0,k)); buf=buf.slice(k+2); }
+      }
+      if(buf.trim()) proses(buf);
+    } else { proses(await resp.text()); }
+    aiSetStatus(''); aiShowTyping(false);
+    if(ralatSt && !teks){ var er2=new Error('strim'); er2.kod=ralatSt; throw er2; }
+    if(!teks){ aiAppendMsg('bot','Maaf, saya tidak pasti jawapannya buat masa ini.'); teks='Maaf, saya tidak pasti jawapannya buat masa ini.'; }
+    else if(ralatSt){ bubel.textContent=teks+' …(jawapan terputus, sila tanya semula)'; }
+    _aiHist.push({role:'model', text: teks});
   }catch(e){
-    aiShowTyping(false);
+    aiShowTyping(false); aiSetStatus('');
     var AI_RALAT = {
       AI_SESI:  'Sesi anda telah tamat. Sila log masuk semula untuk menggunakan Pembantu AI.',
       AI_SIBUK: 'Pembantu AI sedang sibuk kerana permintaan tinggi pada penyedia AI. Sila cuba lagi sebentar lagi.',

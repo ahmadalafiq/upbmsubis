@@ -562,3 +562,8 @@ fail JS/HTML berasingan, bukan menambah index.html yg sudah 585 KB — setiap tu
 - Dibuang: ranking lama (blok `.rk-lama`, `buildRank/moreRank/showDet`, modal mo-more & mo-det, `filterMore`, toggle SR/SM lama, `_rk`), `_hasPenc`, patch `loadDash` (js/17) diganti panggilan terus dalam `rebuildDash`.
 - Pustaka xlsx/pdf-lib/jszip (~1 MB) dimuat selepas `load` (idle) — tidak menyekat paparan pertama.
 - Belum: bundle skrip (#3), memo ranking (#4), agregat server (#1), gabung CSS bertindih (perlu ujian visual), modul penyertaan-core (#10). `getSkor` (js/10) masih dipakai js/17 (banding Analitik) — calon diganti enjin js/29.
+
+## Kemas kini 2026-11-30 — Projek 11 (ai-chat) SIAP
+- ai-chat v16 dideploy: penstriman SSE (teks muncul serta-merta + status 'Mencari program…'), alat dipanggil selari, 9 alat data berasaskan tahun (RPC `ai_*`, hanya service_role): ringkasan, program, statistik sekolah (+teras), sekolah belum menyertai, profil sekolah, senarai pencapaian, trend bulanan, murid/guru terbaik (admin/PKK sahaja). Sekolah pengguna diambil daripada sesi (bukan klien). Klien js/18 guna fetch strim; sejarah tidak lagi duplikasi mesej semasa.
+- Migrasi `20261119_revoke_analitik_anon` DIJALANKAN (anon tidak lagi boleh baca analitik_*). Migrasi `20261130_ai_data_rpc.sql` ialah salinan repo.
+- Belum diuji hujung-ke-hujung dengan Gemini sebenar (shell tiada akses ke Supabase/Gemini); ujian tempatan dengan Gemini/RPC palsu lulus (/tmp/aic, /tmp/t/t7.js). Uji sekali di Preview.
