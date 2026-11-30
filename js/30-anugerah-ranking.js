@@ -27,7 +27,7 @@ function _agBarSkop(){
 function agRkSet(g,v){ _ag.rk[g]=v; _agRenderIsi(); }
 function agRkSort(k){ var r=_ag.rk; if(r.sort===k) r.arah=-r.arah; else { r.sort=k; r.arah=(k==='nama'||k==='sekolah')?1:-1; } _agRenderIsi(); }
 function agRkCari(v){ _ag.rk.q=v||''; _agRenderIsi(true); }
-function _agRkTh(k,lbl,cls){
+function _agRkTh(k,lbl,cls){ cls=cls||'';
   var r=_ag.rk, on=r.sort===k;
   return '<th class="'+(cls||'')+'"><button type="button" class="ag-sort'+(on?' on':'')+'" onclick="agRkSort(\''+k+'\')" title="Susun">'+lbl+(on?(r.arah>0?' ▲':' ▼'):'')+'</button></th>';
 }
@@ -54,7 +54,7 @@ async function agRkRender(ent){
   h+='<div class="ag-scroll"><table class="ag-tbl ag-rk"><thead>'
     +'<tr><th rowspan="2" class="c">#</th>'+_agRkTh('nama',RK_ENT[ent]).replace('<th','<th rowspan="2"')+(ent!=='sek'?_agRkTh('sekolah','Sekolah').replace('<th','<th rowspan="2"'):'')
     +'<th colspan="3" class="grp">SKOR</th><th colspan="3" class="grp">REKOD</th></tr>'
-    +'<tr>'+_agRkTh('penc','Pencapaian','c')+_agRkTh('pelPenc','Pelibatan*','c')+_agRkTh('skor','Jumlah','c')+_agRkTh('t1','Tempat 1','c')+_agRkTh('nPenc','Tempat dimenangi','c')+_agRkTh('nProg','Program disertai','c')+'</tr></thead><tbody>';
+    +'<tr>'+_agRkTh('penc','Pencapaian','c')+_agRkTh('pelPenc','Pelibatan*','c')+_agRkTh('skor','Jumlah','c')+_agRkTh('t1','Tempat 1','c hm')+_agRkTh('nPenc','Tempat dimenangi','c')+_agRkTh('nProg','Program disertai','c hm')+'</tr></thead><tbody>';
   if(!rows.length) h+='<tr><td colspan="9"><div class="empty" style="padding:1rem;"><div class="ei">📭</div><h3>Tiada rekod</h3></div></td></tr>';
   var kira={}; rows.forEach(function(x){ if(x.hasPenc) kira[x.kedudukan]=(kira[x.kedudukan]||0)+1; });
   rows.forEach(function(x){
@@ -63,7 +63,7 @@ async function agRkRender(ent){
       +'<td><button type="button" class="ag-nm" onclick="agButiranKunci(\''+ent+'\',\''+encodeURIComponent(x.key)+'\')">'+esc(x.nama)+'</button>'+(x.alias&&x.alias.length?' <span class="ag-lencana" title="Ejaan lain: '+esc(x.alias.join(', '))+'">≈</span>':'')+(ent==='sek'?' <span class="ag-kd">'+esc(x.kod||'')+'</span>':'')+'</td>'
       +(ent!=='sek'?'<td>'+esc(x.sekolah||'—')+'</td>':'')
       +'<td class="c">'+x.penc+'</td><td class="c">'+(x.hasPenc?x.pelPenc:'<span title="Tidak dikira: tiada pencapaian">('+x.pelAll+')</span>')+'</td><td class="c"><b>'+(x.hasPenc?x.skor:x.pelAll)+'</b></td>'
-      +'<td class="c">'+x.t1+'</td><td class="c">'+x.nPenc+'</td><td class="c">'+x.nProg+'</td></tr>';
+      +'<td class="c hm">'+x.t1+'</td><td class="c">'+x.nPenc+'</td><td class="c hm">'+x.nProg+'</td></tr>';
   });
   h+='</tbody></table></div><div class="rk-nota">'+rows.length+' '+RK_ENT[ent].toLowerCase()+' · * kredit pelibatan hanya dikira bagi program yang ada pencapaian; nilai dalam kurungan = pelibatan sahaja (tiada pencapaian). Klik nama untuk melihat data penilaian.</div>';
   host.innerHTML=h;

@@ -14,16 +14,16 @@
 .rk-pill{font-size:.6rem;font-weight:800;border-radius:20px;padding:.1rem .45rem;white-space:nowrap}.rk-pill.pc{background:rgba(39,174,96,.14);color:#1e8449}.rk-pill.pl{background:var(--g1);color:var(--g6)}
 .rk-pt{font-weight:900;font-size:1rem;text-align:right;min-width:3rem}.rk-pt small{display:block;font-size:.5rem;font-weight:700;color:var(--g6)}
 .rk-nota{font-size:.66rem;color:var(--g6);margin-top:.4rem;line-height:1.5}
-.ag-scroll{max-height:68vh;overflow:auto;border:1px solid var(--g2);border-radius:var(--r);background:#fff}
+.ag-scroll{max-height:68vh;overflow-y:auto;overflow-x:auto;border:1px solid var(--g2);border-radius:var(--r);background:#fff}
 .ag-rk{border-collapse:separate;border-spacing:0;width:100%}
 .ag-rk caption{text-align:left;font-size:.68rem;color:var(--g6);padding:.4rem .6rem;caption-side:top}
-.ag-rk thead th{position:sticky;top:0;background:#fff;z-index:2;border-bottom:2px solid var(--red);font-size:.66rem;padding:.35rem .45rem;white-space:nowrap}
+.ag-rk thead th{position:sticky;top:0;background:var(--red);color:#fff;z-index:2;font-size:.66rem;padding:.4rem .4rem;white-space:normal;line-height:1.25;border-bottom:1px solid rgba(255,255,255,.25)}
 .ag-rk thead tr:nth-child(2) th{top:29px}
-.ag-rk thead th.grp{text-align:center;background:var(--rp);color:var(--red);font-weight:900;letter-spacing:.04em}
+.ag-rk thead th.grp{text-align:center;background:#922b21;color:#fff;font-weight:800;letter-spacing:.05em}
 .ag-rk td{padding:.38rem .5rem;border-bottom:1px solid var(--g1);font-size:.74rem;vertical-align:middle}
 .ag-rk .c,.ag-rk th.c{text-align:center}
 .ag-rk tr.ag-top td{background:#fffbe6}.ag-rk tr.ag-pel td{color:var(--g6)}
-.ag-sort{background:none;border:0;font:inherit;font-weight:800;color:inherit;cursor:pointer;padding:0}.ag-sort.on{color:var(--red)}
+.ag-sort{background:none;border:0;font:inherit;font-weight:700;color:#fff;cursor:pointer;padding:0;text-transform:inherit;text-align:inherit}.ag-sort.on{text-decoration:underline}
 .ag-nm{background:none;border:0;font:inherit;font-weight:800;color:var(--g8);cursor:pointer;text-align:left;padding:0;text-decoration:underline dotted}.ag-nm:hover{color:var(--red)}
 .ag-kd{font-size:.62rem;color:var(--g6);font-weight:600}
 .ag-lencana{font-size:.58rem;font-weight:800;background:var(--g1);border-radius:10px;padding:0 .35rem;color:var(--g6)}
@@ -41,3 +41,10 @@
 .an-k{background:#fff;border:1px solid var(--g2);border-radius:var(--r);padding:.6rem .7rem}.an-k b{display:block;font-size:1.3rem;color:var(--red)}.an-k span{font-size:.62rem;font-weight:700;color:var(--g6)}
 .an-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:.7rem;align-items:start}.an-grid .card{margin-bottom:0}
 .an-bar{position:relative}.an-bar i{position:absolute;left:0;top:18%;bottom:18%;background:rgba(192,57,43,.16);border-radius:3px}.an-bar b{position:relative}
+
+/* Tiada skrol mendatar: jadual patuh lebar kad; kolum kurang penting disembunyikan pada skrin sempit */
+.ag-rk,.ag-tbl{table-layout:auto;max-width:100%}.ag-rk td,.ag-tbl td{word-break:break-word;overflow-wrap:anywhere}
+.ag-rk td,.ag-rk th{padding-left:.35rem;padding-right:.35rem}
+@media(max-width:900px){.ag-rk .hm,.ag-tbl .hm{display:none}}
+@media(max-width:560px){.ag-rk td,.ag-rk th,.ag-tbl td,.ag-tbl th{font-size:.64rem;padding:.3rem .25rem}}
+.an-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}.an-p .ag-scroll{overflow-x:hidden}

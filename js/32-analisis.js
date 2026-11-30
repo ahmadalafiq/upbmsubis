@@ -123,7 +123,7 @@ function anRender(){
   var h='<div class="card mb2"><div class="ch"><div class="dot"></div>PENAPIS PROGRAM <span class="ml rk-nota" style="margin:0">Tahun '+_an.tahun+'</span></div><div class="an-filt">'
     +_anSel('aktiviti','Aktiviti',[['TERAS','Teras'],['LUAR','Luar sahaja'],['','Teras + Luar']],f.aktiviti)
     +_anSel('bidang','Bidang',[['','Semua']].concat(uniq('Bidang')),f.bidang)
-    +_anSel('peringkat','Peringkat',[['','Semua']].concat(uniq('Peringkat')),f.peringkat)
+    +_anSel('peringkat','Peringkat',[['','Semua']].concat(uniq('Peringkat').sort(function(x,y){var o=['SEKOLAH','DAERAH','BAHAGIAN','NEGERI','KEBANGSAAN','ANTARABANGSA'],i=o.indexOf(x),j=o.indexOf(y);return (i<0?99:i)-(j<0?99:j);})),f.peringkat)
     +_anSel('status','Status',[['','Semua']].concat(uniq('Status').filter(function(s){return s!=='DRAFT';})),f.status)
     +_anSel('kategori','Kategori',[['','Semua']].concat(uniq('Kategori')),f.kategori)
     +_anSel('sasaran','Sasaran',[['','Semua'],['SR','Sekolah Rendah'],['SM','Sekolah Menengah']],f.sasaran)

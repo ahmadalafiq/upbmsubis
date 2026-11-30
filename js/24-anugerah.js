@@ -170,17 +170,17 @@ function _agRenderIsi(kekalCari){
       +'<input type="search" id="ag-cari" placeholder="Cari sekolah..." value="'+esc(_ag.q)+'" oninput="agCari(this.value)" style="flex:1;min-width:140px;" aria-label="Cari sekolah"></div>';
     var ks=_ag.sortKat||{k:'skor_kat',a:-1};
     rows=rows.slice().sort(function(x,y){ var vx=x[ks.k],vy=y[ks.k]; return (typeof vx==='string'?String(vx).localeCompare(vy):(Number(vx)-Number(vy)))*ks.a || (x.kedudukan_kat-y.kedudukan_kat); });
-    function th(k,l,rs){ var on=ks.k===k; return '<th'+(rs?' rowspan="2"':'')+' class="c"><button type="button" class="ag-sort'+(on?' on':'')+'" onclick="agKatSort(\''+k+'\')">'+l+(on?(ks.a>0?' ▲':' ▼'):'')+'</button></th>'; }
+    function th(k,l,rs,hm){ var on=ks.k===k; return '<th'+(rs?' rowspan="2"':'')+' class="c'+(hm?' hm':'')+'"><button type="button" class="ag-sort'+(on?' on':'')+'" onclick="agKatSort(\''+k+'\')">'+l+(on?(ks.a>0?' ▲':' ▼'):'')+'</button></th>'; }
     h=_agBarSkop()+h;
     h+='<div class="ag-scroll"><table class="ag-tbl ag-rk"><caption>'+rows.length+' sekolah · kaedah '+esc(c.kategori.mod)+' · skor 0–100 (SR dan SM dibandingkan dalam kohort masing-masing) · '+(_ag.skop==='TERAS'?'aktiviti teras':'teras + luar')+'</caption>'
       +'<thead><tr><th rowspan="2" class="c">#</th>'+th('nama','Sekolah',1)+th('jenis','Jenis',1)+th('skor_kat','Skor',1)+'<th rowspan="2" class="c">Kategori</th>'
       +'<th colspan="3" class="grp">PENCAPAIAN</th><th colspan="3" class="grp">PENYERTAAN</th></tr>'
-      +'<tr>'+th('mata','Mata')+th('t1','Tempat 1')+th('placements','Tempat dimenangi')+th('prog','Program')+th('peserta','Peserta')+th('bidang','Bidang')+'</tr></thead><tbody>';
+      +'<tr>'+th('mata','Mata')+th('t1','Tempat 1',0,1)+th('placements','Tempat dimenangi')+th('prog','Program')+th('peserta','Peserta',0,1)+th('bidang','Bidang',0,1)+'</tr></thead><tbody>';
     rows.forEach(function(s){
       h+='<tr><td class="c">'+s.kedudukan_kat+'</td><td><button type="button" class="ag-nm" onclick="agButiranKunci(\'sek\',\''+encodeURIComponent(_rkU(s.nama))+'\')">'+esc(s.nama)+'</button> <span class="ag-kd">'+esc(s.kod)+'</span>'
         +(s.turun?' <span title="Diturunkan kerana syarat minimum tidak dipenuhi (asal: '+esc(s.kategori_asal)+')" class="ag-amaran">⬇ dari '+esc(s.kategori_asal)+'</span>':'')
         +(s.tidak_konsisten?' <span title="Ada pencapaian tetapi tiada rekod penyertaan" class="ag-amaran">⚠ semak data</span>':'')+'</td>'
-        +'<td class="c">'+s.jenis+'</td><td class="c"><b>'+_agFmt(s.skor_kat)+'</b></td><td class="c">'+_agBadge(s.kategori)+'</td><td class="c">'+_agFmt(s.mata,0)+(s.mata_dianggar>0?'<span title="'+s.mata_dianggar+' keputusan markah dianggar" class="ag-amaran">*</span>':'')+'</td><td class="c">'+s.t1+'</td><td class="c">'+s.placements+'</td><td class="c">'+s.prog+'</td><td class="c">'+s.peserta+'</td><td class="c">'+s.bidang+'</td></tr>';
+        +'<td class="c">'+s.jenis+'</td><td class="c"><b>'+_agFmt(s.skor_kat)+'</b></td><td class="c">'+_agBadge(s.kategori)+'</td><td class="c">'+_agFmt(s.mata,0)+(s.mata_dianggar>0?'<span title="'+s.mata_dianggar+' keputusan markah dianggar" class="ag-amaran">*</span>':'')+'</td><td class="c hm">'+s.t1+'</td><td class="c">'+s.placements+'</td><td class="c">'+s.prog+'</td><td class="c hm">'+s.peserta+'</td><td class="c hm">'+s.bidang+'</td></tr>';
     });
     host.innerHTML=h+'</tbody></table></div>';
     if(kekalCari){ var ci=document.getElementById('ag-cari'); if(ci){ ci.focus(); ci.setSelectionRange(ci.value.length,ci.value.length); } }

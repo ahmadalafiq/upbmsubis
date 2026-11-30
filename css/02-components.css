@@ -303,6 +303,6 @@ input.nc-off{text-transform:none!important;}
 .ag-tab{border:1.5px solid var(--g2);background:#fff;border-radius:20px;padding:.4rem .85rem;font-size:.72rem;font-weight:800;cursor:pointer;color:var(--g7);}
 .ag-tab.on{background:var(--red);border-color:var(--red);color:#fff;}
 .ag-tbl{width:100%;border-collapse:collapse;font-size:.76rem;}
-.ag-tbl th{text-align:left;font-size:.64rem;text-transform:uppercase;color:var(--g6);padding:.4rem .5rem;border-bottom:2px solid var(--g2);white-space:nowrap;}
+.ag-tbl th{text-align:left;font-size:.66rem;font-weight:700;text-transform:uppercase;background:var(--red);color:#fff;padding:.45rem .5rem;border-bottom:0;white-space:normal;line-height:1.25;}
 .ag-tbl td{padding:.42rem .5rem;border-bottom:1px solid var(--g1);vertical-align:top;}
 .ag-tbl tbody tr:hover{background:var(--g1);}
