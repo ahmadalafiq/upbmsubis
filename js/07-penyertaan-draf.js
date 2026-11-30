@@ -138,16 +138,6 @@ async function loadProgsForPeny(bust, _doneCallback, silent){
 
 var _penyView = 'kad'; // 'kad' atau 'senarai'
 
-function setPenyView(v){
-  _penyView = v;
-  document.getElementById('peny-vtog-kad').classList.toggle('on', v==='kad');
-  document.getElementById('peny-vtog-senarai').classList.toggle('on', v==='senarai');
-  // FIX 1: Toggle class pada container supaya table layout betul
-  var pp = document.getElementById('peny-pilih');
-  if(pp) pp.classList.toggle('psa-list', v==='senarai');
-  applyPenyFilt();
-}
-
 function applyPenyFilt(){
   var bulan=(document.getElementById('peny-flt-bulan')||{}).value||'';
   var bidang=(document.getElementById('peny-flt-bidang')||{}).value||'';

@@ -3,7 +3,6 @@
 // LAPISAN PAPARAN sahaja: semua tindakan memanggil fungsi sedia ada (reqLihat, reqEdit, reqRum, reqXlsx, reqPadam,
 // _tgBuka, _openPenyertaanEdit, _restorePenyDraft). Boleh kembali ke paparan lama (butang "Lama").
 // Data: _aPg (program) & _aP (penyertaan) yang dimuat oleh loadProgs / loadProgsForPeny; status sekolah sendiri: RPC semakan_selepas_login.
-var _PH_PREF = 'upbm_ph_view';
 var _ph = {
   view: 'baru',
   pengelola: {root:'ph-pengelola', f:{q:'', tab:'AKTIF', bidang:'', bulan:'', per:'', sas:'', isih:'tarikh'}, sel:'', n:25, rows:[]},
@@ -137,7 +136,7 @@ function phRender(m,paksa){
   if(m==='peserta' && (_ph.peserta.auto || !f.tab)){ var adaTugas=all.some(function(x){return x.st==='TUGASAN'||x.st==='TIDAK_LENGKAP'||x.st==='DRAF';}); f.tab=own?(adaTugas?'TUGAS':'TERBUKA'):'AKTIF'; }
   var h='';
   // bar paparan
-  h+='<div class="ph-bar"><div class="ph-view" role="group" aria-label="Pilih paparan"><button type="button" class="on">✨ Baharu</button><button type="button" onclick="phPaparan(\'lama\')">Lama</button></div>'
+  h+='<div class="ph-bar">'
     +(m==='peserta'?'<button type="button" class="btn bs bsm" onclick="if(typeof openLaporanSekolah===\'function\')openLaporanSekolah();else toast(\'Modul laporan belum dimuatkan\',\'er\');">📄 LAPORAN</button>':'')
     +'<button type="button" class="btn bs bsm" onclick="phMuatSemula(\''+m+'\')" title="Muat semula data">↻ MUAT SEMULA</button></div>';
   // chip / tab
@@ -328,26 +327,15 @@ document.addEventListener('keydown',function(e){
 });
 
 // -- Pasang / tukar paparan -----------------------------------------------------------------------------------------------------
-function phPaparan(v){
-  _ph.view=(v==='lama')?'lama':'baru';
-  try{ localStorage.setItem(_PH_PREF,_ph.view); }catch(e){}
-  _phPasang();
-  if(_ph.view==='baru') phRender();
-}
 function _phPasang(){
   [['pengelola','prog-list'],['peserta','peny-pilih']].forEach(function(c){
     var m=c[0], lama=_phTop(document.getElementById(c[1])), root=document.getElementById(_ph[m].root);
     if(!root && lama){ root=document.createElement('div'); root.id=_ph[m].root; lama.parentNode.insertBefore(root,lama); }
-    if(lama) lama.style.display=(_ph.view==='baru')?'none':'';
-    if(root){
-      root.style.display=(_ph.view==='baru')?'':'none';
-      if(_ph.view==='lama'){ var b=document.getElementById('ph-kembali-'+m); if(!b&&lama){ b=document.createElement('div'); b.id='ph-kembali-'+m; b.className='ph-bar'; b.innerHTML='<div class="ph-view"><button type="button" onclick="phPaparan(\'baru\')">✨ Baharu</button><button type="button" class="on">Lama</button></div>'; lama.parentNode.insertBefore(b,lama); } if(b) b.style.display=''; }
-      else { var b2=document.getElementById('ph-kembali-'+m); if(b2) b2.style.display='none'; }
-    }
+    if(lama) lama.style.display='none';
+    if(root) root.style.display='';
   });
 }
 (function(){
-  try{ if(localStorage.getItem(_PH_PREF)==='lama') _ph.view='lama'; }catch(e){}
   // render semula bila data program dimuat / disegerak
   if(typeof applyProgFilt==='function'){ var _a=applyProgFilt; applyProgFilt=function(){ var r=_a.apply(this,arguments); _ph.dimuat=true; try{ phRender(); }catch(e){ console.warn('phRender:',e); } return r; }; }
   if(typeof renderPenyList==='function'){ var _b=renderPenyList; renderPenyList=function(){ var r=_b.apply(this,arguments); _ph.dimuat=true; try{ phRender(); }catch(e){ console.warn('phRender:',e); } return r; }; }

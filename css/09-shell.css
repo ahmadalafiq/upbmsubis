@@ -1,0 +1,33 @@
+/* == SHELL BAHARU: sidebar kiri (desktop >=1000px) ==================== */
+.nt-grp{display:none;}
+@media (min-width:1000px){
+  :root{--sb-w:248px;--sb-bg:#171b26;--sb-tx:#aab1c0;--sb-hv:rgba(255,255,255,.07);}
+  body.loggedin{padding-left:var(--sb-w);}
+  body.loggedin nav:not(#bottom-nav){
+    position:fixed;left:0;top:0;bottom:0;width:var(--sb-w);height:auto;padding:0;
+    flex-direction:column;align-items:stretch;background:var(--sb-bg);box-shadow:none;
+    border-right:1px solid rgba(255,255,255,.06);overflow-y:auto;z-index:150;
+  }
+  body.loggedin nav .logo{margin:0;padding:1.1rem 1.1rem .9rem;font-size:.95rem;letter-spacing:.02em;border-bottom:1px solid rgba(255,255,255,.08);}
+  body.loggedin nav .logo img{height:30px;width:auto;}
+  body.loggedin nav .nclock{order:9;margin:0;padding:.7rem 1.1rem;text-align:left;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:.6rem;align-items:baseline;}
+  body.loggedin nav .nct{font-size:.8rem;color:#fff;}
+  body.loggedin nav .ncd{color:var(--sb-tx);}
+  body.loggedin nav .ntabs{flex-direction:column;gap:2px;overflow:visible;padding:.7rem .6rem;flex:1 0 auto;}
+  .nt-grp{display:block;padding:.9rem .6rem .3rem;font-size:.62rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#6b7386;}
+  .nt-grp:first-child{padding-top:.2rem;}
+  body.loggedin nav .nt{width:100%;text-align:left;padding:.55rem .7rem;border-radius:8px;font-size:.78rem;color:var(--sb-tx);background:transparent;position:relative;}
+  @media(hover:hover){body.loggedin nav .nt:hover{background:var(--sb-hv);color:#fff;}}
+  body.loggedin nav .nt.on{background:rgba(192,57,43,.2);color:#fff;}
+  body.loggedin nav .nt.on::before{content:"";position:absolute;left:-.6rem;top:20%;bottom:20%;width:3px;border-radius:0 3px 3px 0;background:#e0574b;}
+  body.loggedin nav .tahun-sel-wrap{order:7;margin:0 .6rem .5rem;padding:.5rem .7rem;border-radius:8px;background:var(--sb-hv);display:flex!important;flex-direction:column;gap:.25rem;}
+  body.loggedin nav .tahun-sel-wrap[style*="display:none"]{display:none!important;}
+  body.loggedin nav .tahun-sel-wrap label{color:#6b7386;font-size:.62rem;}
+  body.loggedin nav .tahun-sel-wrap select{width:100%;}
+  body.loggedin nav #nav-user-wrap{order:8;margin:0!important;padding:.7rem .6rem;border-top:1px solid rgba(255,255,255,.08);flex-direction:column;align-items:stretch!important;gap:.45rem!important;}
+  body.loggedin nav #nav-user-wrap[style*="display:none"]{display:none!important;}
+  body.loggedin nav .nav-user{background:var(--sb-hv);border-radius:10px;padding:.5rem .6rem;}
+  body.loggedin nav .nav-user-name,body.loggedin nav .nav-user-sub{max-width:150px;}
+  body.loggedin nav .nav-logout{width:100%;padding:.4rem;border-radius:8px;text-align:center;}
+  body.loggedin .pg{padding-top:1.4rem;}
+}

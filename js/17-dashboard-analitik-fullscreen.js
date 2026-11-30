@@ -43,35 +43,6 @@ function animateCounter(el, target, duration) {
   requestAnimationFrame(step);
 }
 
-// == TOGGLE KAD / SENARAI PADAT ==================================
-function setView(mode) {
-  if (mode === 'senarai') {
-    document.body.classList.add('view-list');
-    var vs = document.getElementById('vtog-senarai');
-    var vk = document.getElementById('vtog-kad');
-    if (vs) vs.classList.add('on');
-    if (vk) vk.classList.remove('on');
-    try { localStorage.setItem('upbm_view', 'senarai'); } catch(e) {}
-  } else {
-    document.body.classList.remove('view-list');
-    var vs2 = document.getElementById('vtog-senarai');
-    var vk2 = document.getElementById('vtog-kad');
-    if (vk2) vk2.classList.add('on');
-    if (vs2) vs2.classList.remove('on');
-    try { localStorage.setItem('upbm_view', 'kad'); } catch(e) {}
-  }
-}
-
-// Pulihkan pilihan view dari localStorage
-(function() {
-  try {
-    var saved = localStorage.getItem('upbm_view');
-    if (saved === 'senarai') {
-      setTimeout(function() { setView('senarai'); }, 150);
-    }
-  } catch(e) {}
-})();
-
 // == FULLSCREEN WIDGET ===========================================
 var _fsActive = false;
 var _fsPrevFocus = null;
@@ -147,13 +118,6 @@ function fsStatKad(statId, title) {
     + '<div style="font-family:Montserrat,sans-serif;font-size:1.1rem;font-weight:700;color:var(--g6);text-transform:uppercase;letter-spacing:2px;">'+info.title+'</div>'
     + '</div>';
   openFullscreen(info.title, info.badge, html);
-}
-
-// Helper: buka paparan senarai program fullscreen
-function fsProgSenarai() {
-  var grid = document.getElementById('prog-list');
-  if (!grid) { openFullscreen('SENARAI PROGRAM', 'PROGRAM', '<div class="empty"><div class="ei">📋</div><h3>Tiada data program.</h3></div>'); return; }
-  openFullscreen('SENARAI PROGRAM', 'PROGRAM', grid.outerHTML);
 }
 
 // Helper: buka dashboard charts fullscreen

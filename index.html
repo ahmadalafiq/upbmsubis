@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/06-program-hub.css?v=20261124">
 <link rel="stylesheet" href="css/07-penyertaan.css?v=20261126">
 <link rel="stylesheet" href="css/08-ranking.css?v=20261130">
+<link rel="stylesheet" href="css/09-shell.css?v=20261130">
 <script>
 /* Pustaka eksport/cetak (xlsx, pdf-lib, jszip ~1 MB) dimuat SELEPAS halaman siap — tidak menyekat paparan pertama. */
 (function(){
@@ -168,12 +169,15 @@
   <div class="nclock"><div class="nct" id="nct">--:--:--</div><div class="ncd" id="ncd">-- --</div></div>
   <!-- Carian header dibuang —  fungsi carian dalam modal mo-srch masih tersedia -->
   <div class="ntabs">
+    <div class="nt-grp">Kerja saya</div>
     <button class="nt on" onclick="showPage('pengelola')" data-pg="pengelola">🗂 PENGELOLA</button>
     <button class="nt" onclick="showPage('peserta')" data-pg="peserta">📋 PENYERTAAN</button>
+    <div class="nt-grp">Analisis</div>
     <button class="nt" onclick="showPage('dashboard')" data-pg="dashboard">📊 DASHBOARD</button>
-    <button class="nt" id="nt-akaun" onclick="showPage('akaun')" data-pg="akaun" style="display:none;">👥 AKAUN</button>
     <button class="nt" id="nt-analisis" onclick="showPage('analisis')" data-pg="analisis" style="display:none;">📈 ANALISIS</button>
     <button class="nt" id="nt-anugerah" onclick="showPage('anugerah')" data-pg="anugerah" style="display:none;">🏆 ANUGERAH</button>
+    <div class="nt-grp">Pentadbiran</div>
+    <button class="nt" id="nt-akaun" onclick="showPage('akaun')" data-pg="akaun" style="display:none;">👥 AKAUN</button>
   </div>
   <!-- Pemilih Tahun -->
   <div class="tahun-sel-wrap" id="tahun-sel-wrap" style="display:none;">
@@ -252,14 +256,11 @@
     </div>
     <button class="btn bp" id="btn-buka-daftar" onclick="bukaDaftarProgram()">+ DAFTAR PROGRAM</button>
   </div>
+  <div id="prog-enjin" style="display:none" aria-hidden="true">
   <div class="fx ic jb mb1">
     <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:.84rem;color:var(--g8);">SENARAI PROGRAM</div>
     <div style="display:flex;align-items:center;gap:.5rem;">
-      <div class="view-toggle-wrap" id="view-toggle-wrap">
-        <button class="view-tog on" id="vtog-kad" onclick="setView('kad')" title="Paparan Kad">⊞ KAD</button>
-        <button class="view-tog" id="vtog-senarai" onclick="setView('senarai')" title="Senarai Padat">☰ SENARAI</button>
-      </div>
-      <button class="btn bs bsm" onclick="fsProgSenarai()" title="Paparan Penuh" style="padding:.26rem .55rem;font-size:.75rem;">⛶</button><button class="btn bs bsm" id="btn-rp" onclick="loadProgs(true)">↻ MUAT SEMULA</button>
+      <button class="btn bs bsm" id="btn-rp" onclick="loadProgs(true)">↻ MUAT SEMULA</button>
     </div>
   </div>
   <div class="stabs" id="prog-stabs">
@@ -280,6 +281,7 @@
     <select id="flt-bidang" onchange="applyProgFilt()"><option value="">🎯 SEMUA BIDANG</option><option>SUKAN</option><option>BAHASA</option><option>SENI</option><option>PBB</option><option>STEM</option><option>LAIN-LAIN</option></select>
     <button class="flt-clr" onclick="clearProgFilt()" id="btn-flt-clr" style="display:none;">✕ KOSONG</button>
   </div>
+  </div>
   <div id="prog-list"><div class="ld"><div class="sp"></div>Memuatkan...</div></div>
 </div>
 
@@ -290,10 +292,6 @@
     <div class="sbt" style="align-items:center;justify-content:space-between;gap:.5rem;">
       <span>🎯 PILIH PROGRAM</span>
       <div style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;">
-        <div class="view-toggle-wrap">
-          <button class="view-tog on" id="peny-vtog-kad" onclick="setPenyView('kad')" title="Paparan Kad">⊞ KAD</button>
-          <button class="view-tog" id="peny-vtog-senarai" onclick="setPenyView('senarai')" title="Senarai Padat">☰ SENARAI</button>
-        </div>
         <button class="btn bs bsm" onclick="if(typeof openLaporanSekolah==='function')openLaporanSekolah();else toast('Modul laporan belum dimuatkan, sila muat semula halaman','er');" title="Laporan penyertaan &amp; pencapaian sekolah (PDF)">📄 LAPORAN</button>
         <button class="btn bs bsm" onclick="loadProgsForPeny(true)">↻</button>
       </div>
