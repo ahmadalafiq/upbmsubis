@@ -82,3 +82,16 @@
 .agv-x{background:repeating-linear-gradient(45deg,var(--g4),var(--g4) 4px,var(--g3) 4px,var(--g3) 8px);color:var(--g8)!important}
 .agv-nota{font-size:.7rem;background:var(--rp);border-left:3px solid var(--red);padding:.4rem .6rem;border-radius:4px;margin:.5rem 0}
 .agv-rub{height:22px}
+/* Analisis: pencapaian program (senarai pemenang) */
+.an-pcw{position:sticky;left:0;max-width:min(100%,calc(100vw - 3rem));white-space:normal}
+.an-pc-kat{font-family:Montserrat,sans-serif;font-size:.62rem;font-weight:900;color:var(--red);margin:.45rem 0 .2rem;letter-spacing:.02em}
+.an-pc-kat:first-child{margin-top:.1rem}
+.an-pc{list-style:none;margin:0;padding:0}
+.an-pc li{display:flex;gap:.5rem;align-items:flex-start;padding:.3rem 0;border-bottom:1px dashed var(--g2)}
+.an-pc li:last-child{border-bottom:0}
+.an-pc li>div{flex:1;min-width:0}
+.an-pc-t{flex:0 0 auto;min-width:4.6rem;text-align:center;font-size:.58rem;font-weight:900;border-radius:20px;padding:.1rem .4rem;background:var(--g2);color:var(--g8)}
+.an-pc-t.r1{background:#f5c542;color:#5a4300}.an-pc-t.r2{background:#d5d8dc;color:#333}.an-pc-t.r3{background:#e0a36b;color:#4a2600}
+.an-pc-m{display:flex;flex-wrap:wrap;gap:.22rem;margin-top:.2rem}
+.an-pc-m span{font-size:.64rem;background:rgba(0,0,0,.06);border-radius:20px;padding:.06rem .4rem}
+html[data-tema="gelap"] .an-pc-m span{background:rgba(255,255,255,.1)}

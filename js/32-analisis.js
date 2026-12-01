@@ -92,6 +92,40 @@ function anBina(T){
       nota:'Tekan nama program untuk lihat senarai sekolah menyertai. Bilangan guru dan murid unik mengikut jantina; Jumlah termasuk yang tiada data jantina. Baris JUMLAH ialah hasil tambah setiap program (seorang guru/murid dalam dua program dikira dua kali).',
       cols:['Program','Tarikh','Bil. sekolah','Guru L','Guru P','Jumlah guru','Murid L','Murid P','Jumlah murid'],rows:rowsP});
   }
+  // Pencapaian setiap program: apa tempat dimenangi, sekolah & murid (nama sahaja, tiada No. KP)
+  var pcAll=T.pc.filter(function(r){return r['Tempat'];}), pcByP={};
+  pcAll.forEach(function(r){ (pcByP[r['Program ID']]=pcByP[r['Program ID']]||[]).push(r); });
+  var KAT_ORD=['INDIVIDU LELAKI','INDIVIDU PEREMPUAN','BERKUMPULAN LELAKI','BERKUMPULAN PEREMPUAN','TERBUKA INDIVIDU','TERBUKA BERKUMPULAN','TERBUKA','KESELURUHAN'];
+  var rowsC=[], detC=[], flatC=[];
+  pg.filter(function(p){return pcByP[p['ID']];}).sort(function(a,b){ return String(a['Tarikh']||'').localeCompare(String(b['Tarikh']||''))||String(a['Nama Program']).localeCompare(String(b['Nama Program'])); }).forEach(function(p){
+    var g={}, ord=[];
+    pcByP[p['ID']].forEach(function(r){
+      var kat=_anU(r['Kategori'])||'—', tm=_anU(r['Tempat']), sn=String(r['Nama Sekolah']||'').trim(), k=kat+'|'+tm+'|'+_anU(sn);
+      var o=g[k]; if(!o){ o=g[k]={kat:kat,tempat:tm,sek:sn,guru:{},mur:[]}; ord.push(k); }
+      _rkPecahGuru(r['Nama Guru'],'').forEach(function(x){ if(x.nama) o.guru[String(x.nama).trim()]=1; });
+      var nm=String(r['Nama Peserta']||'').trim(); if(nm&&o.mur.indexOf(nm)<0) o.mur.push(nm);
+    });
+    var it=ord.map(function(k){return g[k];}).sort(function(a,b){ var ia=KAT_ORD.indexOf(a.kat),ib=KAT_ORD.indexOf(b.kat); return (ia<0?50:ia)-(ib<0?50:ib)||a.kat.localeCompare(b.kat)||_tempatRank(a.tempat)-_tempatRank(b.tempat)||a.sek.localeCompare(b.sek); });
+    var bukanK=it.filter(function(o){return o.kat!=='KESELURUHAN';});
+    var sekM={}; it.forEach(function(o){ if(o.sek) sekM[_anU(o.sek)]=1; });
+    var nMur=0; it.forEach(function(o){ nMur+=o.mur.length; });
+    var ksl=it.filter(function(o){return o.kat==='KESELURUHAN'&&_tempatRank(o.tempat)===1;}).map(function(o){return o.sek;});
+    rowsC.push([p['Nama Program'],fd(p['Tarikh']),_anU(p['Peringkat']),bukanK.length,bukanK.filter(function(o){return _tempatRank(o.tempat)===1;}).length,Object.keys(sekM).length,nMur,ksl.join(', ')||'—']);
+    var h='', kini=null;
+    it.forEach(function(o){
+      if(o.kat!==kini){ if(kini!==null) h+='</ul>'; kini=o.kat; h+='<div class="an-pc-kat">'+esc(o.kat)+'</div><ul class="an-pc">'; }
+      var gr=Object.keys(o.guru);
+      h+='<li><span class="an-pc-t r'+Math.min(_tempatRank(o.tempat),4)+'">'+esc(o.tempat)+'</span><div><b>'+esc(o.sek||'—')+'</b>'
+        +(o.mur.length?'<div class="an-pc-m">'+o.mur.map(function(m){return '<span>'+esc(m)+'</span>';}).join('')+'</div>':'')
+        +(gr.length?'<div class="rk-nota" style="margin:.15rem 0 0">Guru: '+esc(gr.join(', '))+'</div>':'')+'</div></li>';
+      flatC.push([p['Nama Program'],fd(p['Tarikh']),_anU(p['Peringkat']),o.kat,o.tempat,o.sek,o.mur.join('; '),gr.join('; ')]);
+    });
+    detC.push(h+(kini!==null?'</ul>':''));
+  });
+  out.push({id:'pencapaian',tajuk:'Pencapaian Program: Tempat, Sekolah & Murid',lebar:true,det:detC,flat:flatC,
+    nota:'Program yang ada sekurang-kurangnya satu pencapaian. Tekan nama program untuk lihat tempat yang dimenangi mengikut kategori, sekolah, murid dan guru pengiring. "Tempat" tidak termasuk kategori Keseluruhan.',
+    cols:['Program','Tarikh','Peringkat','Tempat','Tempat 1','Sekolah menang','Murid menang','Johan keseluruhan'],rows:rowsC,bar:3});
+
   out.push({id:'bidang',tajuk:'Mengikut Bidang',cols:['Bidang'].concat(colsK),rows:kumpul(function(p){return _anU(p['Bidang']);}),bar:1});
   out.push({id:'peringkat',tajuk:'Mengikut Peringkat',cols:['Peringkat'].concat(colsK),rows:kumpul(function(p){return _anU(p['Peringkat']);},function(x,y){var o=['SEKOLAH','ZON','DAERAH','BAHAGIAN','NEGERI','KEBANGSAAN','ANTARABANGSA'];return o.indexOf(x.k)-o.indexOf(y.k);}),bar:1});
   out.push({id:'bulan',tajuk:'Mengikut Bulan',cols:['Bulan'].concat(colsK),rows:kumpul(function(p){var d=new Date(p['Tarikh']);return isNaN(d.getTime())?'—':String(d.getMonth()+1).padStart(2,'0')+' '+AN_BULAN[d.getMonth()];},function(x,y){return String(x.k).localeCompare(y.k);}),bar:1});
@@ -138,10 +172,11 @@ function _anJadual(P){
   var max=0; if(P.bar!=null) P.rows.forEach(function(r){var n=Number(r[P.bar]);if(isFinite(n)&&n>max)max=n;});
   var h='<div class="card mb2 an-p" id="an-p-'+P.id+'"'+(P.lebar?' style="grid-column:1/-1"':'')+'><div class="ch"><div class="dot"></div>'+esc(P.tajuk.toUpperCase())+'</div>'+(P.nota?'<div class="rk-nota" style="margin:0 0 .4rem;">'+esc(P.nota)+'</div>':'')+'<div class="ag-scroll" style="max-height:'+(P.lebar?'520':'340')+'px;"><table class="ag-tbl ag-rk"><thead><tr>'+P.cols.map(function(c){ return '<th class="c">'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>';
   if(!P.rows.length) h+='<tr><td colspan="'+P.cols.length+'" class="rk-nota" style="padding:.8rem;">Tiada data bagi penapis ini.</td></tr>';
-  P.rows.forEach(function(r,ri){ var sk=P.sek&&P.sek[ri]; h+='<tr>'+r.map(function(v,i){
+  P.rows.forEach(function(r,ri){ var sk=P.sek&&P.sek[ri], dt=P.det&&P.det[ri]; h+='<tr>'+r.map(function(v,i){
     if(i===P.bar&&max>0){ var w=Math.round(Number(v)/max*100); return '<td class="c an-bar"><i style="width:'+w+'%"></i><b>'+esc(v)+'</b></td>'; }
-    if(!i&&sk) return '<td><button type="button" class="an-prog" aria-expanded="false" onclick="anTogSek(this)">'+esc(v)+' <span>▸</span></button></td>';
+    if(!i&&(sk||dt)) return '<td><button type="button" class="an-prog" aria-expanded="false" onclick="anTogSek(this)">'+esc(v)+' <span>▸</span></button></td>';
     return '<td'+(i?' class="c"':'')+'>'+(i?esc(v):esc(v).replace(/,\s*/g,', '))+'</td>'; }).join('')+'</tr>';
+    if(dt) h+='<tr class="an-sek an-pcd" hidden><td colspan="'+P.cols.length+'"><div class="an-pcw">'+dt+'</div></td></tr>';
     if(sk) h+='<tr class="an-sek" hidden><td colspan="'+P.cols.length+'">'+(sk.length?'<b>Sekolah menyertai ('+sk.length+')</b><ol>'+sk.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>':'<span class="rk-nota">Tiada sekolah menyertai.</span>')+'</td></tr>'; });
   return h+'</tbody></table></div></div>';
 }
@@ -173,7 +208,8 @@ function anEksport(){
   var ringk=[['ANALISIS PROGRAM UPBM SUBIS — TAHUN '+_an.tahun],['Penapis',Object.keys(f).map(function(k){return k+'='+(f[k]||'semua');}).join('; ')],[]].concat(P.kpi);
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ringk),'Ringkasan');
   P.forEach(function(x){ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([x.cols].concat(x.rows)),x.tajuk.replace(/[\\\/\?\*\[\]:]/g,'').slice(0,31));
-    if(x.sek){ var ss=[['Program','Tarikh','Sekolah menyertai']]; x.sek.forEach(function(sk,k){ sk.forEach(function(nm){ ss.push([x.rows[k][0],x.rows[k][1],nm]); }); }); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ss),'Sekolah Menyertai Program'); } });
+    if(x.sek){ var ss=[['Program','Tarikh','Sekolah menyertai']]; x.sek.forEach(function(sk,k){ sk.forEach(function(nm){ ss.push([x.rows[k][0],x.rows[k][1],nm]); }); }); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ss),'Sekolah Menyertai Program'); }
+    if(x.flat) XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Program','Tarikh','Peringkat','Kategori','Tempat','Sekolah','Murid','Guru']].concat(x.flat)),'Senarai Pemenang'); });
   XLSX.writeFile(wb,'Analisis_UPBM_Subis_'+_an.tahun+'.xlsx');
 }
 // Spesifikasi dokumen untuk modul Laporan (tab Daerah): ringkasan + pivot utama
