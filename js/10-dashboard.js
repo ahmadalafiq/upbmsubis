@@ -1,50 +1,6 @@
 // == PAGE 3 — DASHBOARD ================================
 // 3-phase progressive render: stats → rankings → charts+table
-// Cetak ringkasan dashboard (stat kad + jadual program sahaja)
-function printDashRingkasan(){
-  var pgEl=document.getElementById('pg-dashboard');
-  if(!pgEl){toast('Tiada data dashboard','er');return;}
-  // Bina window cetak
-  var stats=document.querySelector('.sgrid');
-  var progTbl=document.getElementById('prog-tbl-wrap');
-  var ts=document.getElementById('dash-ts');
-  var statsHTML=stats?stats.outerHTML:'';
-  var tblHTML=progTbl?progTbl.outerHTML:'';
-  var tsText=ts?ts.textContent:'';
-  var now=new Date().toLocaleDateString('ms-MY',{day:'2-digit',month:'long',year:'numeric'});
-  var w=window.open('','_blank');
-  if(!w){toast('Sila benarkan popup untuk cetak','er');return;}
-  w.document.write('<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8">'
-    +'<title>Ringkasan Dashboard UPBM SUBIS</title>'
-    +'<style>body{font-family:Arial,sans-serif;font-size:12px;color:#222;padding:1.5rem;}'
-    +'.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:1rem;}'
-    +'.sc{background:#f9f9f9;border:1px solid #ddd;border-radius:8px;padding:.6rem .8rem;display:flex;align-items:center;gap:.5rem;}'
-    +'.sico{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.8rem;}'
-    +'.snum{font-size:1.4rem;font-weight:900;color:#222;line-height:1;}'
-    +'.slbl{font-size:.55rem;font-weight:600;color:#888;text-transform:uppercase;margin-top:.1rem;}'
-    +'.ir{background:rgba(192,57,43,.09);}.ig{background:rgba(39,174,96,.08);}'
-    +'.ib{background:rgba(52,152,219,.08);}.io{background:rgba(230,126,34,.08);}'
-    +'table{width:100%;border-collapse:collapse;font-size:11px;margin-top:1rem;}'
-    +'thead th{background:#c0392b;color:#fff;padding:.4rem .5rem;text-align:left;font-size:10px;text-transform:uppercase;}'
-    +'tbody tr{border-bottom:1px solid #eee;}'
-    +'tbody td{padding:.35rem .5rem;color:#555;}'
-    +'.ptbl-status{display:inline-block;padding:.1rem .4rem;border-radius:10px;font-size:9px;font-weight:700;}'
-    +'.s-aktif{background:rgba(39,174,96,.1);color:#1e8449;}.s-draft{background:#fef9e7;color:#b7770d;}.s-tutup{background:#fdf2f2;color:#c0392b;}'
-    +'h1{font-size:14px;font-weight:900;margin-bottom:.2rem;}'
-    +'.btn-fs,.ch-fs-btn,.cbtn,.btn{display:none!important;}'
-    +'@media print{body{padding:0;}.no-print{display:none!important;}}'
-    +'</style></head><body>'
-    +'<div style="text-align:center;border-bottom:2px solid #c0392b;padding-bottom:.7rem;margin-bottom:.8rem;">'
-    +'<h1>UPBM SUBIS — Ringkasan Dashboard</h1>'
-    +'<div style="font-size:10px;color:#888;">'+now+(tsText?' &nbsp;|&nbsp; '+tsText:'')+'</div></div>'
-    +statsHTML
-    +'<h2 style="font-size:12px;font-weight:800;margin:.8rem 0 .3rem;border-left:3px solid #c0392b;padding-left:.5rem;">SENARAI PROGRAM</h2>'
-    +tblHTML
-    +'</body></html>');
-  w.document.close();
-  w.focus();
-  setTimeout(function(){w.print();},400);
-}
+// (Butang "Cetak Ringkasan" dibuang 1 Dis 2026 — guna 📄 LAPORAN › Daerah dalam Penjana Laporan)
 
 // Toggle expandable sections dalam dashboard
 function _togDashSection(bodyId, btnId){
