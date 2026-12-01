@@ -5,7 +5,7 @@
 // Data: _aPg (program) & _aP (penyertaan) yang dimuat oleh loadProgs / loadProgsForPeny; status sekolah sendiri: RPC semakan_selepas_login.
 var _ph = {
   view: 'baru',
-  pengelola: {root:'ph-pengelola', f:{q:'', tab:'AKTIF', bidang:'', bulan:'', per:'', sas:'', isih:'tarikh'}, sel:'', n:25, rows:[]},
+  pengelola: {root:'ph-pengelola', f:{q:'', tab:'AKTIF', bidang:'', bulan:'', per:'', sas:'', rekod:'', isih:'tarikh'}, sel:'', n:25, rows:[]},
   peserta:   {root:'ph-peserta',   f:{q:'', tab:'',      bidang:'', bulan:'', per:'', sas:'', isih:'tarikh'}, sel:'', n:25, auto:true, rows:[]},
   tugas: null, tugasMuat: false, dimuat: false
 };
@@ -29,17 +29,24 @@ function _phStats(){
   var map={}, own=_phOwn();
   (typeof _aP!=='undefined'?_aP:[]).forEach(function(x){
     var pid=x['Program ID']; if(!pid) return;
-    var s=map[pid]||(map[pid]={sek:{},pes:{},guru:{},own:0,sekN:{}});
+    var s=map[pid]||(map[pid]={sek:{},pes:{},guru:{},own:0,sekN:{},py:0,pc:0});
+    s.py++;
     var ks=x['Kod Sekolah']; if(ks){ s.sek[ks]=1; if(!s.sekN[ks]) s.sekN[ks]={nama:x['Nama Sekolah']||ks,pes:{},guru:{}}; }
     var gk=x['No KP Guru']||x['Nama Guru']; if(gk&&x['Nama Guru']){ s.guru[gk]=1; if(ks) s.sekN[ks].guru[gk]=1; }
     var pk=x['No KP Peserta']||x['Nama Peserta'], kat=x['Kategori Penyertaan']||'';
     if(pk&&x['Nama Peserta']&&kat&&kat!=='GURU'){ s.pes[pk]=1; if(ks) s.sekN[ks].pes[pk]=1; }
     if(own && String(ks||'').toUpperCase()===own) s.own++;
   });
+  // bilangan rekod pencapaian per program (untuk penapis "Tiada pencapaian")
+  (typeof _aPnc!=='undefined'&&_aPnc?_aPnc:[]).forEach(function(x){
+    var pid=x&&x['Program ID']; if(!pid) return;
+    var s=map[pid]||(map[pid]={sek:{},pes:{},guru:{},own:0,sekN:{},py:0,pc:0});
+    s.pc++;
+  });
   return map;
 }
 function _phInfo(p,S){
-  var s=S[p['ID']]||{sek:{},pes:{},guru:{},own:0,sekN:{}};
+  var s=S[p['ID']]||{sek:{},pes:{},guru:{},own:0,sekN:{},py:0,pc:0};
   var rows=(typeof _aP!=='undefined'?_aP:[]).filter(function(x){return x['Program ID']===p['ID'];});
   var asing=[]; try{ asing=_getKatAsing(_progKatList(p),rows)||[]; }catch(e){}
   var hari=_phHari(p), issues=[];
@@ -47,7 +54,7 @@ function _phInfo(p,S){
   if(asing.length) issues.push('Kategori penyertaan tidak sepadan: '+asing.join(', '));
   if(p['Status']==='AKTIF' && hari!==null && hari<0) issues.push('Tarikh sudah lepas — pertimbang tutup program');
   var ownK=_phOwn(), sasOk2=(!ownK||_phRole()==='admin'||typeof sasOk!=='function')?true:sasOk(ownK,p['Sasaran']);
-  return {sek:Object.keys(s.sek).length, pes:Object.keys(s.pes).length, guru:Object.keys(s.guru).length, own:s.own, sekN:s.sekN, hari:hari, issues:issues, asing:asing, sasOk:sasOk2};
+  return {sek:Object.keys(s.sek).length, pes:Object.keys(s.pes).length, guru:Object.keys(s.guru).length, own:s.own, sekN:s.sekN, py:s.py||0, pc:s.pc||0, hari:hari, issues:issues, asing:asing, sasOk:sasOk2};
 }
 
 // -- Status penyertaan sekolah sendiri (guru/PKK) ------------------------------------------------
@@ -84,6 +91,9 @@ function _phLulus(p,info,st,m){
   if(f.per && p['Peringkat']!==f.per) return false;
   if(f.sas && String(p['Sasaran']||'SR,SM').indexOf(f.sas)<0) return false;
   if(f.bulan && _phBulanKey(p)!==f.bulan) return false;
+  // Rekod: tiada penyertaan langsung / ada penyertaan tetapi belum ada pencapaian (kecuali bertanda "Hanya Penyertaan")
+  if(f.rekod==='TIADA_PY' && info.py>0) return false;
+  if(f.rekod==='TIADA_PC' && (info.py===0 || info.pc>0 || p['Hanya Penyertaan']===true)) return false;
   var tab=f.tab;
   if(m==='pengelola'){
     if(tab==='PERLU') return info.issues.length>0;
@@ -133,10 +143,10 @@ function _phAktif(m){ var r=document.getElementById(_ph[m].root); var pg=r&&r.cl
 function _phSig(m){
   var ps=_phProgs(), h=ps.length+'|';
   for(var i=0;i<ps.length;i++){ var p=ps[i]; h+=p['ID']+':'+p['Status']+':'+p['Tarikh']+':'+p['Sasaran']+':'+p['Nama Program']+';'; }
-  var ap=(typeof _aP!=='undefined'?_aP:[]);
+  var ap=(typeof _aP!=='undefined'?_aP:[]), apc=(typeof _aPnc!=='undefined'&&_aPnc?_aPnc.length:0);
   var tg=_ph.tugas?(Object.keys(_ph.tugas.tg||{}).join(',')+'/'+Object.keys(_ph.tugas.tl||{}).join(',')):'-';
   var d=_phDraf(); 
-  return h+'|'+ap.length+'|'+JSON.stringify(_ph[m].f)+'|'+_ph[m].n+'|'+tg+'|'+(d?d.selId:'')+'|'+_phOwn()+'|'+_phRole()+'|'+_ph.view+'|'+(_ph.dimuat?1:0);
+  return h+'|'+ap.length+'/'+apc+'|'+JSON.stringify(_ph[m].f)+'|'+_ph[m].n+'|'+tg+'|'+(d?d.selId:'')+'|'+_phOwn()+'|'+_phRole()+'|'+_ph.view+'|'+(_ph.dimuat?1:0);
 }
 function phRender(m,paksa){
   if(!m){ ['pengelola','peserta'].forEach(function(k){ if(_phAktif(k)) phRender(k,paksa); }); return; }
@@ -174,6 +184,9 @@ function phRender(m,paksa){
     +'<select onchange="phSet(\''+m+'\',\'per\',this.value)" aria-label="Peringkat">'+opt(Object.keys(per).sort(function(x,y){var o=['SEKOLAH','DAERAH','BAHAGIAN','NEGERI','KEBANGSAAN','ANTARABANGSA'],i=o.indexOf(x),j=o.indexOf(y);return (i<0?99:i)-(j<0?99:j)||String(x).localeCompare(y);}).map(function(v){return [v,v];}),f.per,'Semua peringkat')+'</select>'
     +'<select onchange="phSet(\''+m+'\',\'sas\',this.value)" aria-label="Sasaran sekolah"><option value="">Semua sasaran</option><option value="SR"'+(f.sas==="SR"?" selected":"")+'>Sekolah Rendah (SR)</option><option value="SM"'+(f.sas==="SM"?" selected":"")+'>Sekolah Menengah (SM)</option></select>'
     +'<select onchange="phSet(\''+m+'\',\'bulan\',this.value)" aria-label="Bulan">'+opt(bk,f.bulan,'Semua bulan')+'</select>'
+    +(m==='pengelola'?(function(){ var sv=f.rekod; f.rekod=''; var asas=all.filter(function(x){ return _phLulus(x.p,x.i,x.st,m); }); f.rekod=sv;
+        var c=function(fn){ return asas.filter(fn).length; };
+        return '<select onchange="phSet(\''+m+'\',\'rekod\',this.value)" aria-label="Rekod penyertaan / pencapaian" title="Tapis program mengikut rekod penyertaan atau pencapaian">'+[['','Semua rekod'],['TIADA_PY','Tiada penyertaan ('+c(function(x){return x.i.py===0;})+')'],['TIADA_PC','Tiada pencapaian ('+c(function(x){return x.i.py>0&&x.i.pc===0&&x.p['Hanya Penyertaan']!==true;})+')']].map(function(o){return '<option value="'+o[0]+'"'+((f.rekod||'')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'; })():'')
     +'<select onchange="phSet(\''+m+'\',\'isih\',this.value)" aria-label="Isih">'+[['tarikh','Isih: Tarikh terdekat'],['baharu','Isih: Terbaru'],['nama','Isih: Nama'],['ramai','Isih: Peserta terbanyak']].map(function(o){return '<option value="'+o[0]+'"'+(f.isih===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';
   // senarai
   var rows=all.filter(function(x){ return _phLulus(x.p,x.i,x.st,m); }).sort(function(a,b){ return _phIsih(a,b,m); });
