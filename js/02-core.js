@@ -219,7 +219,10 @@ function run(fn,payload){
   // Suntik maklumat pemanggil untuk semakan sisi server pada fungsi tulis
   if(_WRITE_FNS[fn] && _sesi){
     payload = payload || {};
-    if(_sesi.role === 'admin' && !_sesi.kodSekolah){
+    // Guna peranan SEBENAR (admin yang sedang 'tukar peranan paparan' kekal admin di pelayan)
+    var _rSbnr = _sesi.roleAsal || _sesi.role;
+    var _kSbnr = _sesi.roleAsal ? _sesi.kodSekolahAsal : _sesi.kodSekolah;
+    if(_rSbnr === 'admin' && !_kSbnr){
       payload.callerIsAdmin = true;
     } else {
       payload.callerNoKP = _sesi.noKP || '';

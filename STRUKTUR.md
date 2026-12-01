@@ -50,6 +50,7 @@ Dipecahkan daripada satu fail 600 KB (16 Nov 2026, tag git `pra-pecah` = versi a
 | `26-modal-kerja` | modal kerja (DATA/Rumusan/Edit/Daftar-Edit Penyertaan/Daftar Program): tukar KANDUNGAN, bukan modal (tiada kelip, kiraan & kunci skrol dikekalkan) | modal kerja, ws-swap |
 | `27-sasaran` | Sasaran SR/SM bagi program: kotak, `sasOk`, penapis sekolah penyertaan | sasaran SR SM |
 | `28-penyertaan-ringkas` | borang penyertaan: bar kemajuan melekat (guru/peserta/isu + lompat), jadual peserta (css/07-penyertaan.css), tampal terus daripada Excel | kemajuan penyertaan, tampal excel |
+| `34-tukar-peranan` | ADMIN: "Lihat sebagai" Guru / PKK / Admin (pratonton). Ubah `_sesi.role` + sekolah di pelayar sahaja; peranan sebenar dalam `_sesi.roleAsal` (token kekal admin). Jalur pratonton + butang Kembali ke Admin | tukar peranan, lihat sebagai |
 | `laporan-sekolah.js` | Laporan Sekolah + perbandingan sesi (dimuat terakhir; kekal di akar) | laporan |
 
 **Dashboard merentas 3 fail:** `10` (data/skor), `13` (rebuild/penapis), `17` (kad statistik, carta, penapis lanjutan).

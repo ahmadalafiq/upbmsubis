@@ -169,6 +169,12 @@ async function _mulakanSesi(data){
     token:       data.token||'',
     loginTime:   Date.now()
   };
+  // Tukar peranan paparan (admin sahaja): kekalkan peranan & sekolah SEBENAR merentas muat semula
+  if(data.roleAsal==='admin' && data.roleAsal!==data.role){
+    _sesi.roleAsal = data.roleAsal;
+    _sesi.kodSekolahAsal = data.kodSekolahAsal||'';
+    _sesi.namaSekolahAsal = data.namaSekolahAsal||'';
+  }
   // Simpan dalam sessionStorage (mungkin belum ada token lagi jika data.token kosong)
   try{ sessionStorage.setItem('upbm_sesi', JSON.stringify(_sesi)); }catch(e){}
 
@@ -221,6 +227,7 @@ async function _mulakanSesi(data){
 
   // Tunjuk/sembunyikan tab mengikut role
   _applyRoleUI();
+  if(typeof _tpSegarUI==='function') _tpSegarUI();
 
   // Default view mengikut peranan — tidak bergantung pada tab aktif sesi sebelumnya
   // (mengelakkan paparan sisa cth. tab AKAUN admin masih terpapar bila guru log masuk)
@@ -303,6 +310,7 @@ function _applyRoleUI(){
   var isPKK   = _sesi.role==='pkk';
   // Tab Akaun — Admin sahaja
   document.getElementById('nt-akaun').style.display = isAdmin ? '' : 'none';
+  var _bnAk = document.getElementById('bnav-akaun'); if(_bnAk) _bnAk.style.display = isAdmin ? 'flex' : 'none';
   var _ntGA = document.getElementById('nt-grp-admin'); if(_ntGA) _ntGA.style.display = isAdmin ? '' : 'none';
   var _ntAn = document.getElementById('nt-analisis'); if(_ntAn) _ntAn.style.display = isAdmin ? '' : 'none';
   var _bnAn = document.getElementById('bnav-analisis'); if(_bnAn) _bnAn.style.display = isAdmin ? 'flex' : 'none';
