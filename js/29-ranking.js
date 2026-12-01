@@ -1,7 +1,7 @@
 // == ENJIN RANKING BERKONGSI (Dashboard, Anugerah, Laporan) =====================
 // Satu sumber kebenaran untuk Sekolah / Guru / Murid.
 // Skor = markah PENCAPAIAN (JADUAL 6; kedudukan terbaik bagi setiap program+kategori; keputusan berkumpulan dikira sekali)
-//      + kredit PELIBATAN hanya bagi program yang entiti itu ada pencapaian.
+//      + kredit PELIBATAN bagi program yang entiti itu ada pencapaian, ATAU program bertanda "Hanya Penyertaan" (tiada sekolah mendapat tempat).
 // Seri: kredit pelibatan semua program -> bil. tempat pertama -> nama.
 // Entiti tanpa pencapaian disusun selepas yang ada pencapaian (ikut pelibatan). Semua sekolah dalam _SEKOLAH_STATIK disenaraikan.
 var RK_ENT = {sek:'Sekolah', guru:'Guru', pes:'Murid'};
@@ -34,8 +34,8 @@ function _rkDir(pc,py){
 
 // skop: 'TERAS' (aktiviti teras sahaja) | 'SEMUA' (teras + aktiviti luar)
 function rkKiraSemua(skop,pc,py,pg){
-  var progPer={}, luar={};
-  (pg||[]).forEach(function(p){ progPer[p['ID']]=String(p['Peringkat']||'SEKOLAH').toUpperCase(); if(p['Aktiviti Luar']===true) luar[p['ID']]=1; });
+  var progPer={}, luar={}, hp={};
+  (pg||[]).forEach(function(p){ progPer[p['ID']]=String(p['Peringkat']||'SEKOLAH').toUpperCase(); if(p['Aktiviti Luar']===true) luar[p['ID']]=1; if(p['Hanya Penyertaan']===true) hp[p['ID']]=1; });
   var teras=(skop!=='SEMUA');
   function dalam(id){ return !(teras && luar[id]); }
   var dir=_rkDir(pc,py);
@@ -125,7 +125,7 @@ function rkKiraSemua(skop,pc,py,pg){
       e.pelPencProg=0; e.pelPenc=0; e.pelAll=0; e.nProg=0;
       Object.keys(e.pelProg).forEach(function(pid){
         var p=e.pelProg[pid]; e.pelAll+=p.pts; e.nProg++;
-        var kira=!!e.prog[pid]; if(kira){ e.pelPenc+=p.pts; e.pelPencProg++; }
+        var kira=!!(e.prog[pid]||hp[pid]); if(kira){ e.pelPenc+=p.pts; e.pelPencProg++; }
         e.detail.push({src:'pel',progId:pid,prog:p.prog,per:p.per,tempat:'PELIBATAN I',kat:p.kat,pts:p.pts,luar:p.luar,kira:kira,sek:p.sek});
       });
       Object.keys(e.prog).forEach(function(pid){ if(!e.pelProg[pid]) e.nProg++; });

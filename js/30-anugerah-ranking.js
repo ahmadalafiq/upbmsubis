@@ -82,7 +82,7 @@ async function agRkRender(ent){
       +'<td class="c">'+x.penc+'</td><td class="c">'+(x.hasPenc?x.pelPenc:'<span title="Tidak dikira: tiada pencapaian">('+x.pelAll+')</span>')+'</td><td class="c"><b>'+(x.hasPenc?x.skor:x.pelAll)+'</b></td>'
       +'<td class="c hm">'+x.t1+'</td><td class="c">'+x.nPenc+'</td><td class="c hm">'+x.nProg+'</td></tr>';
   });
-  h+='</tbody></table></div><div class="rk-nota">'+rows.length+' '+RK_ENT[ent].toLowerCase()+' · * kredit pelibatan hanya dikira bagi program yang ada pencapaian; nilai dalam kurungan = pelibatan sahaja (tiada pencapaian). Klik nama untuk melihat data penilaian.</div>';
+  h+='</tbody></table></div><div class="rk-nota">'+rows.length+' '+RK_ENT[ent].toLowerCase()+' · * kredit pelibatan dikira bagi program yang ada pencapaian atau program "Hanya Penyertaan"; nilai dalam kurungan = pelibatan sahaja (tiada pencapaian). Klik nama untuk melihat data penilaian.</div>';
   host.innerHTML=h;
   if(_ag.rk.q){ var q=document.getElementById('ag-rk-q'); if(q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); } }
 }
@@ -97,7 +97,7 @@ function _agGrafikPenilaian(){
   var aliran='<div class="agv-flow">'
     +[['1','Pencapaian','Tempat 1–5 bagi setiap program + kategori (berkumpulan dikira sekali)'],
       ['2','Mata JADUAL 6','Ikut peringkat & tempat, cth. Tempat 1 Daerah = '+P('DAERAH','TEMPAT PERTAMA')],
-      ['3','+ Kredit pelibatan','Hanya bagi program yang <b>ada pencapaian</b>'],
+      ['3','+ Kredit pelibatan','Bagi program yang <b>ada pencapaian</b>, atau program <b>Hanya Penyertaan</b> (tiada sekolah mendapat tempat)'],
       ['4','Skor & susunan','Ada pencapaian dahulu; seri → pelibatan semua → Tempat 1 → nama']]
       .map(function(x,i){ return (i?'<div class="agv-arrow" aria-hidden="true">➜</div>':'')+'<div class="agv-step"><span class="agv-n">'+x[0]+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small></div>'; }).join('')
     +'</div>';
@@ -140,7 +140,7 @@ function _agGrafikRubrik(){
 function agPeraturan(){
   var h='<div class="ag-ket">'+_agGrafikPenilaian()+'<h4>Bagaimana kedudukan dinilai</h4><ol>'
     +'<li><b>Pencapaian dahulu.</b> Hanya yang <b>ada tempat</b> (pencapaian) disusun mengikut skor; yang tiada pencapaian disenaraikan selepasnya mengikut pelibatan.</li>'
-    +'<li><b>Skor</b> = markah pencapaian (JADUAL 6, kedudukan terbaik bagi setiap program + kategori; keputusan berkumpulan dikira sekali) + kredit pelibatan <u>hanya bagi program yang ada pencapaian</u>.</li>'
+    +'<li><b>Skor</b> = markah pencapaian (JADUAL 6, kedudukan terbaik bagi setiap program + kategori; keputusan berkumpulan dikira sekali) + kredit pelibatan <u>bagi program yang ada pencapaian</u>, atau program bertanda <b>Hanya Penyertaan</b> (tiada sekolah mendapat tempat).</li>'
     +'<li><b>Seri</b> dipecahkan oleh: jumlah pelibatan semua program → bilangan tempat pertama → nama.</li>'
     +'<li><b>Guru</b> dikreditkan penuh bagi setiap pencapaian yang dibimbing (nama dipecah satu demi satu). Nama dikenal pasti melalui No. KP; jika tiada, nama + sekolah.</li>'
     +'<li><b>Aktiviti:</b> “Teras” tidak termasuk aktiviti luar; “Keseluruhan/Teras + Luar” menambah aktiviti luar (pelibatan luar ikut dasar semasa).</li>'
@@ -164,7 +164,7 @@ function agButiran(e,ent){
   h+=pel.length?'<div class="tw"><table class="ag-tbl"><thead><tr><th>Program</th><th>Peringkat</th><th class="c">Kredit</th><th class="c">Dikira dalam skor?</th></tr></thead><tbody>'
     +pel.map(function(d){ return '<tr class="'+(d.kira?'':'ag-pel')+'"><td>'+esc(d.prog)+(d.luar?' <span class="ag-lencana">LUAR</span>':'')+'</td><td>'+esc(d.per||'—')+'</td><td class="c">'+d.pts+'</td><td class="c">'+(d.kira?'✔ ya (ada pencapaian)':'— tidak (digunakan hanya untuk seri)')+'</td></tr>'; }).join('')
     +'</tbody></table></div>':'<div class="rk-nota">Tiada rekod pelibatan.</div>';
-  h+='<div class="rk-nota">* Kredit pelibatan dikira hanya bagi program yang ada pencapaian. Seri: pelibatan semua program → tempat pertama.</div></div>';
+  h+='<div class="rk-nota">* Kredit pelibatan dikira bagi program yang ada pencapaian atau program "Hanya Penyertaan". Seri: pelibatan semua program → tempat pertama.</div></div>';
   document.getElementById('ag-det-tit').textContent=(ent==='sek'?'🏫 ':ent==='guru'?'👩‍🏫 ':'🎓 ')+'DATA PENILAIAN';
   document.getElementById('ag-det-body').innerHTML=h; openMo('mo-ag-det');
 }
