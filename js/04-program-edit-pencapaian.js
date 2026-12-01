@@ -61,7 +61,8 @@ async function saveEdit(){
       catch(e3){ toast('Program disimpan, tetapi senarai sekolah gagal dikemaskini: '+e3.message,'er'); }
       _editSaved = true;
       cBust();
-      await loadProgs(true);
+      // Muat semula senyap: tidak kosongkan senarai di belakang modal (elak halaman memendek & modal bergegar)
+      await loadProgs(true, true);
       // Kemas butang simpan
       var simpanBtn = document.getElementById('btn-edit-simpan');
       if(simpanBtn){ simpanBtn.textContent='✓ DISIMPAN'; simpanBtn.style.background='#27ae60'; simpanBtn.disabled=true; }
