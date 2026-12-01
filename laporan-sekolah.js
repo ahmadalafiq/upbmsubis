@@ -1740,7 +1740,7 @@
       t: 'table', cols: [{ h: 'Petunjuk', w: 4 }, { h: 'Nilai', w: 1.5, a: 'c' }, { h: 'Petunjuk', w: 4 }, { h: 'Nilai', w: 1.5, a: 'c' }], rows: [
         ['Program disertai', e.nProg, 'Tempat dimenangi (unit)', e.nPenc],
         ['Markah pencapaian', e.penc, 'Tempat pertama', e.t1],
-        ['Kredit pelibatan (program ada pencapaian)', e.pelPenc, 'Pelibatan semua program', e.pelAll],
+        ['Kredit pelibatan (program ada pencapaian / Hanya Penyertaan)', e.pelPenc, 'Pelibatan semua program', e.pelAll],
         ['JUMLAH SKOR', e.skor, 'Kedudukan', pos ? ('#' + pos.kedudukan + (e.hasPenc ? ' daripada ' + nPenc + ' (ada pencapaian)' : ' (tiada pencapaian)')) : '—']
       ]
     });
