@@ -119,15 +119,15 @@ function anBina(T){
 
   // Tindakan: program tiada penyertaan / tiada pencapaian
   var tp=pg.filter(function(p){return !Object.keys(progSek[p['ID']]||{}).length;});
-  var tc=pg.filter(function(p){return Object.keys(progSek[p['ID']]||{}).length&&!progPc[p['ID']];});
-  out.push({id:'tindakan',tajuk:'Perlu Tindakan',nota:'Program tanpa penyertaan, atau ada penyertaan tetapi belum direkod pencapaian.',cols:['Program','Bidang','Peringkat','Tarikh','Isu'],
+  var tc=pg.filter(function(p){return Object.keys(progSek[p['ID']]||{}).length&&!progPc[p['ID']]&&p['Hanya Penyertaan']!==true;});
+  out.push({id:'tindakan',tajuk:'Perlu Tindakan',nota:'Program tanpa penyertaan, atau ada penyertaan tetapi belum direkod pencapaian. Program bertanda "Hanya Penyertaan" (tiada sekolah mendapat tempat) tidak disenaraikan.',cols:['Program','Bidang','Peringkat','Tarikh','Isu'],
     rows:tp.map(function(p){return [p['Nama Program'],p['Bidang'],p['Peringkat'],fd(p['Tarikh']),'Tiada penyertaan'];}).concat(tc.map(function(p){return [p['Nama Program'],p['Bidang'],p['Peringkat'],fd(p['Tarikh']),'Belum ada pencapaian'];}))});
   out.push({id:'belum',tajuk:'Sekolah Belum Menyertai ('+belum.length+')',nota:'Sekolah yang tiada rekod penyertaan atau pencapaian dalam penapis semasa.',cols:['Sekolah','Jenis'],rows:belum.sort().map(function(n){return [n,_jenisSekolah(n)];})});
 
   var uSek=Object.keys(sekAda).length, uPes={}, uGuru={};
   py.forEach(function(r){ if(r['Nama Peserta']) uPes[_anPes(r)]=1; _rkPecahGuru(r['Nama Guru'],r['No KP Guru']).forEach(function(g){uGuru[g.kp||_anU(g.nama)]=1;}); });
   var jaya=pg.filter(function(p){return progPc[p['ID']];}).length, t1=pc.filter(function(r){return _tempatRank(r['Tempat'])===1;}).length;
-  out.kpi=[['Program',pg.length],['Sekolah menyertai',uSek+' / '+semua.length],['Liputan sekolah',_anPct(uSek,semua.length)],['Murid unik',Object.keys(uPes).length],['Guru unik',Object.keys(uGuru).length],['Tempat dimenangi',pc.length],['Tempat pertama',t1],['Kadar kemenjadian*',_anPct(jaya,pg.length)]];
+  out.kpi=[['Program',pg.length],['Sekolah menyertai',uSek+' / '+semua.length],['Liputan sekolah',_anPct(uSek,semua.length)],['Murid unik',Object.keys(uPes).length],['Guru unik',Object.keys(uGuru).length],['Tempat dimenangi',pc.length],['Tempat pertama',t1],['Hanya penyertaan',pg.filter(function(p){return p['Hanya Penyertaan']===true&&!progPc[p['ID']];}).length],['Kadar kemenjadian*',_anPct(jaya,pg.length)]];
   return out;
 }
 
@@ -162,7 +162,7 @@ function anRender(){
     +_anSel('bulan','Bulan',[['','Semua']].concat(AN_BULAN.map(function(b,i){return [String(i+1),b];})),f.bulan)
     +'<div class="an-act"><button type="button" class="btn bs bsm" onclick="anReset()">↺ Set semula</button><button type="button" class="btn bp bsm" onclick="anEksport()">⬇ Eksport Excel (pivot)</button><button type="button" class="btn bs bsm" onclick="anMuatSemula()">⟳ Muat semula</button></div></div></div>';
   h+='<div class="an-kpi">'+P.kpi.map(function(k){return '<div class="an-k"><b>'+esc(k[1])+'</b><span>'+esc(k[0])+'</span></div>';}).join('')+'</div>';
-  h+='<div class="rk-nota" style="margin:-.2rem 0 .6rem;">* Kadar kemenjadian = peratus program yang ada sekurang-kurangnya satu pencapaian (tempat). Program DRAFT tidak dikira.</div>';
+  h+='<div class="rk-nota" style="margin:-.2rem 0 .6rem;">* Kadar kemenjadian = peratus program yang ada sekurang-kurangnya satu pencapaian (tempat). Program DRAFT tidak dikira. Program "Hanya Penyertaan" dikira sebagai program tanpa pencapaian.</div>';
   h+='<div class="an-grid">'+P.map(_anJadual).join('')+'</div>';
   host.innerHTML=h; _an.pivot=P;
 }
@@ -189,6 +189,6 @@ function anSpec(data,tahun,f){
     if(x.nota) S.push({t:'note',text:x.nota});
     S.push({t:'table',cols:x.cols.map(function(c,i){return {h:c,w:i?1.5:(x.id==='tindakan'||x.id==='belum'?5:3),a:i?'c':'l'};}),rows:x.rows.length?x.rows:[x.cols.map(function(_,i){return i?'':'Tiada data';})]});
   });
-  S.push({t:'note',text:'* Kadar kemenjadian = peratus program yang ada sekurang-kurangnya satu pencapaian. Aktiviti teras sahaja; program DRAFT tidak dikira.'});
+  S.push({t:'note',text:'* Kadar kemenjadian = peratus program yang ada sekurang-kurangnya satu pencapaian. Aktiviti teras sahaja; program DRAFT tidak dikira. Program "Hanya Penyertaan" dikira sebagai program tanpa pencapaian.'});
   return S;
 }

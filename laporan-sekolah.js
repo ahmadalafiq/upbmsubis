@@ -869,7 +869,7 @@
     var sekKeys = Object.keys(sek).sort();
 
     var S = [{ t: 'title', title: 'LAPORAN PROGRAM', sub: [p['Nama Program'] || '—', 'Peringkat: ' + (p['Peringkat'] || '—') + '   |   Bidang: ' + (p['Bidang'] || '—') + '   |   Tahun: ' + tahun] }];
-    S.push({ t: 'kpi', items: [{ l: 'Sekolah hadir', v: sekKeys.length }, { l: 'Liputan sasaran', v: pct(hadirSas, sasaran.length) }, { l: 'Murid', v: nM }, { l: 'Guru', v: n(gAll) }, { l: 'Kedudukan direkod', v: pc.length }] });
+    S.push({ t: 'kpi', items: [{ l: 'Sekolah hadir', v: sekKeys.length }, { l: 'Liputan sasaran', v: pct(hadirSas, sasaran.length) }, { l: 'Murid', v: nM }, { l: 'Guru', v: n(gAll) }, { l: 'Kedudukan direkod', v: pc.length || (p['Hanya Penyertaan'] === true ? 'Hanya penyertaan' : 0) }] });
     S.push({ t: 'sec', text: '1. Maklumat Program' });
     S.push({ t: 'table', cols: [{ h: 'Perkara', w: 3 }, { h: 'Maklumat', w: 7 }], rows: [
       ['Nama program', p['Nama Program'] || '—'], ['Pengelola', (p['Pengelola'] || '—') + (p['Kod Pengelola'] ? ' (' + p['Kod Pengelola'] + ')' : '')],
@@ -899,7 +899,7 @@
     var rowsK = pc.slice().sort(function (a, b) { return String(a['Kategori'] || '').localeCompare(String(b['Kategori'] || '')) || tempatRank(a['Tempat']) - tempatRank(b['Tempat']); })
       .map(function (r) { return [r['Kategori'] || '—', r['Tempat'], r['Nama Sekolah'] || '—', baris(r['Nama Peserta']) || '—', baris(r['Nama Guru']) || '—', r['Markah'] || 0]; });
     S.push(rowsK.length ? { t: 'table', cols: [{ h: 'Kategori', w: 2.2, a: 'c' }, { h: 'Tempat', w: 1.8, a: 'c' }, { h: 'Sekolah', w: 3.5 }, { h: 'Peserta', w: 3.2 }, { h: 'Guru', w: 2.6 }, { h: 'Markah', w: 1, a: 'c' }], rows: rowsK }
-      : { t: 'note', text: 'Keputusan (tempat) belum direkodkan bagi program ini.' });
+      : { t: 'note', text: p['Hanya Penyertaan'] === true ? 'Hanya penyertaan: tiada sekolah daripada daerah ini mendapat tempat dalam program ini.' : 'Keputusan (tempat) belum direkodkan bagi program ini.' });
 
     S.push({ t: 'sec', text: '5. Keterangkuman' });
     S.push({ t: 'table', cols: [{ h: 'Jantina', w: 3, a: 'c' }, { h: 'Murid', w: 1.5, a: 'c' }, { h: 'Guru', w: 1.5, a: 'c' }], rows: [
