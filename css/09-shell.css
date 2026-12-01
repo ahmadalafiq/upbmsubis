@@ -118,3 +118,30 @@ html[data-tema="gelap"] :is(.dash-filter-bar *){border-color:var(--g3);}
   body.sb-kecil nav .nav-logout{padding:.4rem 0;}
   body.sb-kecil nav .tema-btn{position:static;margin:.5rem auto;display:block;}
 }
+
+/* == TUKAR PERANAN PAPARAN (admin) — js/34-tukar-peranan.js ============ */
+.nav-peranan{padding:.22rem .6rem;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:transparent;color:rgba(255,255,255,.8);font-size:.68rem;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap;}
+.nav-peranan:hover{background:rgba(255,255,255,.15);color:#fff;}
+.tp-pilihan{display:flex;flex-direction:column;gap:.4rem;}
+.tp-opt{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;padding:.55rem .7rem;border:1.5px solid var(--bd);border-radius:var(--r);background:var(--g1);color:var(--g9);cursor:pointer;font:inherit;}
+.tp-opt .lg-role-tag{min-width:3.6rem;text-align:center;}
+.tp-opt-d{font-size:.72rem;color:var(--g6);}
+.tp-opt.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(192,57,43,.15);}
+#tp-banner{position:fixed;left:50%;transform:translateX(-50%);top:.6rem;z-index:400;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 2rem);padding:.45rem .55rem .45rem .9rem;border-radius:999px;background:#7a4b00;color:#fff;font-size:.72rem;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);}
+#tp-banner b{text-transform:uppercase;}
+#tp-banner .tp-bnr-act{display:flex;gap:.3rem;}
+#tp-banner button{border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:999px;padding:.25rem .65rem;font-size:.68rem;font-weight:700;cursor:pointer;}
+#tp-banner button.tp-bnr-kembali{background:#fff;color:#7a4b00;border-color:#fff;}
+@media (min-width:1000px){
+  body.loggedin #tp-banner{left:calc(50% + var(--sb-w)/2);}
+  body.loggedin nav .nav-peranan{width:100%;padding:.4rem;border-radius:8px;text-align:center;}
+  body.sb-kecil nav .nav-peranan .nt-t{display:none!important;}
+  body.sb-kecil nav .nav-peranan{padding:.4rem 0;}
+}
+@media (max-width:640px){
+  body.loggedin #tp-banner{top:calc(60px + env(safe-area-inset-top,0px));border-radius:14px;font-size:.66rem;padding:.4rem .5rem .4rem .75rem;width:max-content;}
+}
+@media (max-width:640px){
+  #nav-user-wrap .nav-peranan{width:36px;height:36px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+  #nav-user-wrap .nav-peranan .nt-t{display:none;}
+}
