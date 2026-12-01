@@ -89,6 +89,41 @@ async function saveEdit(){
   }catch(e){ toast('Ralat: '+e.message,'er'); }
   finally{ hideOv(); }
 }
+// == "Hanya Penyertaan": program selesai tetapi TIADA sekolah mendapat tempat (bukan "belum diisi") ==
+function _pcProgSemasa(){
+  var id=(typeof eId!=='undefined')?eId:'';
+  return (_aPg||[]).concat(_allProg||[]).find(function(p){return p&&p['ID']===id;})||null;
+}
+function _pcHpHtml(){
+  var p=_pcProgSemasa(), on=!!(p&&p['Hanya Penyertaan']===true);
+  return '<label id="pc-hp-wrap" class="kat-chk" style="display:flex;align-items:flex-start;gap:.5rem;background:rgba(127,140,141,.08);border:1.5px dashed var(--g3);border-radius:var(--r);padding:.6rem .75rem;margin-bottom:.8rem;cursor:pointer;">'
+    +'<input type="checkbox" id="pc-hp" data-asal="'+(on?'1':'0')+'"'+(on?' checked':'')+' onchange="_pcHpTogol()" style="margin-top:.15rem;">'
+    +'<span><b style="font-size:.74rem;">HANYA PENYERTAAN</b><br><span style="font-size:.66rem;color:var(--g6);">Tiada sekolah mendapat tempat (pencapaian) bagi program ini. Program tidak lagi disenaraikan sebagai "Belum ada pencapaian".</span></span>'
+    +'</label>';
+}
+function _pcHpTogol(){
+  var cb=document.getElementById('pc-hp'), isi=document.getElementById('pc-isi');
+  if(isi) isi.style.display=(cb&&cb.checked)?'none':'';
+}
+function _pcHpTanda(id,nilai){
+  (_aPg||[]).concat(_allProg||[]).forEach(function(p){ if(p&&p['ID']===id) p['Hanya Penyertaan']=nilai; });
+  var cb=document.getElementById('pc-hp'); if(cb) cb.setAttribute('data-asal',nilai?'1':'0');
+}
+async function _pcSimpanHp(nilai){
+  showOv(nilai?'MENANDA HANYA PENYERTAAN...':'MEMBUANG LABEL...');
+  try{
+    var r=await run('tetapkanHanyaPenyertaanGS',{programId:eId,nilai:nilai});
+    if(r&&r.ok){
+      _pcHpTanda(eId,nilai);
+      if(nilai){ _pcPnc=[]; _aPnc=(_aPnc||[]).filter(function(e){return e['Program ID']!==eId;}); }
+      toast(nilai?'Program ditanda HANYA PENYERTAAN ✓':'Label Hanya Penyertaan dibuang ✓','ok');
+      cBust();
+      if(nilai&&typeof renderPcForm==='function') renderPcForm(_pcPny||[],[],(_pcKatList||[]).join(','));
+    } else toast((r&&r.msg)||'Ralat','er');
+  }catch(e){ toast('Ralat: '+e.message,'er'); }
+  finally{ hideOv(); }
+}
+
 function renderPcForm(pny,pnc,katRaw){
   _pps={};_gps={};
   pny.forEach(function(p){
@@ -304,7 +339,8 @@ function renderPcForm(pny,pnc,katRaw){
       +_belumSen.map(function(n){return esc(n);}).join(', ')
       +'.<br>Sekolah ini tersenarai dalam pilihan SEKOLAH, tetapi peserta &amp; guru hanya muncul selepas guru/PKK sekolah itu mendaftar penyertaan bagi program ini.</div>'+html;
   }
-  document.getElementById('pc-form').innerHTML=html;
+  document.getElementById('pc-form').innerHTML=_pcHpHtml()+'<div id="pc-isi">'+html+'</div>';
+  _pcHpTogol();
   document.getElementById('pc-ld').style.display='none';
   document.getElementById('pc-form').style.display='block';
   _pcKatList=katList;_pcSeks=seks;_pcPny=pny;_pcPnc=pnc;

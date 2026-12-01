@@ -232,7 +232,8 @@ function _phDetail(m,rows){
     +'<header class="phd-head"><div class="phd-chips"><span class="phd-st '+stCls+'">'+esc(p['Status']||'—')+'</span>'
     +'<span class="ph-tag">'+esc(p['Peringkat']||'—')+'</span><span class="ph-tag">'+esc(p['Bidang']||'—')+'</span>'
     +'<span class="ph-tag sas">'+esc(typeof sasTeks==='function'?sasTeks(p['Sasaran']):(p['Sasaran']||'SR,SM'))+'</span>'
-    +(p['Aktiviti Luar']===true?'<span class="ph-tag luar">🌐 Aktiviti luar</span>':'')+'</div>'
+    +(p['Aktiviti Luar']===true?'<span class="ph-tag luar">🌐 Aktiviti luar</span>':'')
+    +(p['Hanya Penyertaan']===true?'<span class="ph-tag" title="Tiada sekolah mendapat tempat bagi program ini">🎗 Hanya penyertaan</span>':'')+'</div>'
     +'<h2>'+esc(p['Nama Program'])+'</h2>'
     +'<div class="phd-org">🏢 '+esc(p['Pengelola']||'—')+' <span>('+esc(p['Kod Pengelola']||'—')+')</span></div></header>';
 

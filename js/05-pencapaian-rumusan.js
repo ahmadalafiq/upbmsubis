@@ -229,8 +229,17 @@ function _collectPencEntries(){
 
 // Tunjuk paparan pengesahan sebelum simpan
 function savePenc(){
+  var hp=document.getElementById('pc-hp');
+  if(hp&&hp.checked){
+    var adaPc=(_pcPnc||[]).length>0;
+    askConfirm('HANYA PENYERTAAN','Tandakan program ini sebagai HANYA PENYERTAAN (tiada sekolah mendapat tempat)?'+(adaPc?'\n⚠ Rekod pencapaian sedia ada bagi program ini akan dipadam.':''),function(){_pcSimpanHp(true);});
+    return;
+  }
   var col=_collectPencEntries();
-  if(!col.entries.length){toast('Tiada pencapaian diisi','er');return;}
+  if(!col.entries.length){
+    if(hp&&hp.getAttribute('data-asal')==='1'){_pcSimpanHp(false);return;}
+    toast('Tiada pencapaian diisi. Tanda "Hanya Penyertaan" jika tiada sekolah mendapat tempat.','er');return;
+  }
   _buildPencConfirm(col);
 }
 
@@ -351,6 +360,8 @@ async function doSavePenc(){
       _pcPnc=mapped;
       // Kemaskini _aPnc — buang rekod lama bagi program ini, tambah yang baru
       _aPnc=(_aPnc||[]).filter(function(e){return e['Program ID']!==eId;}).concat(mapped);
+      // Pencetus pangkalan data membuang label "Hanya Penyertaan" apabila ada pencapaian
+      if(typeof _pcHpTanda==='function') _pcHpTanda(eId,false);
       // Kemas butang simpan
       var _savBtn=document.getElementById('btn-penc-sahkan');
       if(_savBtn){

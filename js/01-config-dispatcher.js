@@ -70,7 +70,9 @@ function _mapProgramOut(r){
     // Fasa 2: medan OPR (laporan pelaksanaan program)
     'Objektif': r.objektif || r['Objektif'] || '',
     'Rumusan': r.rumusan || r['Rumusan'] || '',
-    'Cadangan': r.cadangan || r['Cadangan'] || ''
+    'Cadangan': r.cadangan || r['Cadangan'] || '',
+    // "Hanya Penyertaan" = program selesai tetapi tiada sekolah mendapat tempat (bukan "belum diisi")
+    'Hanya Penyertaan': (r.hanya_penyertaan === true || r['Hanya Penyertaan'] === true)
   };
 }
 function _mapPenyertaanOut(r){
@@ -396,6 +398,12 @@ async function _supaDispatch(fn, payload){
     var rPc = await sb.rpc('replace_pencapaian', {p_program_id: payload.programId, p_entries: entriesIn, p_no_kp: (_sesi&&_sesi.noKP)||'', p_token: (_sesi&&_sesi.token)||''});
     _throwIfErr(rPc.error);
     return {ok:true, msg:'Pencapaian disimpan'};
+  }
+
+  if(fn === 'tetapkanHanyaPenyertaanGS'){
+    var rHp = await sb.rpc('tetapkan_hanya_penyertaan', {p_program_id: payload.programId, p_nilai: !!payload.nilai, p_no_kp: (_sesi&&_sesi.noKP)||'', p_token: (_sesi&&_sesi.token)||''});
+    _throwIfErr(rHp.error);
+    return {ok:true};
   }
 
   // -------- PENGGUNA / PIN (sheet 'PIN') --------

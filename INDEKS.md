@@ -1,8 +1,8 @@
 # INDEKS FUNGSI (dijana automatik — jangan edit tangan)
 Jana semula: `python3 tools/jana_indeks.py`. Rujuk `STRUKTUR.md` untuk gambaran keseluruhan.
 
-## js/01-config-dispatcher.js — 594 baris, 29 KB
-**Fungsi:** kpR:24, kpGuruR:25, kpPesR:26, _hidrasiPII:27, _mapProgramOut:52, _mapPenyertaanOut:76, _mapPencapaianOut:100, _mapSekolahOut:121, _mapAkaunOut:126, _rowArrToPenyertaanIn:141, _throwIfErr:161, _fetchAllPaged:170, _supaDispatch:204, _uniq:593
+## js/01-config-dispatcher.js — 602 baris, 30 KB
+**Fungsi:** kpR:24, kpGuruR:25, kpPesR:26, _hidrasiPII:27, _mapProgramOut:52, _mapPenyertaanOut:78, _mapPencapaianOut:102, _mapSekolahOut:123, _mapAkaunOut:128, _rowArrToPenyertaanIn:143, _throwIfErr:163, _fetchAllPaged:172, _supaDispatch:206, _uniq:601
 **Pemboleh ubah:** SUPABASE_URL:4, SUPABASE_ANON_KEY:5, sb:6, TBL_PROGRAM:14, TBL_PENYERTAAN:15, TBL_PENCAPAIAN:16, TBL_PENYERTAAN_R:19, TBL_PENCAPAIAN_R:20, TBL_PENGGUNA:48, TBL_SEKOLAH:49
 
 ## js/02-core.js — 429 baris, 21 KB
@@ -13,12 +13,12 @@ Jana semula: `python3 tools/jana_indeks.py`. Rujuk `STRUKTUR.md` untuk gambaran 
 **Fungsi:** getKatChecked:2, handleKatCheck:6, daftarProgram:22, clearPF:75, loadProgs:89, populateMonthFilt:140, _setStab:161, _updateStabCounts:169, applyProgFilt:180, clearProgFilt:199, renderProgList:205, progCard:254, tutupRow:341, reqLihat:377, lihatPeny:381, reqPadamSek:492, padamSekPeny:505, _editSekolahDariBullet:520, reqEditSek:535, _openPenyertaanEdit:549, _prefillPenyertaanEdit:600, reqEdit:627, openEdit:637
 **Pemboleh ubah:** _activeStab:160
 
-## js/04-program-edit-pencapaian.js — 548 baris, 30 KB
-**Fungsi:** _onEditChange:3, saveEdit:19, renderPcForm:92, _autoFillBrkKsl:378, _fillBrkFromScores:511
-**Pemboleh ubah:** _editSaved:2, _brkPesList:377
+## js/04-program-edit-pencapaian.js — 584 baris, 32 KB
+**Fungsi:** _onEditChange:3, saveEdit:19, _pcProgSemasa:93, _pcHpHtml:97, _pcHpTogol:104, _pcHpTanda:108, _pcSimpanHp:112, renderPcForm:127, _autoFillBrkKsl:414, _fillBrkFromScores:547
+**Pemboleh ubah:** _editSaved:2, _brkPesList:413
 
-## js/05-pencapaian-rumusan.js — 546 baris, 27 KB
-**Fungsi:** _chkdBuild:2, _chkdRenderList:48, _chkdFilter:70, _chkdToggle:74, _chkdUpdateTags:107, _chkdGetSel:135, rPGKat:142, updateMarkah:161, _collectPencEntries:178, savePenc:231, _buildPencConfirm:237, doSavePenc:337, reqPadam:383, padamProg:388, reqRum:395, doRumusan:400, buildRum:418
+## js/05-pencapaian-rumusan.js — 557 baris, 28 KB
+**Fungsi:** _chkdBuild:2, _chkdRenderList:48, _chkdFilter:70, _chkdToggle:74, _chkdUpdateTags:107, _chkdGetSel:135, rPGKat:142, updateMarkah:161, _collectPencEntries:178, savePenc:231, _buildPencConfirm:246, doSavePenc:346, reqPadam:394, padamProg:399, reqRum:406, doRumusan:411, buildRum:429
 
 ## js/06-print-export.js — 695 baris, 48 KB
 **Fungsi:** buildPrintPortal:3, dBox:415, dBoxBJ:420, printRum:446, _numTeks:456, _csvCell:465, _xlTeksSheets:472, _xlTeksLajur:482, _kpSel:492, expCSV:496, reqXlsx:533, expXlsx:538, _buildXlsxWorkbook:562
@@ -92,9 +92,9 @@ Jana semula: `python3 tools/jana_indeks.py`. Rujuk `STRUKTUR.md` untuk gambaran 
 **Fungsi:** _agAdmin:17, _agTahun:18, _agFmt:19, _agPrefix:20, loadAnugerah:23, _agInp:43, _agBaris:44, _agRenderRubrik:49, _agPasang:77, _agKemasMod:78, _agKemasJumlah:83, _agN:90, _agBacaForm:91, _agSahJumlah:106, agPratonton:112, agSimpan:113, agLalai:122, agMuatTersimpan:123, _agBadge:126, _agMedal:130, _agRenderSemua:131, _agNota:145, agKatSort:158, agTab:159, agFilt:160, agCari:161, _agRenderIsi:163, agEksport:195
 **Pemboleh ubah:** _ag:5, AG_LALAI:6, AG_LABEL:14, AG_TAB:15
 
-## js/25-program-hub.js — 364 baris, 29 KB
-**Fungsi:** _phOwn:14, _phRole:15, _phProgs:16, _phTop:17, _phTarikh:18, _phHari:19, _phHariTeks:24, _phBulanKey:25, _phStats:28, _phInfo:41, _phDraf:54, _phStatusSendiri:55, _phMuatTugas:65, _phLulus:80, _phIsih:100, phMemuat:113, phRalat:119, _phSusun:126, _phAktif:131, _phSig:133, phRender:141, _phBaris:196, _phDetail:212, phdCariSek:278, phdLagiSek:280, _phProg:283, phAksi:284, phPilih:303, phTutupDetail:308, phTab:309, phSet:310, phCari:312, phLagi:313, phMuatSemula:314, phTutupMenu:320, phMenu:321, _phPasang:348
-**Pemboleh ubah:** _ph:6, _PH_BULAN:12, _PH_ST_TEKS:63, _PH_CTA:64, _phCariT:311
+## js/25-program-hub.js — 365 baris, 29 KB
+**Fungsi:** _phOwn:14, _phRole:15, _phProgs:16, _phTop:17, _phTarikh:18, _phHari:19, _phHariTeks:24, _phBulanKey:25, _phStats:28, _phInfo:41, _phDraf:54, _phStatusSendiri:55, _phMuatTugas:65, _phLulus:80, _phIsih:100, phMemuat:113, phRalat:119, _phSusun:126, _phAktif:131, _phSig:133, phRender:141, _phBaris:196, _phDetail:212, phdCariSek:279, phdLagiSek:281, _phProg:284, phAksi:285, phPilih:304, phTutupDetail:309, phTab:310, phSet:311, phCari:313, phLagi:314, phMuatSemula:315, phTutupMenu:321, phMenu:322, _phPasang:349
+**Pemboleh ubah:** _ph:6, _PH_BULAN:12, _PH_ST_TEKS:63, _PH_CTA:64, _phCariT:312
 
 ## js/26-modal-kerja.js — 54 baris, 4 KB
 **Fungsi:** _wsLain:15
@@ -116,7 +116,7 @@ Jana semula: `python3 tools/jana_indeks.py`. Rujuk `STRUKTUR.md` untuk gambaran 
 **Fungsi:** _agMuatMentah:3, _agSkopEnj:12, _agBidangOk:14, _agRkData:15, agBidang:29, agSkop:33, _agBarSkop:37, agRkSet:44, agRkSort:45, agRkCari:46, _agRkTh:47, agRkRender:51, agButiranKunci:89, _agGrafikPenilaian:95, _agGrafikRubrik:130, agPeraturan:140, agButiran:151
 **Pemboleh ubah:** _agRaw:2
 
-## js/32-analisis.js — 194 baris, 17 KB
+## js/32-analisis.js — 194 baris, 18 KB
 **Fungsi:** _anAdmin:4, _anU:5, _anPct:6, loadAnalisis:8, anSet:22, anReset:23, anTapis:26, _anPes:43, anBina:46, _anSel:134, _anJadual:137, anTogSek:148, anRender:149, anMuatSemula:169, anEksport:170, anSpec:180
 **Pemboleh ubah:** _an:2, AN_BULAN:3
 
@@ -134,4 +134,4 @@ Jana semula: `python3 tools/jana_indeks.py`. Rujuk `STRUKTUR.md` untuk gambaran 
 
 ## laporan-sekolah.js — 1868 baris, 129 KB
 
-_Jumlah: 548 fungsi, 132 pemboleh ubah aras atas._
+_Jumlah: 553 fungsi, 132 pemboleh ubah aras atas._
