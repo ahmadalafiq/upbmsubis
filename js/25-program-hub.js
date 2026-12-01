@@ -288,6 +288,7 @@ function phAksi(a,pid){
   if(a==='rum'){ _trackAccess(pid,'📄 RUMUSAN'); return reqRum(pid,p['Status']); }
   if(a==='xlsx'){ _trackAccess(pid,'📥 EXCEL'); return reqXlsx(JSON.parse(JSON.stringify(p))); }
   if(a==='edit'){ _trackAccess(pid,'✏ EDIT'); return reqEdit(JSON.parse(JSON.stringify(p))); }
+  if(a==='opr'){ _trackAccess(pid,'📎 LAMPIRAN'); if(typeof openOprLampiran==='function') return openOprLampiran(pid); return; }
   if(a==='lapprog'){ _trackAccess(pid,'📊 LAPORAN PROGRAM'); if(typeof openLaporanProgram==='function') return openLaporanProgram(pid); toast('Modul laporan belum dimuatkan','er'); return; }
   if(a==='padam'){ return reqPadam(pid,p['Nama Program'],p['Kod Pengelola']||''); }
   if(a==='cta'){
@@ -322,6 +323,7 @@ function phMenu(ev,pid,m){
   var peran=_phRole(), own=_phOwn(), boleh=(peran==='admin')||(peran==='pkk'&&own&&own===String(p['Kod Pengelola']||'').toUpperCase().trim());
   var items=[['👁 Lihat data','data']];
   if(peran!=='guru'){ items.push(['📄 Rumusan','rum'],['📥 Eksport Excel','xlsx']); }
+  items.push([boleh?'📎 OPR & lampiran':'📎 Lampiran','opr']);
   if(boleh) items.push(['📊 Laporan program','lapprog']);
   if(boleh) items.push(['✏ Edit program','edit']);
   if(peran==='admin') items.push(['🗑 Padam program','padam','bahaya']);
