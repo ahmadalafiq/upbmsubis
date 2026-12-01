@@ -33,6 +33,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;}  
 /* 1) TIADA kunci skrol pada body: overflow:hidden menukar bar skrol / reflow skrin utama setiap kali modal dibuka-tutup.
       Latar dilindungi daripada skrol melalui overlay penuh + overscroll-behavior:contain. */
 body.modal-open{overflow:visible !important;}
+/*    Ruang bar skrol sentiasa dikhaskan: apabila senarai di belakang modal dimuat semula (cth. selepas SIMPAN PROGRAM),
+      ketinggian halaman berubah -> bar skrol hilang/muncul -> modal teranjak kiri-kanan ("shake"). */
+html{scrollbar-gutter:stable;}
 .mo{overscroll-behavior:contain;}
 .md{overscroll-behavior:contain;}
 /* 2) TIADA backdrop-filter (menjadikan semula seluruh skrin utama di bawah modal -> kelipan) */
