@@ -51,7 +51,7 @@ Dipecahkan daripada satu fail 600 KB (16 Nov 2026, tag git `pra-pecah` = versi a
 | `27-sasaran` | Sasaran SR/SM bagi program: kotak, `sasOk`, penapis sekolah penyertaan | sasaran SR SM |
 | `28-penyertaan-ringkas` | borang penyertaan: bar kemajuan melekat (guru/peserta/isu + lompat), jadual peserta (css/07-penyertaan.css), tampal terus daripada Excel | kemajuan penyertaan, tampal excel |
 | `34-tukar-peranan` | ADMIN: "Lihat sebagai" Guru / PKK / Admin (pratonton). Ubah `_sesi.role` + sekolah di pelayar sahaja; peranan sebenar dalam `_sesi.roleAsal` (token kekal admin). Jalur pratonton + butang Kembali ke Admin | tukar peranan, lihat sebagai |
-| `laporan-sekolah.js` | Laporan Sekolah + perbandingan sesi (dimuat terakhir; kekal di akar) | laporan |
+| `laporan-sekolah.js` | PENJANA LAPORAN holistik: tab Sekolah/Guru/Murid/Program/Bidang/Daerah, struktur seragam (`siapkan`: no. rujukan, ringkasan eksekutif, kualiti data, pengesahan), PDF/Excel/cetak (dimuat terakhir; kekal di akar) | laporan, penjana laporan |
 
 **Dashboard merentas 3 fail:** `10` (data/skor), `13` (rebuild/penapis), `17` (kad statistik, carta, penapis lanjutan).
 
@@ -76,5 +76,8 @@ Dipecahkan daripada satu fail 600 KB (16 Nov 2026, tag git `pra-pecah` = versi a
 - js/29-ranking.js: enjin ranking berkongsi (rkKiraSemua/rkSusun/rkCari) + panel Dashboard #rk-panel.
 - js/30-anugerah-ranking.js: tab Sekolah/Guru/Murid Anugerah, butiran penilaian (mo-ag-det), cara penilaian.
 - js/32-analisis.js: halaman ANALISIS (admin) — penapis, KPI, pivot, eksport Excel; anSpec() untuk Laporan > Daerah.
-- laporan-sekolah.js: modal LAPORAN (tab Sekolah/Guru/Murid/Daerah) dengan carian cadangan.
+- laporan-sekolah.js: modal PENJANA LAPORAN (Fasa 1, v20261201b). Enam laporan, satu enjin spesifikasi blok (pratonton = PDF = cetak = Excel):
+  Sekolah (+ kedudukan kohort SR/SM, purata daerah, anugerah bagi admin), Guru, Murid, Program (`specProgram`; PKK program sendiri, Admin semua; juga menu ⋯ Program Hub → `openLaporanProgram`), Bidang (`specBidang`; Admin), Daerah eksekutif (`specDaerah`; Admin).
+  Blok baharu: `lead` (ringkasan eksekutif), `blank` (catatan diisi tangan), `sign` (pengesahan). Excel generik: `specKeExcel`.
+  Had (Fasa 2): enrolmen sekolah, sasaran KPI, medan OPR (objektif/rumusan/gambar), tarikh jenis date.
 - css/08-ranking.css.

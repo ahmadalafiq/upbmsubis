@@ -92,9 +92,9 @@ Jana semula: `python3 tools/jana_indeks.py`. Rujuk `STRUKTUR.md` untuk gambaran 
 **Fungsi:** _agAdmin:17, _agTahun:18, _agFmt:19, _agPrefix:20, loadAnugerah:23, _agInp:43, _agBaris:44, _agRenderRubrik:49, _agPasang:77, _agKemasMod:78, _agKemasJumlah:83, _agN:90, _agBacaForm:91, _agSahJumlah:106, agPratonton:112, agSimpan:113, agLalai:122, agMuatTersimpan:123, _agBadge:126, _agMedal:130, _agRenderSemua:131, _agNota:145, agKatSort:158, agTab:159, agFilt:160, agCari:161, _agRenderIsi:163, agEksport:195
 **Pemboleh ubah:** _ag:5, AG_LALAI:6, AG_LABEL:14, AG_TAB:15
 
-## js/25-program-hub.js — 360 baris, 29 KB
-**Fungsi:** _phOwn:14, _phRole:15, _phProgs:16, _phTop:17, _phTarikh:18, _phHari:19, _phHariTeks:24, _phBulanKey:25, _phStats:28, _phInfo:41, _phDraf:54, _phStatusSendiri:55, _phMuatTugas:65, _phLulus:80, _phIsih:100, phMemuat:113, phRalat:119, _phSusun:126, _phAktif:131, _phSig:133, phRender:141, _phBaris:196, _phDetail:212, phdCariSek:278, phdLagiSek:280, _phProg:283, phAksi:284, phPilih:301, phTutupDetail:306, phTab:307, phSet:308, phCari:310, phLagi:311, phMuatSemula:312, phTutupMenu:318, phMenu:319, _phPasang:344
-**Pemboleh ubah:** _ph:6, _PH_BULAN:12, _PH_ST_TEKS:63, _PH_CTA:64, _phCariT:309
+## js/25-program-hub.js — 362 baris, 29 KB
+**Fungsi:** _phOwn:14, _phRole:15, _phProgs:16, _phTop:17, _phTarikh:18, _phHari:19, _phHariTeks:24, _phBulanKey:25, _phStats:28, _phInfo:41, _phDraf:54, _phStatusSendiri:55, _phMuatTugas:65, _phLulus:80, _phIsih:100, phMemuat:113, phRalat:119, _phSusun:126, _phAktif:131, _phSig:133, phRender:141, _phBaris:196, _phDetail:212, phdCariSek:278, phdLagiSek:280, _phProg:283, phAksi:284, phPilih:302, phTutupDetail:307, phTab:308, phSet:309, phCari:311, phLagi:312, phMuatSemula:313, phTutupMenu:319, phMenu:320, _phPasang:346
+**Pemboleh ubah:** _ph:6, _PH_BULAN:12, _PH_ST_TEKS:63, _PH_CTA:64, _phCariT:310
 
 ## js/26-modal-kerja.js — 54 baris, 4 KB
 **Fungsi:** _wsLain:15
@@ -128,6 +128,6 @@ Jana semula: `python3 tools/jana_indeks.py`. Rujuk `STRUKTUR.md` untuk gambaran 
 **Fungsi:** _tpSebenar:13, _tpBolehTukar:14, _tpSedangPratonton:15, _tpSegarUI:18, _tpPastikanModal:53, _tpPilih:76, bukaTukarPeranan:85, _tpSahkan:98, tukarPeranan:106, _tpLaksana:115
 **Pemboleh ubah:** _TP_LABEL:11, _tpPilihan:75
 
-## laporan-sekolah.js — 1077 baris, 65 KB
+## laporan-sekolah.js — 1570 baris, 104 KB
 
 _Jumlah: 535 fungsi, 130 pemboleh ubah aras atas._
