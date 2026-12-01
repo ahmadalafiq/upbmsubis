@@ -34,9 +34,9 @@ Jana semula: `python3 tools/jana_indeks.py`. Rujuk `STRUKTUR.md` untuk gambaran 
 ## js/09-penyertaan-pdf.js — 588 baris, 26 KB
 **Fungsi:** janaPdfSalinanPenyertaan:2, buildSalinanPortal:247, cetakSalinan:403, muatTurunSalinan:433, _syncBatalBtn:443, batalKemaskiniPeny:449, resetPeny:459, onKodIn:480, _showPenyForm:539, _prefillFromExisting:552
 
-## js/10-dashboard.js — 549 baris, 26 KB
-**Fungsi:** printDashRingkasan:4, _togDashSection:50, _updateDashTimestamp:59, loadDash:66, _tempatRank:98, _pelibatanDedupKey:120, getSkor:124, buildPenc:263, renderPencNameList:281, showPencDet:296, buildPodium:303, morePenc:414, uniByProg:432, uniSek:437, openBarList:448, renderBarList:459, filterBarList:471, clearBarListSrch:480, buildBar:484, renderBar:490, filtTable:509, renderTable:515, tableNav:516, _renderTablePage:521
-**Pemboleh ubah:** PELIBATAN_DEDUP_SCOPE:111, LUAR_POLISI:117, LUAR_FAKTOR_PELIBATAN:118, _dashJenis:119, _barData:442, _barListData:447, _tbData:514
+## js/10-dashboard.js — 505 baris, 23 KB
+**Fungsi:** _togDashSection:6, _updateDashTimestamp:15, loadDash:22, _tempatRank:54, _pelibatanDedupKey:76, getSkor:80, buildPenc:219, renderPencNameList:237, showPencDet:252, buildPodium:259, morePenc:370, uniByProg:388, uniSek:393, openBarList:404, renderBarList:415, filterBarList:427, clearBarListSrch:436, buildBar:440, renderBar:446, filtTable:465, renderTable:471, tableNav:472, _renderTablePage:477
+**Pemboleh ubah:** PELIBATAN_DEDUP_SCOPE:67, LUAR_POLISI:73, LUAR_FAKTOR_PELIBATAN:74, _dashJenis:75, _barData:398, _barListData:403, _tbData:470
 
 ## js/11-modal-carian.js — 153 baris, 7 KB
 **Fungsi:** openMo:7, openMoOnce:29, ldInline:31, btnBusy:33, closeMo:38, _openDynMo:55, _closeDynMo:62, gv:73, cntBy:74, uniqGuru:75, uniqPes:76, fd:77, _trackAccess:78, _fmtAccess:93, toast:100, printSdet:116, filterMorep:124, clearMorepSrch:148
@@ -134,4 +134,4 @@ Jana semula: `python3 tools/jana_indeks.py`. Rujuk `STRUKTUR.md` untuk gambaran 
 
 ## laporan-sekolah.js — 1868 baris, 129 KB
 
-_Jumlah: 553 fungsi, 132 pemboleh ubah aras atas._
+_Jumlah: 552 fungsi, 132 pemboleh ubah aras atas._
