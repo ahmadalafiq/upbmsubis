@@ -145,3 +145,54 @@ html[data-tema="gelap"] :is(.dash-filter-bar *){border-color:var(--g3);}
   #nav-user-wrap .nav-peranan{width:36px;height:36px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;}
   #nav-user-wrap .nav-peranan .nt-t{display:none;}
 }
+
+/* == SUSUN SEMULA SIDEBAR (desktop) =====================================
+   Masalah: senarai tab (flex:1, min-height:0, overflow visible) melimpah ke atas
+   bahagian bawah (Tahun / pengguna / Lihat sebagai / Keluar) pada skrin rendah,
+   jadi AKAUN bertindan dengan kotak TAHUN. Kini:
+   - kawasan tab sahaja yang boleh skrol; bahagian atas & bawah kekal tetap;
+   - tinggi tab padat (tiada min-height 44px sentuhan pada desktop);
+   - "Lihat sebagai" & "Keluar" sebaris untuk jimat ruang;
+   - Tahun sebaris (label kiri, pilihan kanan). */
+@media (min-width:1000px){
+  body.loggedin nav:not(#bottom-nav) .logo{flex:0 0 auto;}
+  body.loggedin nav .ntabs{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+    scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;
+    padding:.5rem .6rem .6rem;gap:1px;}
+  body.loggedin nav .ntabs::-webkit-scrollbar{display:block;width:6px;}
+  body.loggedin nav .ntabs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px;}
+  body.loggedin nav .nt{min-height:0;flex:0 0 auto;display:flex;align-items:center;padding:.5rem .7rem;line-height:1.2;}
+  body.loggedin nav .nt.on::before{left:-.6rem;}
+  .nt-grp{flex:0 0 auto;padding:.75rem .7rem .25rem;}
+  .nt-grp:first-child{padding-top:.25rem;}
+  body.loggedin nav .tahun-sel-wrap,body.loggedin nav #nav-user-wrap,body.loggedin nav .nclock{flex:0 0 auto;}
+  body.loggedin nav .tahun-sel-wrap{margin:.5rem .6rem;padding:.35rem .4rem .35rem .7rem;flex-direction:row;align-items:center;gap:.5rem;}
+  body.loggedin nav .tahun-sel-wrap label{margin:0;flex:0 0 auto;}
+  body.loggedin nav #sel-tahun{flex:1 1 auto;min-width:0;padding:.25rem .4rem;font-size:.75rem;}
+  body.loggedin nav .ntabs + .tahun-sel-wrap{border-top:0;}
+  body.loggedin nav #nav-user-wrap{flex-direction:row!important;flex-wrap:wrap;gap:.4rem!important;}
+  body.loggedin nav #nav-user-wrap .nav-user{flex:1 1 100%;}
+  body.loggedin nav #nav-user-wrap .nav-peranan,body.loggedin nav #nav-user-wrap .nav-logout{flex:1 1 0;width:auto;min-width:0;white-space:nowrap;}
+  body.loggedin nav #nav-user-wrap .nav-peranan .nt-i,body.loggedin nav #nav-user-wrap .nav-logout .nt-i{width:auto;margin-right:.25rem;}
+  /* Kecilkan */
+  body.sb-kecil nav #nav-user-wrap{flex-direction:column!important;flex-wrap:nowrap;}
+  body.sb-kecil nav #nav-user-wrap .nav-peranan,body.sb-kecil nav #nav-user-wrap .nav-logout{flex:0 0 auto;width:100%;}
+  body.sb-kecil nav #nav-user-wrap .nt-i{margin:0;}
+  body.sb-kecil nav .tahun-sel-wrap{margin:.4rem .35rem;padding:.2rem;}
+  body.sb-kecil nav .nt{justify-content:center;}
+  body.sb-kecil nav #sel-tahun{font-size:.66rem;padding:.3rem 0;letter-spacing:0;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center;background-image:none;}
+}
+@media (min-width:1000px) and (max-height:720px){
+  body.loggedin:not(.sb-kecil) nav .logo{padding-top:.5rem;padding-bottom:.45rem;}
+  body.loggedin:not(.sb-kecil) .sb-tog{top:.55rem;}
+  body.loggedin:not(.sb-kecil) nav .nt{padding:.38rem .7rem;}
+  body.sb-kecil nav .nt{padding:.45rem 0;}
+  .nt-grp{padding:.5rem .7rem .15rem;}
+  body.loggedin nav .nav-user-sub{display:none;}
+  body.loggedin:not(.sb-kecil) nav .tahun-sel-wrap{margin:.35rem .6rem;}
+}
+@media (min-width:1000px) and (max-height:560px){
+  /* Jam disembunyikan pada skrin sangat rendah; butang tema kekal di bawah */
+  body.loggedin nav .nclock .nct,body.loggedin nav .nclock .ncd{display:none;}
+  body.loggedin nav .nclock{padding:.2rem 1.1rem;min-height:30px;}
+}
