@@ -244,7 +244,7 @@ function _phDetail(m,rows){
   var sek='<button type="button" class="btn bs" onclick="phAksi(\'data\',\''+pid+'\')">👁 Data</button>';
   if(peran!=='guru') sek+='<button type="button" class="btn bs" onclick="phAksi(\'rum\',\''+pid+'\')">📄 Rumusan</button><button type="button" class="btn bs" onclick="phAksi(\'xlsx\',\''+pid+'\')">📥 Excel</button>';
   h+='<div class="phd-bar">'+cta+'<div class="phd-sek">'+sek
-    +((boleh||peran==='admin')?'<button type="button" class="btn bs ph-more" aria-haspopup="menu" aria-label="Lagi tindakan (edit, padam)" onclick="phMenu(event,\''+pid+'\',\''+m+'\')">⋯ Lagi</button>':'')+'</div></div>';
+    +'<button type="button" class="btn bs ph-more" aria-haspopup="menu" aria-label="Lagi tindakan (lampiran'+((boleh||peran==='admin')?', laporan, edit':'')+')" onclick="phMenu(event,\''+pid+'\',\''+m+'\')">⋯ Lagi</button></div></div>';
 
   // 3) Amaran
   if(i.issues.length) h+='<div class="phd-alert" role="status">'+i.issues.map(function(t){return '<div>⚠ '+esc(t)+'</div>';}).join('')+'</div>';
