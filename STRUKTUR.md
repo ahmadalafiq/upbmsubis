@@ -51,6 +51,7 @@ Dipecahkan daripada satu fail 600 KB (16 Nov 2026, tag git `pra-pecah` = versi a
 | `27-sasaran` | Sasaran SR/SM bagi program: kotak, `sasOk`, penapis sekolah penyertaan | sasaran SR SM |
 | `28-penyertaan-ringkas` | borang penyertaan: bar kemajuan melekat (guru/peserta/isu + lompat), jadual peserta (css/07-penyertaan.css), tampal terus daripada Excel | kemajuan penyertaan, tampal excel |
 | `34-tukar-peranan` | ADMIN: "Lihat sebagai" Guru / PKK / Admin (pratonton). Ubah `_sesi.role` + sekolah di pelayar sahaja; peranan sebenar dalam `_sesi.roleAsal` (token kekal admin). Jalur pratonton + butang Kembali ke Admin | tukar peranan, lihat sebagai |
+| `35-opr-lampiran` | OPR program (objektif/rumusan/cadangan → `simpan_opr_program`) + lampiran (HEBAHAN/KEPUTUSAN/GAMBAR/OPR/LAIN) melalui edge function `lampiran` (bucket peribadi, URL bertandatangan). Menu ⋯ Program Hub → `openOprLampiran`. Juga `?semak=RUJ` → `semakLaporanQR` | opr, lampiran, gambar, semak laporan, qr |
 | `laporan-sekolah.js` | PENJANA LAPORAN holistik: tab Sekolah/Guru/Murid/Program/Bidang/Daerah, struktur seragam (`siapkan`: no. rujukan, ringkasan eksekutif, kualiti data, pengesahan), PDF/Excel/cetak (dimuat terakhir; kekal di akar) | laporan, penjana laporan |
 
 **Dashboard merentas 3 fail:** `10` (data/skor), `13` (rebuild/penapis), `17` (kad statistik, carta, penapis lanjutan).
@@ -79,5 +80,8 @@ Dipecahkan daripada satu fail 600 KB (16 Nov 2026, tag git `pra-pecah` = versi a
 - laporan-sekolah.js: modal PENJANA LAPORAN (Fasa 1, v20261201b). Enam laporan, satu enjin spesifikasi blok (pratonton = PDF = cetak = Excel):
   Sekolah (+ kedudukan kohort SR/SM, purata daerah, anugerah bagi admin), Guru, Murid, Program (`specProgram`; PKK program sendiri, Admin semua; juga menu ⋯ Program Hub → `openLaporanProgram`), Bidang (`specBidang`; Admin), Daerah eksekutif (`specDaerah`; Admin).
   Blok baharu: `lead` (ringkasan eksekutif), `blank` (catatan diisi tangan), `sign` (pengesahan). Excel generik: `specKeExcel`.
-  Had (Fasa 2): enrolmen sekolah, sasaran KPI, medan OPR (objektif/rumusan/gambar), tarikh jenis date.
+  Fasa 2/3 (migrasi `20261201_fasa2_3_laporan.sql`): enrolmen sekolah (`sekolah.enrolmen_l/p`), sasaran KPI (`kpi_sasaran`, skop DAERAH/SUKAN/KOKURIKULUM),
+  OPR program (`programs.objektif/rumusan/cadangan`), lampiran (`program_lampiran` + bucket `lampiran-program` + edge function `supabase/functions/lampiran`),
+  daftar laporan + kod QR pengesahan (`laporan_jana`, `daftar_laporan`, `semak_laporan`; URL `?semak=RUJ`), KPI bulanan (`kpi_bulanan`, pg_cron `upbm_kpi_bulanan` 1hb setiap bulan).
+  Tab ⚙ Tetapan (Admin): sasaran KPI, enrolmen (tampal dari Excel), rekod KPI bulanan. Daerah: tempoh Setahun / Bulanan. Blok baharu: `img` (galeri), `qr`.
 - css/08-ranking.css.

@@ -67,6 +67,10 @@ function _mapProgramOut(r){
     'Tahun': r.tahun || r['Tahun'] || '',
     'Aktiviti Luar': (r.aktiviti_luar === true || r.aktiviti_luar === 'true' || r['Aktiviti Luar'] === true),
     'Sasaran': (r.sasaran || r['Sasaran'] || 'SR,SM'),
+    // Fasa 2: medan OPR (laporan pelaksanaan program)
+    'Objektif': r.objektif || r['Objektif'] || '',
+    'Rumusan': r.rumusan || r['Rumusan'] || '',
+    'Cadangan': r.cadangan || r['Cadangan'] || '',
     // "Hanya Penyertaan" = program selesai tetapi tiada sekolah mendapat tempat (bukan "belum diisi")
     'Hanya Penyertaan': (r.hanya_penyertaan === true || r['Hanya Penyertaan'] === true)
   };
@@ -118,7 +122,8 @@ function _mapPencapaianOut(r){
 }
 function _mapSekolahOut(r){
   if(!r) return null;
-  return { kod: r.kod || r['Kod'] || '', nama: r.nama || r['Nama'] || '' };
+  return { kod: r.kod || r['Kod'] || '', nama: r.nama || r['Nama'] || '',
+    enrolmenL: r.enrolmen_l == null ? null : Number(r.enrolmen_l), enrolmenP: r.enrolmen_p == null ? null : Number(r.enrolmen_p), enrolmenTahun: r.enrolmen_tahun || null };
 }
 function _mapAkaunOut(r){
   if(!r) return null;
@@ -478,6 +483,44 @@ async function _supaDispatch(fn, payload){
   }
 
   // -------- SEKOLAH (rujukan utama nama & kod sekolah) --------
+  // -------- FASA 2/3 PENJANA LAPORAN: OPR, enrolmen, sasaran KPI, daftar/semak laporan, KPI bulanan --------
+  if(fn === 'simpanOprGS'){   // PKK pengelola / Admin (disemak di pelayan)
+    var rOpr = await sb.rpc('simpan_opr_program', {p_no_kp:(_sesi&&_sesi.noKP)||'', p_token:(_sesi&&_sesi.token)||'', p_id:payload.id, p_objektif:payload.objektif||'', p_rumusan:payload.rumusan||'', p_cadangan:payload.cadangan||''});
+    _throwIfErr(rOpr.error); return {ok:true};
+  }
+  if(fn === 'simpanEnrolmenGS'){   // ADMIN
+    var rEn = await sb.rpc('admin_simpan_enrolmen', {p_no_kp:(_sesi&&_sesi.noKP)||'', p_token:(_sesi&&_sesi.token)||'', p_tahun:payload.tahun, p_senarai:payload.senarai||[]});
+    _throwIfErr(rEn.error); return {ok:true, n:rEn.data};
+  }
+  if(fn === 'getSasaranGS'){
+    var rSs = await sb.from('kpi_sasaran').select('tahun,skop,kpi,nilai').eq('tahun', Number(payload.tahun)||0);
+    _throwIfErr(rSs.error); return {ok:true, data:rSs.data||[]};
+  }
+  if(fn === 'simpanSasaranGS'){   // ADMIN
+    var rSv = await sb.rpc('admin_simpan_sasaran', {p_no_kp:(_sesi&&_sesi.noKP)||'', p_token:(_sesi&&_sesi.token)||'', p_tahun:payload.tahun, p_senarai:payload.senarai||[]});
+    _throwIfErr(rSv.error); return {ok:true, n:rSv.data};
+  }
+  if(fn === 'daftarLaporanGS'){
+    var rDl = await sb.rpc('daftar_laporan', {p_no_kp:(_sesi&&_sesi.noKP)||'', p_token:(_sesi&&_sesi.token)||'', p_ruj:payload.ruj, p_jenis:payload.jenis, p_tajuk:payload.tajuk, p_tahun:payload.tahun, p_hash:payload.hash, p_ringkasan:payload.ringkasan||null});
+    _throwIfErr(rDl.error); return {ok:true, ruj:rDl.data};
+  }
+  if(fn === 'semakLaporanGS'){   // awam (kod QR)
+    var rSm = await sb.rpc('semak_laporan', {p_ruj:String(payload.ruj||'')});
+    _throwIfErr(rSm.error); return {ok:true, data:rSm.data};
+  }
+  if(fn === 'getKpiBulananGS'){
+    var rKb = await sb.from('kpi_bulanan').select('tahun,bulan,kpi,direkod').eq('tahun', Number(payload.tahun)||0).order('bulan');
+    _throwIfErr(rKb.error); return {ok:true, data:rKb.data||[]};
+  }
+  if(fn === 'rekodKpiBulananGS'){   // ADMIN
+    var rRk = await sb.rpc('admin_rekod_kpi_bulanan', {p_no_kp:(_sesi&&_sesi.noKP)||'', p_token:(_sesi&&_sesi.token)||'', p_tahun:payload.tahun, p_bulan:payload.bulan});
+    _throwIfErr(rRk.error); return {ok:true, data:rRk.data};
+  }
+  if(fn === 'getLampiranRingkasGS'){
+    var rLr = await sb.rpc('lampiran_ringkasan', {p_tahun: payload && payload.tahun ? Number(payload.tahun) : null});
+    _throwIfErr(rLr.error); return {ok:true, data:rLr.data||[]};
+  }
+
   if(fn === 'getSekolahListGS'){
     var rS = await sb.from(TBL_SEKOLAH).select('*').order('nama',{ascending:true});
     _throwIfErr(rS.error);
