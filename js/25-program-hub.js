@@ -304,6 +304,9 @@ function phAksi(a,pid){
   if(a==='edit'){ _trackAccess(pid,'✏ EDIT'); return reqEdit(JSON.parse(JSON.stringify(p))); }
   if(a==='opr'){ _trackAccess(pid,'📎 LAMPIRAN'); if(typeof openOprLampiran==='function') return openOprLampiran(pid); return; }
   if(a==='lapprog'){ _trackAccess(pid,'📊 LAPORAN PROGRAM'); if(typeof openLaporanProgram==='function') return openLaporanProgram(pid); toast('Modul laporan belum dimuatkan','er'); return; }
+  if(a==='urussetia'){ _trackAccess(pid,'🎫 URUS SETIA'); if(typeof openUrusSetia==='function') return openUrusSetia(pid); return; }
+  if(a==='sijil'){ _trackAccess(pid,'🎓 SIJIL'); if(typeof openJanaSijil==='function') return openJanaSijil(pid); return; }
+  if(a==='opr1'){ _trackAccess(pid,'📝 OPR'); if(typeof openOprSatuMuka==='function') return openOprSatuMuka(pid); return; }
   if(a==='padam'){ return reqPadam(pid,p['Nama Program'],p['Kod Pengelola']||''); }
   if(a==='cta'){
     var own=_phOwn(), st=_phStatusSendiri(pid,_phInfo(p,_phStats()));
@@ -339,6 +342,8 @@ function phMenu(ev,pid,m){
   if(peran!=='guru'){ items.push(['📄 Rumusan','rum'],['📥 Eksport Excel','xlsx']); }
   items.push([boleh?'📎 OPR & lampiran':'📎 Lampiran','opr']);
   if(boleh) items.push(['📊 Laporan program','lapprog']);
+  if(boleh) items.push(['🎫 Urus setia & kehadiran','urussetia'],['🎓 Jana sijil','sijil'],['📝 Jana OPR (1 muka)','opr1']);
+  else items.push(['📝 Lihat OPR','opr1']);
   if(boleh) items.push(['✏ Edit program','edit']);
   if(peran==='admin') items.push(['🗑 Padam program','padam','bahaya']);
   var mn=document.createElement('div'); mn.id='ph-menu'; mn.className='ph-menu'; mn.setAttribute('role','menu');

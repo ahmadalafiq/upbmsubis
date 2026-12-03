@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#922b21">
+<title>Imbasan Kehadiran — UPBM Subis</title>
+<link rel="manifest" href="/scan.webmanifest">
+<link rel="icon" href="/idm/ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/idm/ikon-192.png">
+<link rel="stylesheet" href="/idm/idm.css">
+</head>
+<body class="sc">
+<header class="sc-top">
+  <div class="sc-brand"><span class="sc-logo" aria-hidden="true">✓</span><div><b>Imbasan Kehadiran</b><small id="sc-prog">UPBM Subis</small></div></div>
+  <div class="sc-net" id="sc-net" role="status" aria-live="polite"></div>
+</header>
+<div id="sc-demo" class="sc-demo" hidden>MOD SIMULASI — data contoh, tiada data sebenar dihantar.</div>
+
+<main id="sc-masuk" class="sc-pane" hidden>
+  <section class="kad">
+    <h1>Masuk sebagai urus setia</h1>
+    <p class="redup">Masukkan PIN 6 digit yang diberi oleh PKK pengelola atau admin daerah. Buat langkah ini <b>semasa ada internet</b>, sebelum hari program.</p>
+    <label class="lbl" for="sc-pin">PIN program</label>
+    <input id="sc-pin" class="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••">
+    <button class="btn utama penuh" id="sc-btn-masuk" type="button">Masuk</button>
+    <p class="ralat" id="sc-ralat-masuk" role="alert"></p>
+    <p class="redup kecil" id="sc-pin-demo" hidden>PIN demo: <b>123456</b></p>
+  </section>
+</main>
+
+<main id="sc-utama" class="sc-pane" hidden>
+  <section class="sc-statbar">
+    <div><b id="sc-n-hadir">0</b><small>hadir</small></div>
+    <div><b id="sc-n-daftar">0</b><small>didaftar (murid + guru)</small></div>
+    <div><b id="sc-n-ganti">0</b><small>ganti</small></div>
+    <div class="sc-sync"><b id="sc-n-tunda">0</b><small>belum sync</small><button type="button" id="sc-btn-sync" class="btn kecil">Sync</button></div>
+  </section>
+  <nav class="sc-tab" role="tablist">
+    <button role="tab" data-t="imbas" class="on">Imbas</button>
+    <button role="tab" data-t="senarai">Senarai</button>
+    <button role="tab" data-t="pencapaian">Pencapaian</button>
+  </nav>
+
+  <section class="sc-t" id="t-imbas">
+    <div class="sc-kamera" id="sc-kamera">
+      <video id="sc-video" playsinline muted></video>
+      <canvas id="sc-kanvas" hidden></canvas>
+      <div class="sc-bingkai" aria-hidden="true"></div>
+      <button type="button" class="btn utama" id="sc-btn-kamera">Buka kamera</button>
+    </div>
+    <div id="sc-hasil" class="sc-hasil kosong" role="status" aria-live="assertive">Halakan kamera ke kod QR kad murid atau guru.</div>
+    <div class="kad">
+      <label class="lbl" for="sc-id">Taip ID</label>
+      <div class="baris"><input id="sc-id" placeholder="SB-26-00057-4" autocapitalize="characters" autocomplete="off" spellcheck="false"><button type="button" class="btn utama" id="sc-btn-id">Sahkan</button></div>
+      <label class="lbl" for="sc-cari">Cari nama</label>
+      <input id="sc-cari" placeholder="Taip 3 huruf nama…" autocomplete="off">
+      <div id="sc-cari-hasil" class="sc-senarai"></div>
+    </div>
+  </section>
+
+  <section class="sc-t" id="t-senarai" hidden>
+    <div class="baris"><input id="sc-tapis" placeholder="Tapis nama / sekolah…" autocomplete="off">
+      <label class="tog"><input type="checkbox" id="sc-belum"> Belum hadir sahaja</label></div>
+    <div id="sc-senarai" class="sc-senarai"></div>
+  </section>
+
+  <section class="sc-t" id="t-pencapaian" hidden>
+    <div class="kad" id="sc-pc-kunci" hidden><b>Keputusan telah disahkan.</b> Pembetulan melalui PKK pengelola atau admin daerah.</div>
+    <div class="kad" id="sc-pc-borang">
+      <p class="redup kecil">Hanya murid yang telah <b>hadir</b> boleh dipilih. Pilih kategori dahulu; hanya peserta kategori itu dipaparkan. Keputusan disimpan sebagai draf dan disahkan oleh admin daerah.</p>
+      <label class="lbl" for="sc-pc-kat">Kategori</label><select id="sc-pc-kat"></select>
+      <label class="lbl" for="sc-pc-tempat">Tempat</label>
+      <select id="sc-pc-tempat"><option>TEMPAT PERTAMA</option><option>TEMPAT KEDUA</option><option>TEMPAT KETIGA</option><option>TEMPAT KEEMPAT</option><option>TEMPAT KELIMA</option></select>
+      <label class="lbl" for="sc-pc-cari">Peserta (imbas, taip ID atau cari nama)</label>
+      <div class="baris"><input id="sc-pc-cari" placeholder="Nama atau ID…" autocomplete="off"><button type="button" class="btn" id="sc-pc-imbas" title="Imbas QR untuk pencapaian">QR</button></div>
+      <div id="sc-pc-cadang" class="sc-senarai"></div>
+    </div>
+    <div id="sc-pc-draf" class="sc-senarai"></div>
+    <button type="button" class="btn utama penuh" id="sc-pc-simpan">Simpan draf keputusan</button>
+    <p class="redup kecil" id="sc-pc-status"></p>
+  </section>
+
+  <footer class="sc-kaki">
+    <span id="sc-siapa"></span>
+    <button type="button" class="btn kecil" id="sc-btn-pasang" hidden>Pasang di skrin utama</button>
+    <button type="button" class="btn kecil" id="sc-btn-keluar">Keluar</button>
+  </footer>
+</main>
+
+<main id="sc-tiada" class="sc-pane" hidden>
+  <section class="kad"><h1>Link tidak lengkap</h1><p>Buka link imbasan yang diberi bersama PIN (contoh: <code>/scan.html?p=…</code>).</p></section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/idm/idm-lib.js"></script>
+<script src="/idm/demo.js"></script>
+<script src="/idm/vendor/jsQR.js" defer></script>
+<script src="/idm/scan.js"></script>
+</body>
+</html>

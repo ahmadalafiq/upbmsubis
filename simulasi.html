@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Simulasi ID Murid, Imbasan QR & Rekod Ibu Bapa — UPBM Subis</title>
+<link rel="icon" href="/idm/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/idm/idm.css">
+</head>
+<body>
+<header class="rk-top tak-cetak"><div class="rk-wrap" style="max-width:980px"><span class="sc-logo" aria-hidden="true">✓</span><div><b>Simulasi Sistem ID Murid</b><small>UPBM Subis · data contoh dalam pelayar ini sahaja</small></div></div></header>
+<main class="sim-wrap">
+  <section class="kad tak-cetak">
+    <h1>Cara menjalankan simulasi</h1>
+    <ol class="sim-langkah">
+      <li><b>Cetak atau paparkan kad QR</b> di bawah (bahagian 3), pada skrin komputer atau kertas.</li>
+      <li><b>Buka halaman imbasan pada telefon</b> (imbas QR di bahagian 1) dan masuk dengan PIN <code>123456</code>, atau lantik urus setia baharu di bahagian 2.</li>
+      <li>Imbas beberapa kad. Cuba juga <b>mod kapal terbang</b>: imbasan disimpan dalam telefon dan dihantar bila internet kembali.</li>
+      <li>Cuba <b>Taip ID</b> dengan satu digit salah (digit semak menolaknya), dan <b>Cari nama</b>.</li>
+      <li>Di tab <b>Pencapaian</b>, rekod Johan/Naib Johan bagi murid yang hadir, kemudian tekan <b>Simpan draf</b>.</li>
+      <li>Di bahagian 2, tekan <b>Sahkan keputusan</b>. Buka link ibu bapa (bahagian 3) dan muat turun sijil. Sijil bertukar daripada sementara kepada rasmi.</li>
+      <li>Imbas QR pada sijil untuk menguji <b>semakan ketulenan</b>.</li>
+    </ol>
+    <p class="redup kecil">Nota: data simulasi disimpan dalam pelayar setiap peranti. Untuk melihat imbasan telefon dalam panel ini, jalankan panel pada telefon yang sama (atau gunakan telefon untuk keseluruhan simulasi). Sistem sebenar menyimpan semuanya di pangkalan data UPBM Subis.</p>
+  </section>
+
+  <div class="sim-grid tak-cetak">
+    <section class="kad">
+      <h2>1. Halaman imbasan urus setia</h2>
+      <div class="sim-qr"><div id="qr-scan"></div><div><p class="kecil">Program: <b id="nm-prog"></b></p><p class="kecil">PIN demo: <code>123456</code></p>
+        <p><a class="btn utama" id="ln-scan" target="_blank" rel="noopener">Buka halaman imbasan</a></p></div></div>
+    </section>
+    <section class="kad">
+      <h2>2. Panel PKK / admin (tiruan)</h2>
+      <label class="lbl" for="in-us">Lantik urus setia</label>
+      <div class="baris"><input id="in-us" placeholder="Nama guru"><button class="btn" id="bt-lantik" type="button">Lantik</button></div>
+      <p id="out-pin" class="kecil"></p>
+      <div class="baris" style="margin-top:.6rem"><button class="btn utama" id="bt-sah" type="button">Sahkan keputusan</button><button class="btn" id="bt-batal" type="button">Batal pengesahan</button></div>
+      <div class="baris" style="margin-top:.6rem"><label class="tog"><input type="checkbox" id="cb-ttd"> Bubuh tandatangan imbasan (contoh) pada sijil rasmi</label></div>
+      <div class="baris" style="margin-top:.6rem"><button class="btn kecil" id="bt-segar" type="button">Muat semula status</button><button class="btn kecil" id="bt-reset" type="button">Set semula simulasi</button></div>
+    </section>
+  </div>
+
+  <section class="kad tak-cetak">
+    <h2>Status kehadiran (peranti ini)</h2>
+    <div id="status"></div>
+    <h3 style="margin-top:.8rem">Log</h3><div id="log" class="sim-log"></div>
+  </section>
+
+  <section class="kad">
+    <div class="baris tak-cetak" style="justify-content:space-between"><h2>3. Kad QR murid &amp; link ibu bapa</h2><button class="btn" type="button" onclick="window.print()">Cetak kad</button></div>
+    <p class="redup kecil tak-cetak">Kod besar = ID murid untuk imbasan kehadiran. Kod kecil = link peribadi ibu bapa. Klik nama untuk membuka rekod ibu bapa.</p>
+    <div id="kad" class="kadqr-halaman"></div>
+  </section>
+</main>
+<script src="/idm/vendor/qrcode.js"></script>
+<script src="/idm/idm-lib.js"></script>
+<script src="/idm/demo.js"></script>
+<script>
+(function () {
+  var I = IDM, esc = I.esc, $ = function (id) { return document.getElementById(id); };
+  var PID = 'DEMO-SYARAHAN-2027';
+  async function segar() {
+    var k = await I.rpc('demo_keadaan');
+    $('nm-prog').textContent = I.tajuk(k.program.nama);
+    var url = I.urlScan(PID); $('ln-scan').href = url; $('qr-scan').innerHTML = I.qrSvg(url, 3);
+    var h = k.hadir, ids = k.program.peserta.map(function (q) { return q.id; });
+    var n = ids.filter(function (id) { return h[id]; }).length;
+    $('status').innerHTML = '<p><b>' + n + '/' + ids.length + '</b> murid hadir · ' + Object.keys(h).filter(function (x) { return h[x].ganti; }).length + ' ganti · '
+      + k.draf.length + ' draf keputusan · keputusan <b>' + (k.disahkan ? 'DISAHKAN' : 'belum disahkan') + '</b></p>'
+      + '<table class="sim"><tr><th>Urus setia</th><th>PIN</th></tr>' + k.us.map(function (u) { return '<tr><td>' + esc(u.nama) + '</td><td><code>' + esc(u.pin) + '</code></td></tr>'; }).join('') + '</table>';
+    $('log').innerHTML = k.log.map(function (l) { return esc(new Date(l.t).toLocaleTimeString('ms-MY')) + '  ' + esc(l.m); }).join('<br>') || 'Tiada aktiviti lagi.';
+    $('cb-ttd').checked = k.ttd;
+    var dlm = {}; k.program.peserta.forEach(function (q) { dlm[q.id] = q.kategori; });
+    $('kad').innerHTML = k.murid.map(function (m) {
+      var rek = I.urlRekod(m.token);
+      return '<div class="kadqr"><div class="qr">' + I.qrSvg(m.id, 4) + '</div><div><div class="kepala">UPBM Subis · Kad ID Murid</div><h4><a href="' + esc(rek) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">' + esc(I.tajuk(m.nama)) + '</a></h4>'
+        + '<p>' + esc(I.tajuk(m.sekolah)) + ' · ' + esc(I.tajuk(m.tahun)) + '</p><div class="id">' + esc(m.id) + '</div>'
+        + '<p>' + (dlm[m.id] ? 'Didaftar: ' + esc(I.tajuk(dlm[m.id])) : '<i>Tidak didaftar (cuba sebagai murid ganti)</i>') + (h[m.id] ? ' · <b>HADIR</b>' : '') + '</p>'
+        + '<div class="ib">' + I.qrSvg(rek, 2) + '<span>Ibu bapa: imbas untuk melihat rekod kokurikulum anak.</span></div></div></div>';
+    }).join('');
+  }
+  $('bt-lantik').onclick = async function () { var r = await I.rpc('demo_lantik', { nama: $('in-us').value || 'URUS SETIA' }); $('out-pin').innerHTML = 'PIN baharu (dipapar sekali sahaja dalam sistem sebenar): <code style="font-size:1.2rem">' + r.pin + '</code>'; segar(); };
+  $('bt-sah').onclick = async function () { await I.rpc('demo_sahkan', { nilai: true }); segar(); };
+  $('bt-batal').onclick = async function () { await I.rpc('demo_sahkan', { nilai: false }); segar(); };
+  $('cb-ttd').onchange = async function () {
+    var c = document.createElement('canvas'); c.width = 400; c.height = 140; var x = c.getContext('2d');
+    x.strokeStyle = '#13207a'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(20, 100);
+    [[60, 40], [95, 115], [140, 35], [175, 95], [215, 60], [260, 92], [300, 50], [380, 80]].forEach(function (p) { x.lineTo(p[0], p[1]); }); x.stroke();
+    await I.rpc('demo_ttd', { imej: this.checked ? c.toDataURL('image/png') : null }); segar();
+  };
+  $('bt-segar').onclick = segar;
+  $('bt-reset').onclick = async function () { if (confirm('Padam semua data simulasi pada peranti ini?')) { await I.rpc('demo_reset'); Object.keys(localStorage).filter(function (k) { return k.indexOf('upbm-scan:demo') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); segar(); } };
+  window.addEventListener('focus', segar); window.addEventListener('storage', segar);
+  segar();
+})();
+</script>
+</body>
+</html>

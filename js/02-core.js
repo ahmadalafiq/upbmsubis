@@ -7,6 +7,7 @@
     var type=(el.type||'text').toLowerCase();
     if(EXCLUDE_TYPES[type]) return true;
     if(/pin/i.test(el.id||'')) return true; // medan PIN (nombor 6-digit) — jangan uppercase
+    if(el.closest && el.closest('[data-huruf-biasa]')) return true; // teks bebas (cth. OPR, emel, tampalan import)
     return false;
   }
   document.addEventListener('input', function(e){

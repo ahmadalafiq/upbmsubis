@@ -52,6 +52,9 @@ Dipecahkan daripada satu fail 600 KB (16 Nov 2026, tag git `pra-pecah` = versi a
 | `28-penyertaan-ringkas` | borang penyertaan: bar kemajuan melekat (guru/peserta/isu + lompat), jadual peserta (css/07-penyertaan.css), tampal terus daripada Excel | kemajuan penyertaan, tampal excel |
 | `34-tukar-peranan` | ADMIN: "Lihat sebagai" Guru / PKK / Admin (pratonton). Ubah `_sesi.role` + sekolah di pelayar sahaja; peranan sebenar dalam `_sesi.roleAsal` (token kekal admin). Jalur pratonton + butang Kembali ke Admin | tukar peranan, lihat sebagai |
 | `35-opr-lampiran` | OPR program (objektif/rumusan/cadangan → `simpan_opr_program`) + lampiran (HEBAHAN/KEPUTUSAN/GAMBAR/OPR/LAIN) melalui edge function `lampiran` (bucket peribadi, URL bertandatangan). Menu ⋯ Program Hub → `openOprLampiran`. Juga `?semak=RUJ` → `semakLaporanQR` | opr, lampiran, gambar, semak laporan, qr |
+| `36-id-murid` | ID MURID & GURU: modal 🪪 (senarai/sunting/eksport, kad QR + link ibu bapa, notifikasi & Telegram, takwim & trigger, tandatangan sijil, logo), menu ⋯ "Urus setia & kehadiran" (`openUrusSetia`), "Jana sijil" (`openJanaSijil`, 6 template, ZIP), borang penyertaan "Tambah melalui ID / QR" (`_imTambahId`). RPC melalui `_imRpc` | id murid, qr, urus setia, sijil, takwim, telegram |
+| `37-import-pintar` | Import fail murid/guru apa-apa format (xlsx/xls/csv/tsv/tampal): kesan baris tajuk, padan lajur (sinonim/kandungan), bersihkan KP/nama/bangsa/kelas, pratonton + ubah padanan, templat Excel/CSV. Fungsi tulen `window.IMP` (ujian: `node tools/uji-import-pintar.js`) | import, apdm, templat |
+| `38-opr-satu-muka` | OPR 1 muka surat A4 (menu ⋯ "Jana OPR"): data program + statistik + kehadiran + keputusan diisi automatik, logo PPD & sekolah, AI `/api/generate` (Gemini, sama kontrak JANA-OPR), simpan `opr_simpan` + `simpan_opr_program` | opr, laporan satu muka |
 | `laporan-sekolah.js` | PENJANA LAPORAN holistik: tab Sekolah/Guru/Murid/Program/Bidang/Daerah, struktur seragam (`siapkan`: no. rujukan, ringkasan eksekutif, kualiti data, pengesahan), PDF/Excel/cetak (dimuat terakhir; kekal di akar) | laporan, penjana laporan |
 
 **Dashboard merentas 3 fail:** `10` (data/skor), `13` (rebuild/penapis), `17` (kad statistik, carta, penapis lanjutan).
@@ -85,3 +88,11 @@ Dipecahkan daripada satu fail 600 KB (16 Nov 2026, tag git `pra-pecah` = versi a
   daftar laporan + kod QR pengesahan (`laporan_jana`, `daftar_laporan`, `semak_laporan`; URL `?semak=RUJ`), KPI bulanan (`kpi_bulanan`, pg_cron `upbm_kpi_bulanan` 1hb setiap bulan).
   Tab ⚙ Tetapan (Admin): sasaran KPI, enrolmen (tampal dari Excel), rekod KPI bulanan. Daerah: tempoh Setahun / Bulanan. Blok baharu: `img` (galeri), `qr`.
 - css/08-ranking.css.
+
+## ID Murid, imbasan QR, rekod ibu bapa, sijil, OPR (v20261204)
+Butiran penuh: `docs/ID-MURID.md`. Ringkasan:
+- Migrasi `supabase/migrations/20261204_id_murid_guru_kehadiran.sql` (TAMBAHAN sahaja; jadual sedia ada tidak diubah kecuali satu trigger AFTER pada `penyertaan`). Ujian tempatan PGlite: `npm i --no-save @electric-sql/pglite && node tools/uji-idm-sql.mjs`.
+- Halaman berasingan (bukan SPA): `scan.html` + `sw-scan.js` + `scan.webmanifest` (PWA urus setia, luar talian), `rekod.html` (ibu bapa + semak sijil `?sijil=`), `simulasi.html` (demo tanpa pangkalan data). Kod dalam `idm/` (skrip klasik, global `IDM`, `IDM_SIJIL`, `IDM_DEMO`).
+- Sijil: `idm/sijil.js` = enjin lukisan daripada repo `sistem-jana-sijil` + template & fon dalam `sijil/`. Sementara (tera air) sehingga admin mengesahkan keputusan (`sahkan_keputusan`), kemudian rasmi.
+- `api/generate.js` = fungsi Vercel AI OPR (disalin daripada repo JANA-OPR). Perlu `GEMINI_API_KEY` dalam projek Vercel ini.
+- Edge function `supabase/functions/telegram` (+ `.github/workflows/telegram-notifikasi.yml`). `tools/bina.mjs` kini menyalin `idm/`, `sijil/` dan halaman tambahan ke `dist/`.

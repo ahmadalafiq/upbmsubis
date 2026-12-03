@@ -31,3 +31,11 @@ jobs:
           supabase functions deploy lampiran --project-ref ${{ secrets.SUPABASE_PROJECT_ID }}
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
+      # 5. Deploy Edge Function 'telegram' (bot notifikasi takwim). --no-verify-jwt: webhook Telegram
+      #    tidak membawa JWT; fungsi mengesahkan sendiri melalui TELEGRAM_WEBHOOK_SECRET / TELEGRAM_CRON_SECRET.
+      - name: Deploy telegram function
+        run: |
+          supabase functions deploy telegram --no-verify-jwt --project-ref ${{ secrets.SUPABASE_PROJECT_ID }}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

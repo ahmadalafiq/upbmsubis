@@ -1,0 +1,207 @@
+﻿{
+    "pageW":  595,
+    "pageH":  842,
+    "boxes":  [
+                  {
+                      "page":  0,
+                      "x":  37.5,
+                      "y":  331,
+                      "w":  520,
+                      "h":  50,
+                      "valign":  "MIDDLE",
+                      "inset":  [
+                                    0,
+                                    0,
+                                    0,
+                                    0
+                                ],
+                      "paragraphs":  [
+                                         {
+                                             "text":  "\u003c\u003cNAMAGURU\u003e\u003e",
+                                             "font":  "Cormorant SC",
+                                             "size":  36,
+                                             "bold":  true,
+                                             "italic":  false,
+                                             "underline":  false,
+                                             "color":  "#7A0F14",
+                                             "align":  "CENTER",
+                                             "spaceAbove":  0,
+                                             "spaceBelow":  0,
+                                             "lineSpacing":  114.99999761581421
+                                         }
+                                     ]
+                  },
+                  {
+                      "page":  0,
+                      "x":  42.5,
+                      "y":  537.5,
+                      "w":  510,
+                      "h":  92,
+                      "valign":  "MIDDLE",
+                      "inset":  [
+                                    0,
+                                    0,
+                                    0,
+                                    0
+                                ],
+                      "paragraphs":  [
+                                         {
+                                             "text":  "\u003c\u003cNAMAPROGRAM\u003e\u003e",
+                                             "font":  "Playfair Display",
+                                             "size":  21,
+                                             "bold":  true,
+                                             "italic":  false,
+                                             "underline":  false,
+                                             "color":  "#0B1F5C",
+                                             "align":  "CENTER",
+                                             "spaceAbove":  0,
+                                             "spaceBelow":  5,
+                                             "lineSpacing":  114.99999761581421
+                                         },
+                                         {
+                                             "text":  "\u003c\u003cKATEGORISEKOLAH\u003e\u003e",
+                                             "font":  "Poppins",
+                                             "size":  10.5,
+                                             "bold":  false,
+                                             "italic":  false,
+                                             "underline":  false,
+                                             "color":  "#4A4F66",
+                                             "align":  "CENTER",
+                                             "spaceAbove":  0,
+                                             "spaceBelow":  0,
+                                             "lineSpacing":  114.99999761581421
+                                         },
+                                         {
+                                             "text":  "\u003c\u003cPERINGKAT\u003e\u003e",
+                                             "font":  "Poppins",
+                                             "size":  10.5,
+                                             "bold":  true,
+                                             "italic":  false,
+                                             "underline":  false,
+                                             "color":  "#4A4F66",
+                                             "align":  "CENTER",
+                                             "spaceAbove":  0,
+                                             "spaceBelow":  0,
+                                             "lineSpacing":  114.99999761581421
+                                         },
+                                         {
+                                             "text":  "TAHUN \u003c\u003cTAHUN\u003e\u003e",
+                                             "font":  "Poppins",
+                                             "size":  10.5,
+                                             "bold":  false,
+                                             "italic":  false,
+                                             "underline":  false,
+                                             "color":  "#4A4F66",
+                                             "align":  "CENTER",
+                                             "spaceAbove":  0,
+                                             "spaceBelow":  0,
+                                             "lineSpacing":  114.99999761581421
+                                         }
+                                     ]
+                  },
+                  {
+                      "page":  0,
+                      "x":  42.5,
+                      "y":  463,
+                      "w":  510,
+                      "h":  42,
+                      "valign":  "MIDDLE",
+                      "inset":  [
+                                    0,
+                                    0,
+                                    0,
+                                    0
+                                ],
+                      "paragraphs":  [
+                                         {
+                                             "text":  "\u003c\u003cPERANAN\u003e\u003e",
+                                             "font":  "Cinzel",
+                                             "size":  30,
+                                             "bold":  true,
+                                             "italic":  false,
+                                             "underline":  false,
+                                             "color":  "#A6791F",
+                                             "align":  "CENTER",
+                                             "spaceAbove":  0,
+                                             "spaceBelow":  0,
+                                             "lineSpacing":  114.99999761581421
+                                         }
+                                     ]
+                  },
+                  {
+                      "page":  0,
+                      "x":  57.5,
+                      "y":  401.25,
+                      "w":  480,
+                      "h":  24,
+                      "valign":  "MIDDLE",
+                      "inset":  [
+                                    0,
+                                    0,
+                                    0,
+                                    0
+                                ],
+                      "paragraphs":  [
+                                         {
+                                             "text":  "\u003c\u003cNAMASEKOLAH\u003e\u003e",
+                                             "font":  "Cormorant Garamond",
+                                             "size":  18,
+                                             "bold":  true,
+                                             "italic":  false,
+                                             "underline":  false,
+                                             "color":  "#0B1F5C",
+                                             "align":  "CENTER",
+                                             "spaceAbove":  0,
+                                             "spaceBelow":  0,
+                                             "lineSpacing":  114.99999761581421
+                                         }
+                                     ]
+                  }
+              ],
+    "fonts":  [
+                  {
+                      "key":  "Cormorant SC|10",
+                      "family":  "Cormorant SC",
+                      "bold":  true,
+                      "italic":  false
+                  },
+                  {
+                      "key":  "Playfair Display|10",
+                      "family":  "Playfair Display",
+                      "bold":  true,
+                      "italic":  false
+                  },
+                  {
+                      "key":  "Poppins|00",
+                      "family":  "Poppins",
+                      "bold":  false,
+                      "italic":  false
+                  },
+                  {
+                      "key":  "Poppins|10",
+                      "family":  "Poppins",
+                      "bold":  true,
+                      "italic":  false
+                  },
+                  {
+                      "key":  "Cinzel|10",
+                      "family":  "Cinzel",
+                      "bold":  true,
+                      "italic":  false
+                  },
+                  {
+                      "key":  "Cormorant Garamond|10",
+                      "family":  "Cormorant Garamond",
+                      "bold":  true,
+                      "italic":  false
+                  }
+              ],
+    "fontFiles":  {
+                      "Cormorant SC|10":  "fonts/CormorantSC-700.ttf",
+                      "Playfair Display|10":  "fonts/PlayfairDisplay-700.ttf",
+                      "Poppins|00":  "fonts/Poppins-400.ttf",
+                      "Poppins|10":  "fonts/Poppins-700.ttf",
+                      "Cinzel|10":  "fonts/Cinzel-700.ttf",
+                      "Cormorant Garamond|10":  "fonts/CormorantGaramond-700.ttf"
+                  }
+}
