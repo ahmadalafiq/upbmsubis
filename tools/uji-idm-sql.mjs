@@ -125,6 +125,11 @@ await db.exec(`insert into penyertaan(program_id,kod_sekolah,nama_sekolah,katego
          ('P-BARU','YBA1002','SK SUBIS','INDIVIDU PEREMPUAN','cikgu lim','860606-13-7778','tanpa kp sah','12345')`);
 ok(await v(`select count(*)::int from murid where no_kp='160303-13-1357'`) === 1, 'murid baharu dicipta automatik');
 ok(await v(`select count(*)::int from murid`) === 3, 'tiada pendua bagi murid sedia ada');
+const siri0 = await v(`select last_value::int from idm_siri_murid`);
+await db.exec(`update penyertaan set no_kp_peserta = no_kp_peserta || '' where program_id='P-BARU'`);
+await db.exec(`insert into penyertaan(program_id,kod_sekolah,nama_peserta,no_kp_peserta) values ('P-BARU','YBA1001','abu bakar','160303-13-1357')`);
+ok(await v(`select last_value::int from idm_siri_murid`) === siri0, 'hantar semula borang tidak membazir nombor siri ID');
+await db.exec(`delete from penyertaan where program_id='P-BARU' and kod_sekolah='YBA1001' and nama_guru is null`);
 
 console.log('\n5. Senarai & import (skop sekolah)');
 const senGuru = await v(`select idm_senarai('820303-13-3334','tokguru','MURID','YBA1001')`);

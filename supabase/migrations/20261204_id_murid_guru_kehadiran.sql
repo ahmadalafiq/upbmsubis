@@ -249,8 +249,9 @@ create or replace function public._idm_auto_daftar()
 returns trigger language plpgsql security definer set search_path = public, extensions as $$
 declare kp text;
 begin
+  -- Semak wujud DAHULU supaya nombor siri tidak dibazirkan setiap kali borang dihantar semula.
   kp := _norm_kp(new.no_kp_peserta);
-  if _kp_sah12(kp) and coalesce(btrim(new.nama_peserta), '') <> '' then
+  if _kp_sah12(kp) and coalesce(btrim(new.nama_peserta), '') <> '' and not exists (select 1 from murid where no_kp = kp) then
     insert into murid(id, no_kp, nama, jantina, bangsa, tarikh_lahir, kod_sekolah, sumber)
     values (_idm_jana('SB'), kp, _norm_nama(new.nama_peserta),
             coalesce(_kp_jantina(kp), nullif(upper(btrim(new.jantina_peserta)), '')),
@@ -259,7 +260,7 @@ begin
     on conflict (no_kp) do nothing;
   end if;
   kp := _norm_kp(new.no_kp_guru);
-  if _kp_sah12(kp) and coalesce(btrim(new.nama_guru), '') <> '' then
+  if _kp_sah12(kp) and coalesce(btrim(new.nama_guru), '') <> '' and not exists (select 1 from guru where no_kp = kp) then
     insert into guru(id, no_kp, nama, jantina, bangsa, no_tel, kod_sekolah, sumber)
     values (_idm_jana('SG'), kp, _norm_nama(new.nama_guru),
             coalesce(_kp_jantina(kp), nullif(upper(btrim(new.jantina_guru)), '')),

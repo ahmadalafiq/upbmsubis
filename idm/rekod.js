@@ -62,7 +62,7 @@
       var pc = (a.pencapaian || []).slice().sort(function (x, y) { return (TEMPAT[x.tempat] || [0, 9])[1] - (TEMPAT[y.tempat] || [0, 9])[1]; })[0];
       var sig = jenis === 'PENCAPAIAN' ? a.sijil.sig_pencapaian : a.sijil.sig;
       var bytes = await IDM_SIJIL.jana({ jenis: jenis, nama: m.nama, sekolah: a.nama_sekolah || m.sekolah, program: a.nama_program, peringkat: a.peringkat, tahun: a.tahun || String(a.tarikh).slice(0, 4),
-        pencapaian: pc ? pc.tempat + (pc.kategori ? '' : '') : '', rasmi: !!a.sijil.rasmi, tandatangan: D.tandatangan, urlSemak: urlSemak(m.id, a.program_id, jenis, sig) });
+        pencapaian: pc ? pc.tempat : '', rasmi: !!a.sijil.rasmi, tandatangan: D.tandatangan, urlSemak: urlSemak(m.id, a.program_id, jenis, sig) });
       var blob = new Blob([bytes], { type: 'application/pdf' }), url = URL.createObjectURL(blob), el = document.createElement('a');
       el.href = url; el.download = (jenis === 'PENCAPAIAN' ? 'Sijil_Pencapaian_' : 'Sijil_Penyertaan_') + m.nama.replace(/[^A-Z0-9]+/gi, '_').slice(0, 40) + '_' + a.program_id.slice(0, 12) + '.pdf';
       document.body.appendChild(el); el.click(); el.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
