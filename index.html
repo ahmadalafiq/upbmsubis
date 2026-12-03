@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded',function(){var v='';try{v=localStor
 <link rel="stylesheet" href="css/08-ranking.css?v=20261201f">
 <link rel="stylesheet" href="css/09-shell.css?v=20261201g">
 <link rel="stylesheet" href="css/10-mobile.css?v=20261201f">
+<link rel="stylesheet" href="css/11-id-murid.css?v=20261204a">
 <script>
 /* Pustaka eksport/cetak (xlsx, pdf-lib, jszip ~1 MB) dimuat SELEPAS halaman siap — tidak menyekat paparan pertama. */
 (function(){
@@ -186,6 +187,7 @@ document.addEventListener('DOMContentLoaded',function(){var v='';try{v=localStor
     <div class="nt-grp">Kerja saya</div>
     <button class="nt on" onclick="showPage('pengelola')" data-pg="pengelola"><span class="nt-i">🗂</span><span class="nt-t">PENGELOLA</span></button>
     <button class="nt" onclick="showPage('peserta')" data-pg="peserta"><span class="nt-i">📋</span><span class="nt-t">PENYERTAAN</span></button>
+    <button class="nt" id="nt-idm" onclick="openIdMurid()" title="Data murid & guru, kad QR, link ibu bapa, takwim"><span class="nt-i">🪪</span><span class="nt-t">ID MURID</span></button>
     <div class="nt-grp">Analisis</div>
     <button class="nt" onclick="showPage('dashboard')" data-pg="dashboard"><span class="nt-i">📊</span><span class="nt-t">DASHBOARD</span></button>
     <button class="nt" id="nt-analisis" onclick="showPage('analisis')" data-pg="analisis" style="display:none;"><span class="nt-i">📈</span><span class="nt-t">ANALISIS</span></button>
@@ -223,6 +225,10 @@ document.addEventListener('DOMContentLoaded',function(){var v='';try{v=localStor
   <button class="bnav-item" id="bnav-peserta" onclick="showPage('peserta');bnavSet('peserta')" aria-label="Penyertaan">
     <span class="bnav-ico">📋</span>
     <span>Penyertaan</span>
+  </button>
+  <button class="bnav-item" id="bnav-idm" onclick="openIdMurid()" aria-label="ID Murid">
+    <span class="bnav-ico">🪪</span>
+    <span>ID Murid</span>
   </button>
   <button class="bnav-item" id="bnav-dashboard" onclick="showPage('dashboard');bnavSet('dashboard')" aria-label="Dashboard">
     <span class="bnav-ico">📊</span>
@@ -1100,6 +1106,9 @@ document.addEventListener('DOMContentLoaded',function(){var v='';try{v=localStor
 <script src="js/33-dashboard-susun.js?v=20261201f"></script>
 <script src="js/34-tukar-peranan.js?v=20261201f"></script>
 <script src="js/35-opr-lampiran.js?v=20261201f"></script>
+<script src="js/36-id-murid.js?v=20261204a"></script>
+<script src="js/37-import-pintar.js?v=20261204a"></script>
+<script src="js/38-opr-satu-muka.js?v=20261204a"></script>
 <script src="laporan-sekolah.js?v=20261201f"></script>
 </body>
 </html>

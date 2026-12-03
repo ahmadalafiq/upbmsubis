@@ -1,0 +1,19 @@
+name: Hantar notifikasi takwim (Telegram)
+
+on:
+  schedule:
+    # 23:30 UTC = 07:30 MYT, selepas pg_cron upbm_takwim_harian (07:00 MYT) mencipta notifikasi hari ini
+    - cron: '30 23 * * *'
+  workflow_dispatch:
+
+jobs:
+  hantar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Panggil edge function telegram (hantar giliran)
+        run: |
+          curl --fail --retry 3 --retry-delay 10 -X POST \
+            "${{ secrets.SUPABASE_URL }}/functions/v1/telegram" \
+            -H "x-upbm-cron: ${{ secrets.TELEGRAM_CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d '{"action":"hantar"}'

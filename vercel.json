@@ -2,13 +2,19 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm install --no-audit --no-fund",
+  "functions": { "api/generate.js": { "maxDuration": 30 } },
   "headers": [
     { "source": "/(js|css)/(.*)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=600, stale-while-revalidate=86400" } ] },
     { "source": "/laporan-sekolah.js", "headers": [ { "key": "Cache-Control", "value": "public, max-age=600, stale-while-revalidate=86400" } ] },
+    { "source": "/idm/(.*)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=300, stale-while-revalidate=86400" } ] },
+    { "source": "/sijil/(.*)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" } ] },
+    { "source": "/sw-scan.js", "headers": [ { "key": "Cache-Control", "value": "no-cache" }, { "key": "Service-Worker-Allowed", "value": "/scan" } ] },
     { "source": "/(.*)", "headers": [
       { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-      { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
-    ] }
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ] },
+    { "source": "/((?!scan\\.html).*)", "headers": [ { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" } ] },
+    { "source": "/scan.html", "headers": [ { "key": "Permissions-Policy", "value": "camera=(self), microphone=(), geolocation=()" } ] },
+    { "source": "/(rekod|scan|simulasi).html", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] }
   ]
 }

@@ -5,17 +5,17 @@ Jana semula: `python3 tools/jana_indeks.py`. Rujuk `STRUKTUR.md` untuk gambaran 
 **Fungsi:** kpR:24, kpGuruR:25, kpPesR:26, _hidrasiPII:27, _mapProgramOut:52, _mapPenyertaanOut:78, _mapPencapaianOut:102, _mapSekolahOut:123, _mapAkaunOut:128, _rowArrToPenyertaanIn:143, _throwIfErr:163, _fetchAllPaged:172, _supaDispatch:206, _uniq:601
 **Pemboleh ubah:** SUPABASE_URL:4, SUPABASE_ANON_KEY:5, sb:6, TBL_PROGRAM:14, TBL_PENYERTAAN:15, TBL_PENCAPAIAN:16, TBL_PENYERTAAN_R:19, TBL_PENCAPAIAN_R:20, TBL_PENGGUNA:48, TBL_SEKOLAH:49
 
-## js/02-core.js — 429 baris, 21 KB
-**Fungsi:** _initRealtimeSync:33, bidangPadan:93, bidangPilihanTapis:100, esc:109, hlMatch:111, getTPT:129, _normPeringkat:139, mPts:150, cGet:168, cSet:169, cBust:171, onTahunChange:174, initTahunSel:184, run:218, _runCall:253, showOv:287, hideOv:288, setBtn:289, _isPenyFormAktif:294, _tunjukDialogTinggal:312, _doShowPage:333, showPage:357, _resetTabFilters:368, togMarkah:400, buildMarkahGrid:406, askConfirm:419
-**Pemboleh ubah:** _realtimeBustTimer:30, _realtimeQueue:31, LOGO_URL:78, LOGO_FULL:79, selId:80, _salinanPayload:81, gCnt:82, eId:83, _pps:84, markahOpen:85, _aP:86, _dataDimuat:87, _selTahun:88, KOKU_BIDANG:92, MARKAH:118, PER_ORDER:126, TPT_STANDARD:127, TPT_TERBUKA:128, DAYS:130, MTHS:131, PERINGKAT_ALIAS:134, _peringkatWarnings:138, _C:167, _cGen:170, RFN:208, _WRITE_FNS:211, _runInflight:252
+## js/02-core.js — 430 baris, 21 KB
+**Fungsi:** _initRealtimeSync:34, bidangPadan:94, bidangPilihanTapis:101, esc:110, hlMatch:112, getTPT:130, _normPeringkat:140, mPts:151, cGet:169, cSet:170, cBust:172, onTahunChange:175, initTahunSel:185, run:219, _runCall:254, showOv:288, hideOv:289, setBtn:290, _isPenyFormAktif:295, _tunjukDialogTinggal:313, _doShowPage:334, showPage:358, _resetTabFilters:369, togMarkah:401, buildMarkahGrid:407, askConfirm:420
+**Pemboleh ubah:** _realtimeBustTimer:31, _realtimeQueue:32, LOGO_URL:79, LOGO_FULL:80, selId:81, _salinanPayload:82, gCnt:83, eId:84, _pps:85, markahOpen:86, _aP:87, _dataDimuat:88, _selTahun:89, KOKU_BIDANG:93, MARKAH:119, PER_ORDER:127, TPT_STANDARD:128, TPT_TERBUKA:129, DAYS:131, MTHS:132, PERINGKAT_ALIAS:135, _peringkatWarnings:139, _C:168, _cGen:171, RFN:209, _WRITE_FNS:212, _runInflight:253
 
 ## js/03-program-senarai.js — 676 baris, 32 KB
 **Fungsi:** getKatChecked:2, handleKatCheck:6, daftarProgram:22, clearPF:75, loadProgs:89, populateMonthFilt:140, _setStab:161, _updateStabCounts:169, applyProgFilt:180, clearProgFilt:199, renderProgList:205, progCard:254, tutupRow:341, reqLihat:377, lihatPeny:381, reqPadamSek:492, padamSekPeny:505, _editSekolahDariBullet:520, reqEditSek:535, _openPenyertaanEdit:549, _prefillPenyertaanEdit:600, reqEdit:627, openEdit:637
 **Pemboleh ubah:** _activeStab:160
 
-## js/04-program-edit-pencapaian.js — 584 baris, 32 KB
-**Fungsi:** _onEditChange:3, saveEdit:19, _pcProgSemasa:93, _pcHpHtml:97, _pcHpTogol:104, _pcHpTanda:108, _pcSimpanHp:112, renderPcForm:127, _autoFillBrkKsl:414, _fillBrkFromScores:547
-**Pemboleh ubah:** _editSaved:2, _brkPesList:413
+## js/04-program-edit-pencapaian.js — 585 baris, 32 KB
+**Fungsi:** _onEditChange:3, saveEdit:19, _pcProgSemasa:94, _pcHpHtml:98, _pcHpTogol:105, _pcHpTanda:109, _pcSimpanHp:113, renderPcForm:128, _autoFillBrkKsl:415, _fillBrkFromScores:548
+**Pemboleh ubah:** _editSaved:2, _brkPesList:414
 
 ## js/05-pencapaian-rumusan.js — 557 baris, 28 KB
 **Fungsi:** _chkdBuild:2, _chkdRenderList:48, _chkdFilter:70, _chkdToggle:74, _chkdUpdateTags:107, _chkdGetSel:135, rPGKat:142, updateMarkah:161, _collectPencEntries:178, savePenc:231, _buildPencConfirm:246, doSavePenc:346, reqPadam:394, padamProg:399, reqRum:406, doRumusan:411, buildRum:429
@@ -92,9 +92,9 @@ Jana semula: `python3 tools/jana_indeks.py`. Rujuk `STRUKTUR.md` untuk gambaran 
 **Fungsi:** _agAdmin:17, _agTahun:18, _agFmt:19, _agPrefix:20, loadAnugerah:23, _agInp:43, _agBaris:44, _agRenderRubrik:49, _agPasang:77, _agKemasMod:78, _agKemasJumlah:83, _agN:90, _agBacaForm:91, _agSahJumlah:106, agPratonton:112, agSimpan:113, agLalai:122, agMuatTersimpan:123, _agBadge:126, _agMedal:130, _agRenderSemua:131, _agNota:145, agKatSort:158, agTab:159, agFilt:160, agCari:161, _agRenderIsi:163, agEksport:195
 **Pemboleh ubah:** _ag:5, AG_LALAI:6, AG_LABEL:14, AG_TAB:15
 
-## js/25-program-hub.js — 365 baris, 29 KB
-**Fungsi:** _phOwn:14, _phRole:15, _phProgs:16, _phTop:17, _phTarikh:18, _phHari:19, _phHariTeks:24, _phBulanKey:25, _phStats:28, _phInfo:41, _phDraf:54, _phStatusSendiri:55, _phMuatTugas:65, _phLulus:80, _phIsih:100, phMemuat:113, phRalat:119, _phSusun:126, _phAktif:131, _phSig:133, phRender:141, _phBaris:196, _phDetail:212, phdCariSek:279, phdLagiSek:281, _phProg:284, phAksi:285, phPilih:304, phTutupDetail:309, phTab:310, phSet:311, phCari:313, phLagi:314, phMuatSemula:315, phTutupMenu:321, phMenu:322, _phPasang:349
-**Pemboleh ubah:** _ph:6, _PH_BULAN:12, _PH_ST_TEKS:63, _PH_CTA:64, _phCariT:312
+## js/25-program-hub.js — 383 baris, 31 KB
+**Fungsi:** _phOwn:14, _phRole:15, _phProgs:16, _phTop:17, _phTarikh:18, _phHari:19, _phHariTeks:24, _phBulanKey:25, _phStats:28, _phInfo:48, _phDraf:61, _phStatusSendiri:62, _phMuatTugas:72, _phLulus:87, _phIsih:110, phMemuat:123, phRalat:129, _phSusun:136, _phAktif:141, _phSig:143, phRender:151, _phBaris:209, _phDetail:225, phdCariSek:292, phdLagiSek:294, _phProg:297, phAksi:298, phPilih:320, phTutupDetail:325, phTab:326, phSet:327, phCari:329, phLagi:330, phMuatSemula:331, phTutupMenu:337, phMenu:338, _phPasang:367
+**Pemboleh ubah:** _ph:6, _PH_BULAN:12, _PH_ST_TEKS:70, _PH_CTA:71, _phCariT:328
 
 ## js/26-modal-kerja.js — 54 baris, 4 KB
 **Fungsi:** _wsLain:15
@@ -116,8 +116,8 @@ Jana semula: `python3 tools/jana_indeks.py`. Rujuk `STRUKTUR.md` untuk gambaran 
 **Fungsi:** _agMuatMentah:3, _agSkopEnj:12, _agBidangOk:14, _agRkData:15, agBidang:29, agSkop:33, _agBarSkop:37, agRkSet:44, agRkSort:45, agRkCari:46, _agRkTh:47, agRkRender:51, agButiranKunci:89, _agGrafikPenilaian:95, _agGrafikRubrik:130, agPeraturan:140, agButiran:151
 **Pemboleh ubah:** _agRaw:2
 
-## js/32-analisis.js — 194 baris, 18 KB
-**Fungsi:** _anAdmin:4, _anU:5, _anPct:6, loadAnalisis:8, anSet:22, anReset:23, anTapis:26, _anPes:43, anBina:46, _anSel:134, _anJadual:137, anTogSek:148, anRender:149, anMuatSemula:169, anEksport:170, anSpec:180
+## js/32-analisis.js — 230 baris, 21 KB
+**Fungsi:** _anAdmin:4, _anU:5, _anPct:6, loadAnalisis:8, anSet:22, anReset:23, anTapis:26, _anPes:43, anBina:46, _anSel:168, _anJadual:171, anTogSek:183, anRender:184, anMuatSemula:204, anEksport:205, anSpec:216
 **Pemboleh ubah:** _an:2, AN_BULAN:3
 
 ## js/33-dashboard-susun.js — 46 baris, 4 KB
@@ -132,6 +132,18 @@ Jana semula: `python3 tools/jana_indeks.py`. Rujuk `STRUKTUR.md` untuk gambaran 
 **Fungsi:** _lpPanggil:8, lampiranSenarai:20, _lpMampat:31, _lpModal:50, _lpProg:57, _lpSaiz:60, openOprLampiran:62, _lpSenaraiHtml:98, simpanOpr:117, lpMuatNaik:127, lpPadam:146, _lpMuatSemula:152, semakLaporanQR:159
 **Pemboleh ubah:** LP_JENIS:5, _lp:6
 
+## js/36-id-murid.js — 476 baris, 47 KB
+**Fungsi:** _imRpc:11, _imAdmin:21, _imNamaSek:22, _imLuhn:23, _imNormId:24, _imIdSah:25, _imUrlRekod:26, _imUrlScan:27, _imQR:28, _imQrSvg:32, _imModal:33, openIdMurid:45, _imTabBar:52, _imPilihSek:58, imTab:63, _imSenarai:78, _imTapis:91, _imStatus:104, _imSalinLink:109, _imTokenBaru:115, _cfm:121, _imKad:125, _imCetakKad:134, _imNotis:149, _imTelegram:157, _imTakwim:163, _imTakwimSemua:180, _imTakwimSimpan:181, _imTetapan:187, _imJanaSemua:209, _imBacaFail:214, _imTtdSimpan:223, _imLogo:231, openUrusSetia:236, _usLantik:267, _usBatal:274, _usSahkan:275, _usBatalSah:281, openJanaSijil:284, _sjMuatEnjin:323, _sjKerja:328, _sjTambahan:339, _sjSahkan:345, _sjPratonton:351, _sjJana:357, _imPasangBorang:369, _imTambahId:377, _imSunting:409, _imSuntingSimpan:427, _imXlsx:445, _imEksport:446, _imTemplat:454
+**Pemboleh ubah:** _im:8, TELEGRAM_BOT:9
+
+## js/37-import-pintar.js — 294 baris, 25 KB
+**Fungsi:** _imImport:194, _ipFail:207, _ipTampal:219, _ipProses:223, _ipRender:236, _ipJadual:257, _ipMap:266, _ipEksportIsu:272, _ipSimpan:277
+**Pemboleh ubah:** _ip:193
+
+## js/38-opr-satu-muka.js — 192 baris, 20 KB
+**Fungsi:** _opProg:12, _opTarikhMs:13, openOprSatuMuka:15, _opAuto:38, _opLalai:58, _opRender:72, _opTambah:104, _opBuang:105, _opMampat:106, _opGambarFail:112, _opGambarLamp:113, _opHtml:120, _opMuat:143, _opPratonton:148, _opCetak:149, _opAI:159, _opSimpan:183
+**Pemboleh ubah:** _op:9, OPR_ORG:10
+
 ## laporan-sekolah.js — 1868 baris, 129 KB
 
-_Jumlah: 552 fungsi, 132 pemboleh ubah aras atas._
+_Jumlah: 630 fungsi, 137 pemboleh ubah aras atas._

@@ -34,6 +34,23 @@ for (const f of fs.readdirSync('js').filter((f) => f.endsWith('.js')).sort()) aw
 for (const f of fs.readdirSync('css').filter((f) => f.endsWith('.css')).sort()) await proses(`css/${f}`, 'css');
 if (fs.existsSync('laporan-sekolah.js')) await proses('laporan-sekolah.js', 'js');
 
+// Halaman & aset tambahan (ID murid, imbasan PWA, rekod ibu bapa, simulasi, template sijil) — disalin; JS/CSS idm/ diminify.
+const EKSTRA_FAIL = ['scan.html', 'rekod.html', 'simulasi.html', 'scan.webmanifest', 'sw-scan.js'];
+const EKSTRA_DIR = ['idm', 'sijil'];
+for (const f of EKSTRA_FAIL) if (fs.existsSync(f)) fs.copyFileSync(f, path.join(OUT, f));
+function salinDir(d) {
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) { fs.mkdirSync(path.join(OUT, p), { recursive: true }); salinDir(p); continue; }
+    fs.mkdirSync(path.dirname(path.join(OUT, p)), { recursive: true });
+    if (/\.(js|css)$/.test(e.name) && !/vendor/.test(d)) await_.push(proses(p, e.name.endsWith('.js') ? 'js' : 'css'));
+    else fs.copyFileSync(p, path.join(OUT, p));
+  }
+}
+const await_ = [];
+for (const d of EKSTRA_DIR) if (fs.existsSync(d)) { fs.mkdirSync(path.join(OUT, d), { recursive: true }); salinDir(d); }
+await Promise.all(await_);
+
 // index.html: cap versi mengikut hash kandungan (cache selamat — fail berubah => URL berubah)
 let html = fs.readFileSync('index.html', 'utf8');
 let dicap = 0, tiada = [];
